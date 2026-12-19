@@ -298,7 +298,7 @@ pointer to `AGENTS.md`. Do not maintain two copies of the rules.
 
 Read `reference/depth.md`. The concrete file list is the profile's — follow its **Depth notes**
 rather than what you would reflexively pick for the language. Whenever you write the boundary
-config, it enforces all five rules.
+config, it enforces every one of the profile's boundary rules.
 
 Docs-only output leaves the boundary-enforcement obligation unmet. Say so plainly in the report and
 name it as the first task the user owes the project.
