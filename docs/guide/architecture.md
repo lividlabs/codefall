@@ -63,6 +63,10 @@ internal/shared/<module>/      focused shared modules, each with its own facade
 In TypeScript, the facade is the component's `index.ts`. On a front end, a component is a feature
 module, not a React component.
 
+In Go, a shared module that imports only what `domain/` may import is *pure*, and a component's
+`domain/` and `application/` may import it. A value that several components name, such as who a
+request is from, lives in one pure module instead of in a copy per component.
+
 The boundaries are checked by tools, not left to discipline. Without that check, any file could
 import any other, and the components would stop being separate. Each profile's boundary-enforcement
 ADR names the tools: the compiler's `internal/` rule and `depguard` for Go, and
@@ -79,6 +83,7 @@ keeps each component ready to become its own service later:
 - Each component owns its own data.
 - No transaction spans two components.
 - What crosses a facade is a contract, not one of the component's entities.
+- No shared module holds what a component stores or how it stores it.
 
 With those rules in place, moving a component into its own service is a deployment change rather
 than a redesign.
