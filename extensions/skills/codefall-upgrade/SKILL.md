@@ -42,8 +42,8 @@ is relative to the user's project.
 - `reference/legacy-documents.md` — the `CUSTOMIZE.md` section offered to a project whose plans
   sit under `docs/designs/`, from before `codefall-design` became `codefall-plan`: the condition,
   the item, and how it is applied. Read at step 4 when that directory exists.
-- `reference/debt-issues.md` — the investigative issue and epic bead filed for each superseding
-  ADR the run landed. Read at step 8, once the pull request is open.
+- `reference/debt-issues.md` — how to file a debt issue, which asks whether a new ADR leaves
+  technical debt, and its epic. Read at step 8, once the pull request is open.
 - `../../../.codefall/shared/landing.md` — the shared procedure for the branch, the commit, the
   push, and the pull request. Read at step 6, before the first item is applied.
 
@@ -60,7 +60,7 @@ moves **documents**. It does not restructure code.
 | `.codefall/scaffold.json` — written or brought current | Touching source, build config, or lint rules |
 | A `docs/decision-log.md` line recording the run | The project's own `ADR-NNN` decisions |
 | A `CUSTOMIZE.md` section for plans under a renamed verb's old directory | Moving or renaming those plans |
-| A debt issue and its epic bead per revision taken, on a yes | Reading code for the debt a revision leaves |
+| A debt issue and its epic per new ADR, on a yes | Reading code to find technical debt |
 
 Moving a project between architectures, or pulling a component out into a service, belongs to a
 future `migrate` verb. If the user asks for one, say so and stop.
@@ -288,10 +288,10 @@ the documents' changes should be reviewable as one coherent change.
 - The landing, per `../../../.codefall/shared/landing.md`: what took, committed by path on the
   branch, pushed, and its pull request opened. A person merges it. A run where nothing took has
   nothing to land.
-- The debt issues, when a revision took: one question for the whole list, per
-  `reference/debt-issues.md`, then each issue and epic bead filed.
+- The debt issues, when the run superseded an ADR: one question for the whole list, per
+  `reference/debt-issues.md`, and the ones the user takes, filed.
 - What the user still owes the project: the install's changes to commit when `upgrade` ran, the
-  hand-merges they said they'd do, each revision left without a debt issue, and — after an
+  hand-merges they said they'd do, each new ADR they left without a debt issue, and — after an
   adoption — the boundary-enforcement obligation, named exactly as `codefall-scaffold` names it
   after a docs-only run.
 - **Last, what the user does next**: merge the pull request. What is owed is said above, never as
@@ -319,6 +319,6 @@ the documents' changes should be reviewable as one coherent change.
 - **A clean tree before anything is written.** Every application is reviewable as a git diff on
   its own.
 - **`AGENTS.md` gets targeted edits on request only**, never a wholesale replacement.
-- **A taken revision gets a debt issue on a yes.** Whoever takes the issue reads the code.
+- **The user decides whether each new ADR gets a debt issue.** Whoever takes it reads the code.
 - **This verb writes nothing outside the target project.** The extension's own files — templates,
   `lineage.md`, this skill — change through pull requests, not through a run of this verb.

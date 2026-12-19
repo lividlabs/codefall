@@ -124,19 +124,23 @@ left off.
 
 ## What about code written under the old ADR?
 
-Your code was written under the edition a revised ADR supersedes, and it may no longer follow the
-new one. The skill reads no code, so once the pull request is open it asks whether to file an
-investigative issue for each revised ADR you took, one issue per ADR. Each issue is titled for the
-new ADR, such as `investigate: does ADR-GO-02.2 leave technical debt?`, and asks whether the update
-leaves technical debt to address. It names the new ADR, the edition it supersedes, and the pull
-request that landed it.
+When you take a revised ADR, the skill writes a new ADR that supersedes the old one. Your code
+follows the old ADR, so it may now be out of step with the new one. The skill reads no code. Once the
+pull request is open, it offers to file a *debt issue* for each new ADR: an issue that asks whether
+the new ADR leaves technical debt in your code.
 
-The issue goes on your project's own tracker, the one `tracker` in `.codefall/project.json` names,
-with an epic bead beside it. Under `tracker: beads`, the bead is the only copy. The investigation is
-the epic's first child. Whoever takes the issue reads the code, and files each fix it finds as
-another child of the epic. When the investigation finds nothing, the epic closes with that as its
-reason. A revised ADR you take without an issue is listed in the closing report as something you
-still owe.
+Each debt issue is titled for its new ADR, such as
+`investigate: does ADR-GO-02.2 leave technical debt?`. Its body names the new ADR, the old ADR it
+supersedes, and the pull request that adds the new one. The skill files it on your project's own
+tracker, the one `tracker` in `.codefall/project.json` names.
+
+Beside each debt issue, the skill files an epic bead, and the investigation is the epic's first
+child. Under `tracker: beads` the skill files no issue, and the epic is the only copy. Whoever takes
+the investigation reads the code and files each fix it needs as another child of the epic. When the
+code needs no fix, they close the epic and say so in the reason.
+
+When you decline a debt issue, the closing report lists its new ADR as something you still owe:
+nobody has checked your code against it.
 
 ## What if you don't want a template?
 
