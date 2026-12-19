@@ -122,6 +122,22 @@ the branch, and opens a pull request. A person merges it.
 A partial run is fine. The hashes record what is current, so the next run picks up where this one
 left off.
 
+## What about code written under the old ADR?
+
+Your code was written under the edition a revised ADR supersedes, and it may no longer follow the
+new one. The skill reads no code, so once the pull request is open it asks whether to file an
+investigative issue for each revised ADR you took, one issue per ADR. Each issue is titled for the
+new ADR, such as `investigate: does ADR-GO-02.2 leave technical debt?`, and asks whether the update
+leaves technical debt to address. It names the new ADR, the edition it supersedes, and the pull
+request that landed it.
+
+The issue goes on your project's own tracker, the one `tracker` in `.codefall/project.json` names,
+with an epic bead beside it. Under `tracker: beads`, the bead is the only copy. The investigation is
+the epic's first child. Whoever takes the issue reads the code, and files each fix it finds as
+another child of the epic. When the investigation finds nothing, the epic closes with that as its
+reason. A revised ADR you take without an issue is listed in the closing report as something you
+still owe.
+
 ## What if you don't want a template?
 
 You can decline a missing template. The skill records the decline in `scaffold.json` and does not

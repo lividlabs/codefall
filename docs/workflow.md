@@ -159,8 +159,10 @@ Four verbs sit beside the chain rather than in it:
   records an older version than the binary's, it offers `codefall project upgrade`, runs it only on
   a yes, and puts the command's breaking changes and its question to the user. Then it brings a
   scaffolded project's documents up to the current templates, reporting each difference with its
-  provenance and applying only what the user takes. It also handles first-time adoption of the
-  stance on an existing repo. A missing template the user declines is recorded and not offered
+  provenance and applying only what the user takes. For each revised ADR it lands, it offers an
+  investigative issue on the project's tracker, with an epic bead beside it, asking whether the
+  revision leaves technical debt; it reads no code itself. It also handles first-time adoption of
+  the stance on an existing repo. A missing template the user declines is recorded and not offered
   again, and `/codefall-upgrade adopt` offers the declined ones again.
 - **`codefall project upgrade`** prints the breaking changes recorded between the installed version
   and the binary's and asks to continue, then reinstalls the skills, shared files, and hooks for
