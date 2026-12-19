@@ -27,8 +27,6 @@ Three rules hold throughout. An existing project is never replaced: this verb ad
 supersedes within it. Application is per item, never wholesale. And where a revised template meets
 a project that amended its ancestor, the amendment wins.
 
-This skill is **only ever invoked explicitly**: it runs on a project people depend on.
-
 Template paths in this document are relative to `../codefall-scaffold/templates/`, resolved from
 this skill's directory, because this verb reasons about `codefall-scaffold`'s templates. No path
 is relative to the user's project.
@@ -44,6 +42,8 @@ is relative to the user's project.
 - `reference/legacy-documents.md` — the `CUSTOMIZE.md` section offered to a project whose plans
   sit under `docs/designs/`, from before `codefall-design` became `codefall-plan`: the condition,
   the item, and how it is applied. Read at step 4 when that directory exists.
+- `reference/debt-issues.md` — how to file a debt issue, which asks whether a new ADR leaves
+  technical debt, and its epic. Read at step 8, once the pull request is open.
 - `../../../.codefall/shared/landing.md` — the shared procedure for the branch, the commit, the
   push, and the pull request. Read at step 6, before the first item is applied.
 
@@ -60,10 +60,10 @@ moves **documents**. It does not restructure code.
 | `.codefall/scaffold.json` — written or brought current | Touching source, build config, or lint rules |
 | A `docs/decision-log.md` line recording the run | The project's own `ADR-NNN` decisions |
 | A `CUSTOMIZE.md` section for plans under a renamed verb's old directory | Moving or renaming those plans |
+| A debt issue and its epic per new ADR, on a yes | Reading code to find technical debt |
 
-Moving a project between architectures, or pulling a component out into a service, is a code
-refactor with a different blast radius and belongs to a future `migrate` verb. If the user asks for
-one, say so and stop.
+Moving a project between architectures, or pulling a component out into a service, belongs to a
+future `migrate` verb. If the user asks for one, say so and stop.
 
 The project's own `ADR-NNN` decisions have no template behind them and are never this verb's to
 update; when a rename leaves one citing an old identifier, the verb reports the stale reference and
@@ -82,12 +82,10 @@ do:
 | **edited** | hash no longer matches — changed since scaffolding | report the diff, leave it alone |
 | **unverifiable** | no provenance and no old template reachable | treat as edited |
 
-**Only untouched is ever safe to take mechanically.** Taking a revision lands a superseding ADR
-built from the current template (step 6), which is only correct when the template accounts for
-everything the project has. For an amended or edited ADR it does not: the project changed the
-decision on purpose, and a template-built successor would drop that change from what governs. So
-for those two the diff *is* the deliverable; the superseding ADR that carries their amendment
-forward is the user's to write, and they can run this verb again after.
+**Only untouched is ever safe to take mechanically.** For an amended or edited ADR, a successor
+built from the current template would drop a change the project made on purpose, so the diff *is*
+the deliverable; the superseding ADR that carries the amendment forward is the user's to write, and
+they can run this verb again after.
 
 One narrow exception: a user who has seen the diff may say *supersede my version with the
 template's*. Supersession keeps their version on the record, but their amendment stops governing:
@@ -167,10 +165,8 @@ edited. A listed file missing from disk was deleted by the project — report it
 the entry alone. Never "correct" the file to make drift disappear; it records history, not
 configuration.
 
-A hand-backfilled `scaffold.json` is only as safe as its `amended` flags: the hashes are re-verified
-here, `amended` is taken as recorded, and a flag wrongly `false` marks a customized file as safe to
-supersede. A backfill unsure about a file says `true`; its worst case is a diff shown instead of an
-update offered.
+A hand-backfilled `scaffold.json` is read the same way: hashes re-verified, `amended` taken as
+recorded.
 
 **Without `scaffold.json`:** classify per `reference/pre-provenance.md`. What cannot be classified
 is unverifiable, and unverifiable is edited.
@@ -292,9 +288,12 @@ the documents' changes should be reviewable as one coherent change.
 - The landing, per `../../../.codefall/shared/landing.md`: what took, committed by path on the
   branch, pushed, and its pull request opened. A person merges it. A run where nothing took has
   nothing to land.
+- The debt issues, when the run superseded an ADR: one question for the whole list, per
+  `reference/debt-issues.md`, and the ones the user takes, filed.
 - What the user still owes the project: the install's changes to commit when `upgrade` ran, the
-  hand-merges they said they'd do, and — after an adoption — the boundary-enforcement obligation,
-  named exactly as `codefall-scaffold` names it after a docs-only run.
+  hand-merges they said they'd do, each new ADR they left without a debt issue, and — after an
+  adoption — the boundary-enforcement obligation, named exactly as `codefall-scaffold` names it
+  after a docs-only run.
 - **Last, what the user does next**: merge the pull request. What is owed is said above, never as
   a step after the merge.
 
@@ -320,5 +319,6 @@ the documents' changes should be reviewable as one coherent change.
 - **A clean tree before anything is written.** Every application is reviewable as a git diff on
   its own.
 - **`AGENTS.md` gets targeted edits on request only**, never a wholesale replacement.
+- **The user decides whether each new ADR gets a debt issue.** Whoever takes it reads the code.
 - **This verb writes nothing outside the target project.** The extension's own files — templates,
   `lineage.md`, this skill — change through pull requests, not through a run of this verb.
