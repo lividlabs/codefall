@@ -2472,6 +2472,20 @@ Decided at scaffold, 2026-08-16.
   surface with a database the profile gives it one, and all three now allow for that. The equip
   skill's signals table sent goose migrations to `goose up`; it now also names the app's own
   command, which a `go` profile project uses.
+- **`--test-dir` may stand alone, 2026-12-21 (#290).** A run with nobody to ask stopped on a
+  missing `--test-dir`, as ADR-007 means it to: where the test cases live is the project's
+  choice. The flag's help said `(default testing)`, which reads as leave to omit it, and
+  `codefall project create` made the directory before init refused. Decided by the project's
+  owner: the choice stays required, and taking the usual root costs one word. `--test-dir` alone
+  takes `testing`, and `--test-dir=<directory>` names another. With neither, and nobody to ask,
+  `create` now refuses before it makes anything. The cost is in the flag library: a flag that may
+  stand alone does not take the word after it, so `--test-dir e2e` would read as `testing` and a
+  stray word. Both commands refuse that form and say how the directory is written. Tried with
+  the built binary: the four cases behaved as described. Seen and not taken: a `--defaults` flag
+  that accepts every offered answer, which hides the one choice this flag exists to make. Not
+  built: `--no-test-dir`, for a project with no testing root. `codefall project upgrade` gives a
+  project that declares none the usual root, so that choice has to be recorded before a flag can
+  make it.
 - **The consult and findings schemas require every property, 2026-12-21 (#273).** Codex sends
   the schema to its provider as a strict output format, and OpenAI's own API refuses one whose
   `required` leaves a property out. Every review and consult through codex there exited 76 before

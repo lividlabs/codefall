@@ -28,7 +28,7 @@ codefall project init
 | Which GitHub repository holds the issues? | `--issues-repo` | Asked only for GitHub. It defaults to the repository the directory belongs to. |
 | Which GitHub Project number? | `--issues-project` | Asked only for GitHub. Leave it blank for none. |
 | May `/codefall-review` post its findings to a pull request? | `--review-post-to-pr` | Off unless you say yes. |
-| Where should the project's test cases live? | `--test-dir` | Defaults to `testing`. |
+| Where should the project's test cases live? | `--test-dir` | The question offers `testing`. As a flag, `--test-dir` alone takes `testing`, and `--test-dir=<directory>` names another. A run with no terminal has to pass one of them. |
 
 `init` records the answers in `.codefall/project.json`, which the skills read back.
 
