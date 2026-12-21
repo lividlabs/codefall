@@ -46,7 +46,9 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 - One transaction commits one component's writes. Never span two.
 - What crosses a facade is a **contract** — a data shape of primitives and ids — never a domain
   entity.
-- Shared modules hold technical primitives (clock, logger, ids). Never the data layer.
+- No shared data layer: no shared module holds a component's models, schema, migrations, queries,
+  or repositories. A shared module may hold technical primitives (clock, logger, ids) and small
+  values several components name, made of primitives and ids.
 - Knowingly breaking one of these is a decision: record it in the decision log as extraction debt.
 
 ## Enforcement

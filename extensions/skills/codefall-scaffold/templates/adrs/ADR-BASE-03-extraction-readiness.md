@@ -83,13 +83,17 @@ Components stay independently extractable. Concretely, five rules.
   is usually right. It is a recognition that every synchronous cross-component call is a future
   network hop, so the ones that did not need to be synchronous are the ones that hurt later.
 
-### 5. Shared means technical, never data
+### 5. No shared data layer
 
-- Shared modules hold **technical primitives**: clock, logger, id generation, result types, config
-  access.
-- A shared ORM layer, schema module, or migrations bundle that every component imports satisfies the
-  "shared modules can't import components" rule while welding every component to one data model.
-  Splitting one out then means splitting the shared module too, which is the hardest kind of change.
+- No shared module holds what a component stores or how it stores it: no ORM models, no schema, no
+  migrations, no queries, no repository. Every component that imports one is tied to one data model,
+  and splitting a component out then means splitting the shared module too, which is the hardest
+  kind of change.
+- A shared module may hold technical primitives: clock, logger, id generation, config access. It may
+  also hold a small value that several components name, such as who a request is from, or a rate.
+  Such a value is made of primitives and ids, and the shared module says nothing of where a
+  component keeps it.
+- The test: a component can change how it stores its data without an edit to any shared module.
 
 ### Frontends
 

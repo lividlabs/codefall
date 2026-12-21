@@ -19,6 +19,11 @@ But the compiler rejects import *cycles*, not *outward* imports. A `domain/` pac
 sibling `infrastructure/` is acyclic, compiles clean, and passes `go vet`. So the facade half of the
 problem is free and the layer half is not.
 
+Several components often name the same small value: who a request is from, or a rate limit. That
+value needs one home that every component's inner rings can import. When the inner rings may import
+no shared module, each component declares its own copy, and the handlers and gateways copy one into
+another field by field.
+
 ## Decision
 
 ### Component unit
@@ -30,6 +35,17 @@ problem is free and the layer half is not.
   `internal/` already give real enforcement, and multi-module repos cost bookkeeping for nothing.
 - A library module intended for import keeps the per-component nested `internal/` but places the
   component directories at the module root rather than under a root `internal/`.
+
+### Shared modules
+
+- A shared module lives at `internal/shared/<layer>/<module>/`, under the name of the layer whose
+  import rules it follows.
+- `internal/shared/domain/` holds a small value that several components name, made of primitives
+  and ids: who a request is from, a rate. A module there follows `domain/`'s import rules, and
+  `domain/` and `application/` may import it. It never holds an entity. An entity stays in the
+  component that owns it.
+- `internal/shared/presentation/` and `internal/shared/infrastructure/` hold what the outer rings
+  share, such as an HTTP handler adapter or a database helper. The inner rings import neither.
 
 ### Tooling
 
@@ -47,8 +63,14 @@ forbidden — which is both shorter and safer, because a layer gains no new perm
 adds a package. A strict list still takes a `deny`, which removes from what `allow` let in: that is
 how the two standard-library packages rule 5 names are kept out while `$gostd` is allowed.
 
+**Each of those `deny` entries ends in `$`**, which makes it an exact match. `$gostd` lists every
+standard-library package as an exact entry. Under golangci-lint v2.16, an exact `allow` entry wins
+over a `deny` entry of the same name written without the `$`, so `deny: net/http` lets `net/http`
+through. Under v2.12 either form denies it. `net/http$` denies it under both.
+
 **The outer rings and the shared modules take deny-lists**, because what they may import is open and
-what they may not is short: one entry per component.
+what they may not is short: one entry per component. `internal/shared/domain/` is also held by the
+`domain-layer` list, which names it in a second `files` pattern.
 
 ```yaml
 version: "2"
@@ -60,14 +82,15 @@ linters:
       rules:
         domain-layer:
           list-mode: strict
-          files: ["**/internal/domain/**"]
+          files: ["**/internal/domain/**", "**/internal/shared/domain/**"]
           allow:
             - $gostd
             - github.com/samber/mo
+            - <module>/internal/shared/domain/
           deny:
-            - pkg: net/http
+            - pkg: net/http$
               desc: "domain/ names no transport (ADR-GO-02 rule 5)"
-            - pkg: database/sql
+            - pkg: database/sql$
               desc: "domain/ names no storage (ADR-GO-02 rule 5)"
         application-layer:
           list-mode: strict
@@ -75,11 +98,12 @@ linters:
           allow:
             - $gostd
             - github.com/samber/mo
+            - <module>/internal/shared/domain/
             - <module>/internal/<component>/internal/domain
           deny:
-            - pkg: net/http
+            - pkg: net/http$
               desc: "application/ names no transport (ADR-GO-02 rule 5)"
-            - pkg: database/sql
+            - pkg: database/sql$
               desc: "application/ names no storage (ADR-GO-02 rule 5)"
         infrastructure-layer:
           files: ["**/internal/infrastructure/**"]
@@ -100,14 +124,17 @@ formatters:
   enable: [gofmt]
 ```
 
-`domain/` allows the standard library and `samber/mo`, the one module ADR-GO-03 puts there, and
-nothing else. `application/` adds each component's own `domain` package, named by its full import
-path, and the three deny rules name each component the same way. That is why **this file is
-generated at scaffold time rather than copied from a template** — the module path and component
-names are not known until then — and why **adding a component is four entries**: one allow entry in
-`application-layer`, and one deny entry in each of `infrastructure-layer`, `presentation-layer`, and
-`shared-modules`. One `application-layer` rule serves every component, because the compiler already
-keeps one component out of another's `domain/`.
+`domain/` allows the standard library, `samber/mo`, the one module ADR-GO-03 puts there, and
+`internal/shared/domain/`, and nothing else. `application/` adds each component's own `domain`
+package, named by its full import path, and the three deny rules name each component the same way.
+That is why **this file is generated at scaffold time rather than copied from a template** — the
+module path and component names are not known until then — and why **adding a component is four
+entries**: one allow entry in `application-layer`, and one deny entry in each of
+`infrastructure-layer`, `presentation-layer`, and `shared-modules`. One `application-layer` rule
+serves every component, because the compiler already keeps one component out of another's `domain/`.
+
+**A new shared module needs no entry.** The allow entry for `internal/shared/domain/` is a prefix,
+so it covers every module there, and the `domain-layer` rule finds a new module by its path.
 
 `default: standard` runs golangci-lint's standard linters beside `depguard`. With `default: none`,
 `golangci-lint run` checks the boundary rules and nothing else.
@@ -131,7 +158,9 @@ keeps one component out of another's `domain/`.
 5. **Inner rings can't import delivery or gateway packages** — no `net/http`, `database/sql`, driver
    packages, or CLI framework in `domain/` or `application/`. *Linter*: the strict lists reject every
    third-party package, and their `deny` entries reject the two from the standard library. This is
-   the Go reading of the frontend rule: the inner rings name no transport and no storage.
+   the Go reading of the frontend rule: the inner rings name no transport and no storage. A module
+   under `internal/shared/domain/` is held to the same rule, and it is the only shared module the
+   inner rings may import.
 
 ## Consequences
 
@@ -155,6 +184,10 @@ keeps one component out of another's `domain/`.
   module. Prove the last from a throwaway package under `internal/shared/`: a shared module that a
   component already imports cannot import it back without an import cycle, which the compiler
   reports before the linter runs.
+- The `domain-layer` rule's second pattern is proven the same way: `net/http` imported from a
+  throwaway package under `internal/shared/domain/` compiles and fails `golangci-lint run`.
+- `internal/shared/domain/` can be imported from every layer, so code drifts into it. Before adding
+  to it, ask whether every component would define the thing the same way.
 
 ## Related
 
@@ -162,3 +195,4 @@ keeps one component out of another's `domain/`.
 - ADR-BASE-01 — Clean Architecture (the layer rule at #2)
 - ADR-GO-01 — Dependency injection (why `application/` names no implementations)
 - ADR-GO-03 — Optional values (why `samber/mo` is allowed in the inner rings)
+- ADR-BASE-03 — Extraction readiness, where the project has it (rule 5: what a shared module holds)

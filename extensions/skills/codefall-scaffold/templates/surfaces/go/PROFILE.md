@@ -69,7 +69,10 @@ internal/<component>/          the facade: exported API only
     application/               use cases + the interfaces they need
     infrastructure/            gateway implementations
     presentation/              handlers, commands
-internal/shared/<module>/      focused shared modules, each its own facade
+internal/shared/               shared modules, each its own facade, grouped by layer
+  domain/<module>/             small values several components name
+  presentation/<module>/       what the presentation rings share
+  infrastructure/<module>/     what the infrastructure rings share
 ```
 
 A **library** module intended for import cannot put its public components under a root `internal/`.
@@ -90,7 +93,7 @@ still holds; only the outer wrapper is gone.
 | Data access | `sqlc` generating for `pgx` v5, `pgxpool` for connections; no ORM | ADR-GO-05 |
 | Migrations | goose, compiled into the app, one set per component | ADR-GO-05 |
 | Facade enforcement | `internal/` packages — the compiler | ADR-GO-02 |
-| Layer-direction enforcement | `depguard` via `golangci-lint`: strict allow-lists for the inner rings, deny-lists for the outer rings and shared modules | ADR-GO-02 |
+| Layer-direction enforcement | `depguard` via `golangci-lint`: strict allow-lists for the inner rings and `internal/shared/domain/`, deny-lists for the outer rings and shared modules | ADR-GO-02 |
 | Architecture gate (optional) | `go-arch-lint` | ADR-GO-02 |
 | Formatting | `gofmt`, `gofumpt` optional | — |
 | Tests | stdlib `testing`, table-driven, hand-written fakes | ADR-GO-01 |
@@ -156,15 +159,17 @@ The **project files** tier owes: `go.mod`, `.golangci.yml` carrying the `depguar
 path, so the file cannot exist until the module path and component names are known. Emit the five
 rules ADR-GO-02 shows, with its `default: standard` and its `gofmt` formatter:
 
-- `domain-layer` — strict; allows `$gostd` and `github.com/samber/mo`; denies `net/http` and
-  `database/sql`.
-- `application-layer` — the same, plus one allow entry per component for its `domain` package. One
-  rule serves every component.
+- `domain-layer` — strict; covers `domain/` and `internal/shared/domain/`; allows `$gostd`,
+  `github.com/samber/mo`, and `<module>/internal/shared/domain/`; denies `net/http$` and
+  `database/sql$`.
+- `application-layer` — strict; covers `application/`; the same allow and deny entries, plus one
+  allow entry per component for its `domain` package. One rule serves every component.
 - `infrastructure-layer` and `presentation-layer` — one deny entry per component, each for that
   component's other outer ring.
 - `shared-modules` — one deny entry per component.
 
-A component added later needs its four entries: one allow and three deny.
+A component added later needs its four entries: one allow and three deny. A shared module added
+later needs none.
 
 Go needs no formatter config, no test-runner dependency, and no build tool — `gofmt` and `testing`
 ship with the toolchain. Do not add `testify`, a mock generator, or a task runner reflexively; add
@@ -186,7 +191,7 @@ no features in it, plus each component directory with its facade file and the fo
 packages.
 
 **On a surface that serves HTTP**, the skeleton also adds the shared module
-`internal/shared/httpx/`, written from ADR-GO-04:
+`internal/shared/presentation/httpx/`, written from ADR-GO-04:
 
 - `handler.go` — the `Handler` type and its `ServeHTTP`.
 - `error.go` — `Error`, `NewError`, the `problem` body, and `writeError`.
@@ -259,6 +264,8 @@ config that matches no files passes silently and looks identical to one that wor
 Prove each lint rule with its own violation, the five ADR-GO-02 lists under Consequences. A rule
 that holds one entry per component is proven once per component, because a missing entry passes
 unnoticed. Once the project imports `samber/mo`, confirm that it passes in a `domain/` package.
+Prove the `domain-layer` rule's second pattern from a throwaway package under
+`internal/shared/domain/` that imports `net/http`: lint should fail while `go build` still passes.
 
 On a surface that serves HTTP, prove two more things. Run the binary and request `GET /healthz`.
 Then import chi from an `infrastructure/` package: `golangci-lint run` should fail on the
