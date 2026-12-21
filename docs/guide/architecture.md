@@ -66,10 +66,11 @@ internal/shared/               shared modules, grouped by layer
 In TypeScript, the facade is the component's `index.ts`. On a front end, a component is a feature
 module, not a React component.
 
-In Go, a shared module sits under the name of the layer whose import rules it follows. A value that
-several components name, such as who a request is from, lives in `internal/shared/domain/`, and
+In every profile, a shared module sits under the name of the layer whose import rules it follows.
+A value that several components name, such as who a request is from, lives in `shared/domain/`, and
 every component's `domain/` and `application/` may import it. That saves each component from
-declaring its own copy.
+declaring its own copy. The inner layers may import no other shared module, so they cannot reach a
+framework through one.
 
 The boundaries are checked by tools, not left to discipline. Without that check, any file could
 import any other, and the components would stop being separate. Each profile's boundary-enforcement
