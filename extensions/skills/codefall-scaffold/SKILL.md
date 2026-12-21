@@ -226,8 +226,10 @@ opinion, and let the user choose. Never label an option "Recommended" without an
    or separate repos, workspaces or a single package. One app: default to a single package without
    asking. More than one: ask where the user wants them, say there is no house preference, and follow
    the answer.
-   **Also settle each React surface's topology** — SPA plus a separate API, or a Next.js SSR shell.
-   The choice turns on one question: does anything need to be publicly reachable and worth indexing?
+   **Also settle each React surface's topology** — an SPA alone, an SPA plus a separate API, or a
+   Next.js SSR shell. Where step 1 found no server behind the surface, it is an SPA alone, and
+   nothing is asked. Otherwise the choice turns on one question: does anything need to be publicly
+   reachable and worth indexing?
    If step 1's description answered it, take it. If it was silent, ask exactly that question once —
    not "do you want Next.js". Default to SPA plus API when the answer is no.
 2. **Bounded contexts** — do the capabilities already have obvious names? Ask **once**, in one
