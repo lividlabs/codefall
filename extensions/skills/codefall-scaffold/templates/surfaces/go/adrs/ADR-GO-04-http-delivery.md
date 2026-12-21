@@ -43,15 +43,15 @@ component can hand to the composition root.
 - **`chi` v5** (`github.com/go-chi/chi/v5`). The code stays on `net/http` types everywhere except
   where routes are registered.
 - **chi is imported in two places only**: a component's `presentation/` package, which registers
-  that component's routes, and the shared module `internal/shared/httpx/`, which builds the root
-  router.
+  that component's routes, and the shared module `internal/shared/presentation/httpx/`, which builds
+  the root router.
 - A handler reads a path parameter with the standard library's `r.PathValue("id")`, which chi fills
   in. No handler imports chi.
 - Middleware is `func(http.Handler) http.Handler`. There is no error-returning middleware type.
 
 ### Handlers return errors
 
-`internal/shared/httpx/` holds an adapter the project owns. It is not a dependency.
+`internal/shared/presentation/httpx/` holds an adapter the project owns. It is not a dependency.
 
 ```go
 type Handler func(w http.ResponseWriter, r *http.Request) error
@@ -248,7 +248,7 @@ One `depguard` rule, beside the layer rules of ADR-GO-02:
 http-router:
   files:
     - "!**/internal/presentation/**"
-    - "!**/internal/shared/httpx/**"
+    - "!**/internal/shared/presentation/**"
   deny:
     - pkg: github.com/go-chi/chi
       desc: "chi is imported only where routes are registered (ADR-GO-04)"

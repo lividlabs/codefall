@@ -23,20 +23,21 @@ The why lives in the ADRs. This file is the operative rules only — never resta
   root package **is** the facade; exported identifiers there are its whole public API.
 - Clean layers nest inside the component's own `internal/`: `domain/` `application/`
   `infrastructure/` `presentation/`.
-- Shared modules under `internal/shared/<module>/`, each its own facade. A *pure* shared module
-  imports only what `domain/` may, and `.golangci.yml` names it as pure. Every other shared module
-  is impure.
+- Shared modules under `internal/shared/<layer>/<module>/`, each its own facade, under the name of
+  the layer whose import rules it follows: `shared/domain/` for small values several components
+  name, `shared/presentation/` and `shared/infrastructure/` for what the outer layers share.
 - One composition root per app at `cmd/<app>/main.go`.
 
 ## Layer rules
 
 - Dependencies point inward only. Interfaces live in `application/` with the use cases that need
   them; `domain/` = entities + value objects + errors.
-- `domain/` imports the standard library, `samber/mo`, and the pure shared modules, and nothing
+- `domain/` imports the standard library, `samber/mo`, and `internal/shared/domain/`, and nothing
   else. `application/` adds only its own component's `domain/`. No `net/http`, `database/sql`,
-  drivers, CLI framework, or impure shared module in either.
-- A pure shared module imports what `domain/` may, and nothing else. A value several components
-  name lives in one, not in a copy per component.
+  drivers, CLI framework, or other shared module in either.
+- A module under `internal/shared/domain/` follows `domain/`'s import rules. It holds small values
+  made of primitives and ids, never an entity. A value several components name lives there, not in
+  a copy per component.
 - `infrastructure/` and `presentation/` do not import each other. Shared modules do not import
   components.
 - Handlers and commands are thin; use cases never see delivery types.
@@ -83,7 +84,8 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 
 ## HTTP  <serves no HTTP: delete this section>
 
-- `chi` v5, imported only in a component's `presentation/` and in `internal/shared/httpx/`. A
+- `chi` v5, imported only in a component's `presentation/` and in
+  `internal/shared/presentation/httpx/`. A
   handler reads a path parameter with `r.PathValue`, so no handler imports chi.
 - Every handler is an `httpx.Handler`. It returns its error and never writes an error response
   itself; `writeError` in `httpx` is the one function that does.
@@ -98,7 +100,7 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 - A handler's test uses `net/http/httptest` against the component's routes mounted on
   `httpx.NewRouter()`, with a hand-written fake use case.
 - The `http-router` rule in `.golangci.yml` fails an import of chi from anywhere but
-  `presentation/` and `internal/shared/httpx/`.
+  `presentation/` and `internal/shared/presentation/`.
 - A wrong method on a known path gets chi's own 405, with an `Allow` header and no body. Every
   other error response is `writeError`'s.
 - A handler that writes part of a response and then returns an error sends two responses. Return
@@ -146,10 +148,8 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 - Layer direction is enforced by `depguard` rules in `.golangci.yml`, which is generated for this
   project rather than copied from a template.
 - **A new component needs four entries there**: one allow entry in `application-layer`, and one deny
-  entry in each of `infrastructure-layer`, `presentation-layer`, and `shared-modules`.
-- **A new pure shared module needs four entries too**: one allow entry in each of `domain-layer` and
-  `application-layer`, and one `files` entry and one allow entry in `pure-shared-modules`. The first
-  pure module adds the `pure-shared-modules` rule itself.
+  entry in each of `infrastructure-layer`, `presentation-layer`, and `shared-modules`. A new shared
+  module needs none.
 - A deny entry for a standard-library package ends in `$`, as in `net/http$`.
 - Run `go build ./...`, `go vet ./...`, `golangci-lint run`, `go test ./...`.
 - **Verifying the rules takes two checks, because there are two mechanisms.** A cross-component
@@ -167,10 +167,6 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 
 - A `depguard` rule whose `files` pattern matches nothing reports `0 issues` and exits 0, looking
   exactly like a rule that works. Only a deliberate violation proves it.
-- A `depguard` rule with no `files` entry applies to every file. Never leave `pure-shared-modules`
-  with an empty `files` list.
-- A pure shared module missing its `files` entry in `pure-shared-modules` is unguarded: an impure
-  import there compiles and passes lint. Prove each new pure module with `net/http` imported in it.
 - A `do.Provide` whose provider returns the concrete type compiles and then fails at runtime with
   `could not find service`. There is no compile-time guard for this — Go rejects
   `func As[Alias any, Initial Alias]()` with `cannot use a type parameter as constraint` — so the

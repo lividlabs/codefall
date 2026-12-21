@@ -69,7 +69,10 @@ internal/<component>/          the facade: exported API only
     application/               use cases + the interfaces they need
     infrastructure/            gateway implementations
     presentation/              handlers, commands
-internal/shared/<module>/      focused shared modules, each its own facade
+internal/shared/               shared modules, each its own facade, grouped by layer
+  domain/<module>/             small values several components name
+  presentation/<module>/       what the presentation rings share
+  infrastructure/<module>/     what the infrastructure rings share
 ```
 
 A **library** module intended for import cannot put its public components under a root `internal/`.
@@ -90,7 +93,7 @@ still holds; only the outer wrapper is gone.
 | Data access | `sqlc` generating for `pgx` v5, `pgxpool` for connections; no ORM | ADR-GO-05 |
 | Migrations | goose, compiled into the app, one set per component | ADR-GO-05 |
 | Facade enforcement | `internal/` packages — the compiler | ADR-GO-02 |
-| Layer-direction enforcement | `depguard` via `golangci-lint`: strict allow-lists for the inner rings and the pure shared modules, deny-lists for the outer rings and every shared module | ADR-GO-02 |
+| Layer-direction enforcement | `depguard` via `golangci-lint`: strict allow-lists for the inner rings and `internal/shared/domain/`, deny-lists for the outer rings and shared modules | ADR-GO-02 |
 | Architecture gate (optional) | `go-arch-lint` | ADR-GO-02 |
 | Formatting | `gofmt`, `gofumpt` optional | — |
 | Tests | stdlib `testing`, table-driven, hand-written fakes | ADR-GO-01 |
@@ -153,26 +156,20 @@ The **project files** tier owes: `go.mod`, `.golangci.yml` carrying the `depguar
 `go vet ./...`, `golangci-lint run`, and `go test ./...`.
 
 **`.golangci.yml` is generated, not copied.** Its rules name each component by its full import
-path, so the file cannot exist until the module path and component names are known. ADR-GO-02 shows
-six rules. Emit the first five, with its `default: standard` and its `gofmt` formatter:
+path, so the file cannot exist until the module path and component names are known. Emit the five
+rules ADR-GO-02 shows, with its `default: standard` and its `gofmt` formatter:
 
-- `domain-layer` — strict; allows `$gostd`, `github.com/samber/mo`, and one entry per pure shared
-  module; denies `net/http$` and `database/sql$`.
-- `application-layer` — the same, plus one allow entry per component for its `domain` package. One
-  rule serves every component.
+- `domain-layer` — strict; covers `domain/` and `internal/shared/domain/`; allows `$gostd`,
+  `github.com/samber/mo`, and `<module>/internal/shared/domain/`; denies `net/http$` and
+  `database/sql$`.
+- `application-layer` — strict; covers `application/`; the same allow and deny entries, plus one
+  allow entry per component for its `domain` package. One rule serves every component.
 - `infrastructure-layer` and `presentation-layer` — one deny entry per component, each for that
   component's other outer ring.
 - `shared-modules` — one deny entry per component.
 
-The sixth, `pure-shared-modules`, arrives with the project's first pure shared module. It is strict,
-with one `files` entry per pure module, and it allows `$gostd`, `github.com/samber/mo`, and every
-pure module, and denies `net/http$` and `database/sql$`. Scaffold emits it only when the surface
-starts with a pure module. A `depguard` rule with no `files` entry applies to every file, so the
-rule is never written empty.
-
-A component added later needs its four entries: one allow and three deny. A pure shared module
-added later needs four as well: an allow entry in `domain-layer` and in `application-layer`, and a
-`files` entry and an allow entry in `pure-shared-modules`.
+A component added later needs its four entries: one allow and three deny. A shared module added
+later needs none.
 
 Go needs no formatter config, no test-runner dependency, and no build tool — `gofmt` and `testing`
 ship with the toolchain. Do not add `testify`, a mock generator, or a task runner reflexively; add
@@ -194,7 +191,7 @@ no features in it, plus each component directory with its facade file and the fo
 packages.
 
 **On a surface that serves HTTP**, the skeleton also adds the shared module
-`internal/shared/httpx/`, written from ADR-GO-04:
+`internal/shared/presentation/httpx/`, written from ADR-GO-04:
 
 - `handler.go` — the `Handler` type and its `ServeHTTP`.
 - `error.go` — `Error`, `NewError`, the `problem` body, and `writeError`.
@@ -267,11 +264,8 @@ config that matches no files passes silently and looks identical to one that wor
 Prove each lint rule with its own violation, the five ADR-GO-02 lists under Consequences. A rule
 that holds one entry per component is proven once per component, because a missing entry passes
 unnoticed. Once the project imports `samber/mo`, confirm that it passes in a `domain/` package.
-
-When the surface has a pure shared module, prove `pure-shared-modules` too: import `net/http` in the
-module, and `golangci-lint run` should fail on that rule while `go build` still passes. Import the
-module from a `domain/` package and from an `application/` package, and lint should pass. Prove
-each pure module this way, because a missing `files` entry passes unnoticed.
+Prove the `domain-layer` rule's second pattern from a throwaway package under
+`internal/shared/domain/` that imports `net/http`: lint should fail while `go build` still passes.
 
 On a surface that serves HTTP, prove two more things. Run the binary and request `GET /healthz`.
 Then import chi from an `infrastructure/` package: `golangci-lint run` should fail on the

@@ -36,18 +36,16 @@ another field by field.
 - A library module intended for import keeps the per-component nested `internal/` but places the
   component directories at the module root rather than under a root `internal/`.
 
-### Pure shared modules
+### Shared modules
 
-- A *pure shared module* is a shared module under `internal/shared/<module>/` that imports only
-  what `domain/` may import: the standard library without `net/http` or `database/sql`,
-  `samber/mo`, and other pure shared modules. So a pure module adds nothing to what an inner ring
-  depends on.
-- `domain/` and `application/` may import a pure shared module, and no other shared module.
-- A shared module is impure until `.golangci.yml` names it as pure. An impure one, such as one that
-  imports `net/http`, serves the outer rings, the facades, and the composition root.
-- A pure module holds what every component would define the same way: a value several components
-  name, made of primitives and ids. What only one component defines that way belongs to that
-  component's `domain/`. ADR-BASE-03 rule 5 says what no shared module holds.
+- A shared module lives at `internal/shared/<layer>/<module>/`, under the name of the layer whose
+  import rules it follows.
+- `internal/shared/domain/` holds a small value that several components name, made of primitives
+  and ids: who a request is from, a rate. A module there follows `domain/`'s import rules, and
+  `domain/` and `application/` may import it. It never holds an entity. An entity stays in the
+  component that owns it.
+- `internal/shared/presentation/` and `internal/shared/infrastructure/` hold what the outer rings
+  share, such as an HTTP handler adapter or a database helper. The inner rings import neither.
 
 ### Tooling
 
@@ -71,8 +69,8 @@ over a `deny` entry of the same name written without the `$`, so `deny: net/http
 through. Under v2.12 either form denies it. `net/http$` denies it under both.
 
 **The outer rings and the shared modules take deny-lists**, because what they may import is open and
-what they may not is short: one entry per component. A pure shared module is also held by a strict
-list of its own, which allows what `domain/` allows.
+what they may not is short: one entry per component. `internal/shared/domain/` is also held by the
+`domain-layer` list, which names it in a second `files` pattern.
 
 ```yaml
 version: "2"
@@ -84,11 +82,11 @@ linters:
       rules:
         domain-layer:
           list-mode: strict
-          files: ["**/internal/domain/**"]
+          files: ["**/internal/domain/**", "**/internal/shared/domain/**"]
           allow:
             - $gostd
             - github.com/samber/mo
-            - <module>/internal/shared/<pure-module>
+            - <module>/internal/shared/domain/
           deny:
             - pkg: net/http$
               desc: "domain/ names no transport (ADR-GO-02 rule 5)"
@@ -100,8 +98,8 @@ linters:
           allow:
             - $gostd
             - github.com/samber/mo
+            - <module>/internal/shared/domain/
             - <module>/internal/<component>/internal/domain
-            - <module>/internal/shared/<pure-module>
           deny:
             - pkg: net/http$
               desc: "application/ names no transport (ADR-GO-02 rule 5)"
@@ -122,39 +120,21 @@ linters:
           deny:
             - pkg: <module>/internal/<component>
               desc: "shared modules do not import components (ADR-GO-02 rule 4)"
-        pure-shared-modules:
-          list-mode: strict
-          files: ["**/internal/shared/<pure-module>/**"]
-          allow:
-            - $gostd
-            - github.com/samber/mo
-            - <module>/internal/shared/<pure-module>
-          deny:
-            - pkg: net/http$
-              desc: "a pure shared module names no transport (ADR-GO-02 rule 6)"
-            - pkg: database/sql$
-              desc: "a pure shared module names no storage (ADR-GO-02 rule 6)"
 formatters:
   enable: [gofmt]
 ```
 
-`domain/` allows the standard library, `samber/mo`, the one module ADR-GO-03 puts there, and each
-pure shared module, and nothing else. `application/` adds each component's own `domain` package,
-named by its full import path, and the three deny rules name each component the same way. That is
-why **this file is generated at scaffold time rather than copied from a template** — the module path
-and component names are not known until then — and why **adding a component is four entries**: one
-allow entry in `application-layer`, and one deny entry in each of `infrastructure-layer`,
-`presentation-layer`, and `shared-modules`. One `application-layer` rule serves every component,
-because the compiler already keeps one component out of another's `domain/`.
+`domain/` allows the standard library, `samber/mo`, the one module ADR-GO-03 puts there, and
+`internal/shared/domain/`, and nothing else. `application/` adds each component's own `domain`
+package, named by its full import path, and the three deny rules name each component the same way.
+That is why **this file is generated at scaffold time rather than copied from a template** — the
+module path and component names are not known until then — and why **adding a component is four
+entries**: one allow entry in `application-layer`, and one deny entry in each of
+`infrastructure-layer`, `presentation-layer`, and `shared-modules`. One `application-layer` rule
+serves every component, because the compiler already keeps one component out of another's `domain/`.
 
-**Adding a pure shared module is four entries too**: one allow entry in each of `domain-layer` and
-`application-layer`, which let the inner rings import it, and one `files` entry and one allow entry
-in `pure-shared-modules`. The `files` entry holds the module to the inner rings' imports. The allow
-entry lets one pure module import another.
-
-**The `pure-shared-modules` rule arrives with the first pure module.** A `depguard` rule with no
-`files` entry applies to every file in the project, so an empty one would hold every package to the
-inner rings' imports.
+**A new shared module needs no entry.** The allow entry for `internal/shared/domain/` is a prefix,
+so it covers every module there, and the `domain-layer` rule finds a new module by its path.
 
 `default: standard` runs golangci-lint's standard linters beside `depguard`. With `default: none`,
 `golangci-lint run` checks the boundary rules and nothing else.
@@ -178,10 +158,9 @@ inner rings' imports.
 5. **Inner rings can't import delivery or gateway packages** — no `net/http`, `database/sql`, driver
    packages, or CLI framework in `domain/` or `application/`. *Linter*: the strict lists reject every
    third-party package, and their `deny` entries reject the two from the standard library. This is
-   the Go reading of the frontend rule: the inner rings name no transport and no storage.
-6. **A pure shared module imports only what `domain/` may** — the standard library without
-   `net/http` or `database/sql`, `samber/mo`, and other pure shared modules. *Linter*: its own strict
-   list. This rule is what makes it safe for the inner rings to import one.
+   the Go reading of the frontend rule: the inner rings name no transport and no storage. A module
+   under `internal/shared/domain/` is held to the same rule, and it is the only shared module the
+   inner rings may import.
 
 ## Consequences
 
@@ -205,16 +184,10 @@ inner rings' imports.
   module. Prove the last from a throwaway package under `internal/shared/`: a shared module that a
   component already imports cannot import it back without an import cycle, which the compiler
   reports before the linter runs.
-- Rule 6 is proven once the first pure module exists: `net/http` imported in that module compiles and
-  fails `golangci-lint run`. The same run proves the module's allow entries, because `domain/` and
-  `application/` import it and lint passes.
-- A pure module is four entries, and nothing checks that all four were written. A missing allow entry
-  fails lint at the first import. A missing `files` entry fails nothing: an impure import in the
-  module compiles and passes lint, and every inner ring that imports the module gains that import.
-- A pure module can be imported from every layer, so code drifts into it. Before adding to one, ask
-  whether every component would define the thing the same way. When a pure module needs an import
-  outside rule 6, the fix is not a wider allow-list. The module has grown behaviour, and behaviour
-  with dependencies is a component's, reached through its facade.
+- The `domain-layer` rule's second pattern is proven the same way: `net/http` imported from a
+  throwaway package under `internal/shared/domain/` compiles and fails `golangci-lint run`.
+- `internal/shared/domain/` can be imported from every layer, so code drifts into it. Before adding
+  to it, ask whether every component would define the thing the same way.
 
 ## Related
 
