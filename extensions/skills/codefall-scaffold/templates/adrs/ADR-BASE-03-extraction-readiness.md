@@ -120,10 +120,9 @@ The same principle applies where micro-frontends are a possibility, and the fail
 - Because enforcement is partial, the decision log carries the weight: a knowingly broken rule that is
   written down is a debt, and one that is not is a trap.
 - On a surface that cannot be split at all — a CLI, a desktop or mobile app, a browser app with no
-  server, a library — the rules
-  have nothing to refer to and this ADR should not have been emitted. That is a question about the
-  surface, not about its layout: such a project may still be package-by-component, and should be if
-  it has separable capabilities.
+  server, a library — the rules have nothing to refer to and this ADR should not have been emitted.
+  That is a question about the surface, not about its layout: such a project is still
+  package-by-component, as ADR-BASE-02 has every project.
 
 ## Related
 
