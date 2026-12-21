@@ -217,9 +217,10 @@ The why lives in the ADRs. This file is the operative rules only — never resta
   component's were proven the same way on 2026-10-07.
 - **The inner-layer rules are `list-mode: original`, and stay that way.** Under `strict`,
   golangci-lint v2.16 lets `$gostd` outrank a prefix deny entry such as `net`, and the entry denies
-  nothing, with no error. CI pins v2.12.2, where either mode denies it. A new standard-library deny
-  entry is proven under v2.12.2 and v2.16.0, with a blank import (`import _ "net/http"`): an unused
-  named import fails `go build` and hides the lint result. Both linters install side by side with
+  nothing, with no error. CI runs v2.16.0. Before v2.16 either mode denies it. A new
+  standard-library deny entry is proven under v2.12.2 and v2.16.0, with a blank import
+  (`import _ "net/http"`): an unused named import fails `go build` and hides the lint result. Both
+  linters install side by side with
   `GOBIN=<dir> go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@<version>`.
 - **`depguard` matches `_test.go` too.** Inner-layer tests are internal test packages (`package
   `domain`, `package application`), so a `domain` test cannot import `os`. The schema test that holds
