@@ -54,9 +54,11 @@ will occur. **minor** is worth fixing and costs nothing to leave.
 One JSON object against this schema. Every finding's `status` is `open` — what happens to it is
 decided after you are gone.
 
-`patch` is optional and is a recommendation: a unified diff showing what you would change. Nobody
-applies it automatically, so it is worth writing when the fix is clear and worth omitting when it
-is not.
+Write every property the schema names. One with nothing to say is `null`: a finding's `reason` and
+`bead`, which are set after you are gone, and a `heading` on a finding in code.
+
+`patch` is a recommendation: a unified diff showing what you would change. Nobody applies it
+automatically, so it is worth writing when the fix is clear, and it is `null` when the fix is not.
 
 `notChecked` is where anything you could not settle goes — a file you could not reach, a question
 that needed context you did not have, a lens that did not apply. A gap named is worth more than a
