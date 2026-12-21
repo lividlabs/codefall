@@ -160,6 +160,12 @@ Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsco
 `experimentalDecorators`, ESLint including the `eslint-plugin-boundaries` rules, formatter, test
 runner, and CI running all of it.
 
+**The boundary rules cover the shared modules** (ADR-TS-03 rule 5). Give `src/shared/domain/` an
+element type of its own, listed before the type for the other shared modules. Allow `domain/` and
+`application/` that type and no other shared type, and allow the type itself nothing but its own.
+Prove it with a deliberate import of a module under `src/shared/infrastructure/` from a `domain/`
+file, and of a component from a module under `src/shared/domain/`: each should fail `eslint`.
+
 **Add every dependency with the package manager** — `npm install -D <name>`, `pnpm add -D <name>`,
 `yarn add -D <name>` — never by writing a version into `package.json` by hand. The package manager
 resolves the current release and writes the lockfile to match it; a version written from memory is

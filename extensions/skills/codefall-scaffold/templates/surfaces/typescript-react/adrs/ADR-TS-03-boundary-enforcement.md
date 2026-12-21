@@ -19,6 +19,14 @@ workflow, where fast code generation drifts without hard guardrails.
 - Components are **folders within an app**, each fronted by an `index.ts` facade. Use **packages**
   only for genuinely shared / cross-app code (shared kernel, UI kit, technical infra).
   Package-per-feature is real enforcement but heavy bookkeeping — overkill.
+- A shared module lives at `src/shared/<layer>/<module>/`, under the name of the layer whose import
+  rules it follows, fronted by its own `index.ts`.
+- `src/shared/domain/` holds a small value that several components name, made of primitives and
+  ids: who a request is from, a rate. A module there follows `domain/`'s import rules, and
+  `domain/` and `application/` may import it. It never holds an entity. An entity stays in the
+  component that owns it.
+- `src/shared/presentation/` and `src/shared/infrastructure/` hold what the outer rings share. The
+  inner rings import neither.
 
 ### Tooling
 
@@ -43,13 +51,21 @@ workflow, where fast code generation drifts without hard guardrails.
 3. **Cross-component only via public facades.**
 4. **Shared modules can't import components** (one-way).
 5. **Frontend inner rings** (`domain` / `application`) can't import the UI framework or gateways
-   directly.
+   directly. A module under `src/shared/domain/` is held to the same rule, and it is the only
+   shared module the inner rings may import. Without that, `domain/` reaches the UI framework
+   through a shared module that imports it, and the linter, which checks only what a file imports
+   directly, reports nothing.
 
 ## Consequences
 
 - Setup + CI cost, and editor squiggles as you work — which is the point.
 - Without this, the entire package-by-component choice is cosmetic.
 - The lint config *is* the encoded architecture; keep it in review scope.
+- `src/shared/domain/` takes an element type of its own in the lint config, listed before the type
+  for the other shared modules. `eslint-plugin-boundaries` gives a file the first type whose
+  pattern matches, and a pattern for `src/shared/*/*` listed first would take every module there.
+- `src/shared/domain/` can be imported from every layer, so code drifts into it. Before adding to
+  it, ask whether every component would define the thing the same way.
 
 ## Related
 

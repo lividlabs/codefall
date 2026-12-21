@@ -19,12 +19,18 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 
 - Package-by-component: capabilities as folders under `src/<component>/`, each fronted by `index.ts`.
 - Clean layers nest **inside** a component: `domain/` `application/` `infrastructure/` `presentation/`.
-- Shared technical modules under `src/shared/` (each its own facade); shared UI/kit is its own package.
+- Shared modules under `src/shared/<layer>/<module>/`, each its own facade, under the name of the
+  layer whose import rules it follows: `shared/domain/` for small values several components name,
+  `shared/presentation/` and `shared/infrastructure/` for what the outer layers share. Shared
+  UI/kit is its own package.
 
 ## Layer rules
 
 - Dependencies point inward only. Interfaces live in `application/` with the use cases; `domain/` =
   entities + value objects + errors.
+- `domain/` and `application/` import `src/shared/domain/` and no other shared module. A module
+  there follows `domain/`'s import rules. It holds small values made of primitives and ids, never
+  an entity. A value several components name lives there, not in a copy per component.
 - Controllers/handlers are thin; use cases never see delivery types.
 
 ## DI

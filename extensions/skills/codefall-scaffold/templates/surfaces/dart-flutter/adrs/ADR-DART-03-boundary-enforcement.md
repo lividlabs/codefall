@@ -35,8 +35,14 @@ several apps or packages.
   `lib/components/<name>/<name>.dart` that `export`s the public API with `show`. Everything else
   lives under `lib/components/<name>/src/`, split into `domain/` `application/` `infrastructure/`
   `presentation/`.
-- Shared technical modules live under `lib/shared/<module>/` with the same facade-and-`src/`
-  shape.
+- A shared module lives at `lib/shared/<layer>/<module>/`, under the name of the layer whose
+  import rules it follows, with the same facade-and-`src/` shape.
+- `lib/shared/domain/` holds a small value that several components name, made of primitives and
+  ids: who a request is from, a rate. A module there follows `domain/`'s import rules, and
+  `domain/` and `application/` may import it. It never holds an entity. An entity stays in the
+  component that owns it.
+- `lib/shared/presentation/` and `lib/shared/infrastructure/` hold what the outer rings share, such
+  as a widget kit or an HTTP client. The inner rings import neither.
 - App-level wiring — the composition root, `lib/app/injection.dart`, the go_router configuration —
   lives under `lib/app/` and `lib/main*.dart`, and imports component facades only.
 - Use **separate packages** only for genuinely cross-app code, or when the repository grows to
@@ -61,7 +67,10 @@ several apps or packages.
 5. **Inner rings can't import the UI framework, the state tool, the locator, or a gateway
    library** — no `package:flutter`, `flutter_riverpod`, `go_router`, `get_it`, `dio`, `retrofit`,
    or a storage driver in `domain/` or `application/`. `package:injectable`'s annotations are the
-   one allowed exception, per ADR-DART-01.
+   one allowed exception, per ADR-DART-01. A module under `lib/shared/domain/` is held to the same
+   rule, and it is the only shared module the inner rings may import. Without that, `domain/`
+   reaches Flutter through a shared module that imports it, and the linter, which checks only what
+   a file imports directly, reports nothing.
 
 ### The configuration
 
@@ -71,6 +80,13 @@ forbids importing any component's `src/` except its own. This is why the file is
 scaffold time** from the component names rather than copied from a template, and why adding a
 component means adding its rule.
 
+**A rule's `from` is one pattern in one package, and every rule carries `except` as a list**, empty
+where the rule has no exception. `import_lint` 2.0.0 stops with an error on a `from` that is a
+list, on an `except` that is a string, and on a rule with no `except`. So paths inside the app are
+joined in one pattern with braces, and rule 5 takes **one rule per forbidden package**. The
+configuration below shows the rule for `package:flutter`. The others differ in the name and the
+`from`. A new shared module needs no rule.
+
 ```yaml
 plugins:
   import_lint: ^2.0.0
@@ -79,47 +95,40 @@ import_lint:
   severity: error
   rules:
     domain_imports_nothing_outward:
-      target: "package:<app>/components/*/src/domain/**"
-      from:
-        - "package:<app>/components/*/src/application/**"
-        - "package:<app>/components/*/src/infrastructure/**"
-        - "package:<app>/components/*/src/presentation/**"
-        - "package:flutter/**"
-        - "package:flutter_riverpod/**"
-        - "package:riverpod_annotation/**"
-        - "package:go_router/**"
-        - "package:get_it/**"
-        - "package:dio/**"
-        - "package:retrofit/**"
+      target: "package:<app>/{components/*/src,shared}/domain/**"
+      from: "package:<app>/{components/*/src/{application,infrastructure,presentation},shared}/**"
+      except: ["package:<app>/shared/domain/**"]
     application_imports_only_domain:
       target: "package:<app>/components/*/src/application/**"
-      from:
-        - "package:<app>/components/*/src/infrastructure/**"
-        - "package:<app>/components/*/src/presentation/**"
-        - "package:flutter/**"
-        - "package:flutter_riverpod/**"
-        - "package:riverpod_annotation/**"
-        - "package:go_router/**"
-        - "package:get_it/**"
-        - "package:dio/**"
-        - "package:retrofit/**"
+      from: "package:<app>/{components/*/src/{infrastructure,presentation},shared}/**"
+      except: ["package:<app>/shared/domain/**"]
     infrastructure_not_presentation:
       target: "package:<app>/components/*/src/infrastructure/**"
       from: "package:<app>/components/*/src/presentation/**"
+      except: []
     presentation_not_infrastructure:
       target: "package:<app>/components/*/src/presentation/**"
       from: "package:<app>/components/*/src/infrastructure/**"
+      except: []
     shared_not_components:
       target: "package:<app>/shared/**"
       from: "package:<app>/components/**"
+      except: []
     app_uses_facades:
       target: "package:<app>/app/**"
       from: "package:<app>/components/*/src/**"
+      except: []
+    # one per forbidden package: flutter, flutter_riverpod, riverpod_annotation, go_router,
+    # get_it, dio, retrofit
+    inner_rings_not_flutter:
+      target: "package:<app>/{components/*/src/{domain,application},shared/domain}/**"
+      from: "package:flutter/**"
+      except: []
     # one per component, generated:
     orders_uses_facades:
       target: "package:<app>/components/orders/**"
       from: "package:<app>/components/*/src/**"
-      except: "package:<app>/components/orders/src/**"
+      except: ["package:<app>/components/orders/src/**"]
 ```
 
 `<app>` is the package name from `pubspec.yaml`. Relative imports resolve to the same `package:`
@@ -140,6 +149,11 @@ URIs, so the rules hold whichever form a file uses.
 - A rule whose `target` matches no file reports nothing and exits `0` — indistinguishable from a
   rule that works. Prove it by committing a deliberate violation, watching `dart run import_lint`
   fail, and reverting.
+- The shared half of the inner rules is proven from a throwaway module under `lib/shared/domain/`:
+  an import there of a forbidden package, and of a module under `lib/shared/infrastructure/`, each
+  fails `dart run import_lint`.
+- `lib/shared/domain/` can be imported from every layer, so code drifts into it. Before adding to
+  it, ask whether every component would define the thing the same way.
 - The analysis server loads a plugin at start, so after `plugins:` changes the IDE needs a restart
   before the squiggles appear; the CLI command does not.
 - Moving to a pub workspace later keeps every layer rule and replaces the per-component facade
