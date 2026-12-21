@@ -6,6 +6,13 @@ below were written by hand, before that was wired up.
 Tags are bare version numbers (`0.1.2`), not `v`-prefixed, so they match the `ref` the marketplace
 pins. A `v0.1.1` tag also exists from before that convention was settled.
 
+## [0.44.0](https://github.com/lividlabs/codefall/compare/v0.43.0...v0.44.0) (2026-12-21)
+
+
+### Features
+
+* **scaffold:** offer an SPA alone, and give each profile its .gitignore entries ([#298](https://github.com/lividlabs/codefall/issues/298)) ([e9976a1](https://github.com/lividlabs/codefall/commit/e9976a1dcc12541cb8c02de880346ad8300218ae))
+
 ## [0.43.0](https://github.com/lividlabs/codefall/compare/v0.42.0...v0.43.0) (2026-12-21)
 
 
