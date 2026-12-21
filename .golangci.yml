@@ -23,6 +23,15 @@
 # The `update` component's entries were proven on 2026-10-07 the same way: a Cobra import from its
 # `application/` and an `internal/shared/proof/` importing its facade each compiled and failed lint.
 #
+# The standard-library deny entries were proven on 2026-12-21 under golangci-lint v2.12.2 and
+# v2.16.0, when `domain-layer` and `application-layer` moved to `list-mode: original` (#282). Blank
+# imports of `os`, `os/exec`, `os/signal`, `os/user`, `net`, `net/http`, `net/http/httptest`,
+# `net/url`, `net/netip`, `net/mail`, `database/sql`, and `database/sql/driver` from doctor's
+# `domain/` each compiled and failed lint under both versions. So did the `net` and `database/sql`
+# ones from doctor's `application/`, where the `os` ones passed. The same run reported Cobra, pflag,
+# Fang, Lip Gloss, `internal/shared/ui`, and `internal/shared/process` from both layers, and passed
+# `fmt`, `io/fs`, `encoding/json`, `samber/mo`, and `internal/shared/harness`.
+#
 # Proving `shared-modules` needs a throwaway package: a real shared module imports a component only
 # in a build that already has an import cycle, and a cycle is a compile error rather than the lint
 # failure ADR-GO-02 asks for. Add `internal/shared/proof/` importing a component's facade, confirm
@@ -51,8 +60,15 @@ linters:
         # pure shared modules (ADR-003) — packages whose own imports are exactly this list, so
         # importing one adds nothing to the domain's dependency surface. One allow entry per pure
         # module, held pure by the `pure-shared-modules` rule below.
+        #
+        # `list-mode: original`, not `strict`. In original mode an import must match an allow entry,
+        # and a deny entry always wins. In strict mode the longer of the two entries wins, and from
+        # golangci-lint v2.16 `$gostd` is one exact entry per package, each longer than a prefix
+        # such as `net`: under strict mode there, the standard-library deny entries deny nothing.
+        # The mode is named rather than left to the default, so a depguard that drops it refuses
+        # this file instead of reading the rule another way.
         domain-layer:
-          list-mode: strict
+          list-mode: original
           files:
             - "**/internal/domain/**"
           allow:
@@ -80,9 +96,10 @@ linters:
 
         # Same, plus each component's own domain/ — and nothing else, so an outward import of
         # infrastructure/ or presentation/ fails while still compiling. One allow entry per
-        # component, and one per pure shared module (ADR-003).
+        # component, and one per pure shared module (ADR-003). `list-mode: original` for the reason
+        # given on `domain-layer`.
         application-layer:
-          list-mode: strict
+          list-mode: original
           files:
             - "**/internal/application/**"
           allow:

@@ -160,7 +160,7 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 ## Enforcement
 
 - `internal/` facades are enforced by the compiler — a reach-around fails `go build`.
-- Layer direction is enforced by `depguard` strict allow-lists in `.golangci.yml`, which is generated
+- Layer direction is enforced by `depguard` allow-lists in `.golangci.yml`, which is generated
   for this project rather than copied from a template.
 - `gofmt` is enforced by golangci-lint's formatter stage: `golangci-lint run` fails on a file gofmt
   would rewrite.
@@ -215,6 +215,12 @@ The why lives in the ADRs. This file is the operative rules only — never resta
   `shared-modules` entries were proven on 2026-09-27, against a Cobra import from its
   `application/` and a throwaway `internal/shared/proof/` importing its facade. The `update`
   component's were proven the same way on 2026-10-07.
+- **The inner-layer rules are `list-mode: original`, and stay that way.** Under `strict`,
+  golangci-lint v2.16 lets `$gostd` outrank a prefix deny entry such as `net`, and the entry denies
+  nothing, with no error. CI pins v2.12.2, where either mode denies it. A new standard-library deny
+  entry is proven under v2.12.2 and v2.16.0, with a blank import (`import _ "net/http"`): an unused
+  named import fails `go build` and hides the lint result. Both linters install side by side with
+  `GOBIN=<dir> go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@<version>`.
 - **`depguard` matches `_test.go` too.** Inner-layer tests are internal test packages (`package
   `domain`, `package application`), so a `domain` test cannot import `os`. The schema test that holds
   `schemas/project.schema.json` equal to the settings constants lives in `internal/shared/settings`,
