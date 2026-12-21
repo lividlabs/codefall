@@ -75,7 +75,9 @@ framework through one.
 The boundaries are checked by tools, not left to discipline. Without that check, any file could
 import any other, and the components would stop being separate. Each profile's boundary-enforcement
 ADR names the tools: the compiler's `internal/` rule and `depguard` for Go, and
-`eslint-plugin-boundaries` for TypeScript.
+`eslint-plugin-boundaries` for TypeScript. Each ADR carries a sample config for its tool. Codefall
+runs every sample against a small project in its own CI, with one forbidden import per rule, so a
+sample that does not load or lets an import through does not ship.
 
 When the product is one cohesive domain rather than several separable capabilities, scaffold asks
 about it and can use ports-and-adapters instead: a framework-free core with adapters around it.

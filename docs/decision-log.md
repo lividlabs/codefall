@@ -2472,6 +2472,29 @@ Decided at scaffold, 2026-08-16.
   surface with a database the profile gives it one, and all three now allow for that. The equip
   skill's signals table sent goose migrations to `goose up`; it now also names the app's own
   command, which a `go` profile project uses.
+- **Each profile's sample lint config runs in CI, 2026-12-21 (#283).**
+  `extensions/scripts/profile-lint.sh` takes the config out of the boundary-enforcement ADR,
+  writes it into a fixture project, and runs the real linter: the clean fixture has to pass, and
+  one forbidden import per rule has to be reported. It ran 56 checks: 24 for `go` under
+  golangci-lint v2.12.2 and v2.16.0, 14 for `dart-flutter` under import_lint 2.0.0 and Flutter
+  3.50.3, and 18 for `typescript-react` under eslint-plugin-boundaries 7.4.5 and ESLint 10.17.0.
+  Six faults put into the ADRs by hand each failed it, among them the two that shipped: deny
+  entries without `$` (#279) and an `except` written as a string (#281). The Dart fixture depends
+  on Flutter, so the `package:flutter` rule met a real Flutter import for the first time, and
+  reported it. **ADR-TS-03 gained a config**, where it had stated its rules in words. Its default
+  is `disallow`, and it checks packages as well as files, so the inner layers import Inversify in
+  `application/` and no other package. Two settings fail silently when left out, and the fixture
+  holds an import for each: without `checkAllOrigins`, `react` from `domain/` passes, and without
+  the `import/resolver` setting, a path-alias import from `presentation/` to `infrastructure/`
+  passes. Seen and not taken: a list of denied packages for the inner layers, which lets through
+  any gateway library nobody named. A consequence: a component's `types.ts` sits in its
+  `application/`, because a layer cannot import a file from its component's folder or from
+  `src/`. Tested once by hand and not in the fixture: a Next.js `src/app/` reads as a component
+  with no layers, and a route handler there may import an `index.ts` and no layer. Not tested:
+  the six Dart rules for forbidden packages that ADR-DART-03 names and does not show, React
+  Native, and the CI job, which first runs when a pull request opens. The tool versions are held
+  by the fixtures' lockfiles and the workflow, so a newer linter is tried only when someone moves
+  them.
 
 ## Open
 
