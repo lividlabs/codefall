@@ -52,7 +52,7 @@ func NewInitCommand(initialize InitializeUseCase, prerequisites Prerequisites) *
 			"codefall project upgrade, which init names and refuses to repeat. " +
 			"Run below the root of a git repository, init asks whether to install there or at the " +
 			"root; --location answers without asking.",
-		Args: cobra.NoArgs,
+		Args: noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runInit(cmd, initialize, prerequisites, flags)
 		},
@@ -88,11 +88,13 @@ func (f *initFlags) register(cmd *cobra.Command) {
 	cmd.Flags().BoolVar(&f.reviewPostToPR, "review-post-to-pr", false,
 		"let codefall-review post its findings to a pull request (optional)")
 	registerHarnessFlag(cmd, &f.harnesses, "coding harness to set up")
-	// No default: a project that has not declared a testing root is asked. A default here would
-	// answer for the project on a run that could still ask.
-	cmd.Flags().StringVar(&f.testDir, "test-dir", "",
-		"directory the project's test cases live in, relative to this one (default "+
-			settings.DefaultTestDir+")")
+	// No default: a project that has not declared a testing root is asked, and a run with nobody to
+	// ask is told to choose. The flag given alone is that choice made for the usual root, so taking
+	// it costs one word and is still said out loud.
+	cmd.Flags().StringVar(&f.testDir, testDirFlag, "",
+		"directory the project's test cases live in, relative to this one: --"+testDirFlag+
+			" alone takes "+settings.DefaultTestDir+", --"+testDirFlag+"=<directory> names another")
+	cmd.Flags().Lookup(testDirFlag).NoOptDefVal = settings.DefaultTestDir
 	registerLocationFlag(cmd, &f.location)
 }
 
@@ -378,13 +380,34 @@ func withoutPrompting(
 		request.IssuesRepo = mo.Some(repo)
 	}
 
-	// The default is what the survey offers, not what a scripted run gets: where a project's test
-	// cases live is a decision the project makes, and nothing infers it (ADR-007).
+	// Where a project's test cases live is a decision the project makes, and nothing infers it
+	// (ADR-007). A run with nobody to ask has to say it, and the flag alone says the usual root.
 	if request.TestDir == "" {
-		return application.Request{}, missingFlag("--test-dir")
+		return application.Request{}, errMissingTestDir
 	}
 
 	return request, nil
+}
+
+// testDirFlag is the flag that names the testing root.
+const testDirFlag = "test-dir"
+
+// errMissingTestDir is what a run with nobody to ask is told when it did not choose a testing root.
+// It names both ways to choose, because the flag's own name does not say it may stand alone.
+var errMissingTestDir = fmt.Errorf(
+	"missing --%s (stdin is not a terminal): pass --%s for %s, or --%s=<directory> for another",
+	testDirFlag, testDirFlag, settings.DefaultTestDir, testDirFlag)
+
+// noArgs refuses arguments, as cobra.NoArgs does, and says why when the argument follows --test-dir.
+// The flag may stand alone, so `--test-dir e2e` reads as the usual root and a stray word: left to
+// cobra, the run would be refused without a reason, and left alone it would take the wrong root.
+func noArgs(cmd *cobra.Command, args []string) error {
+	if len(args) > 0 && cmd.Flags().Changed(testDirFlag) {
+		return fmt.Errorf("the directory for --%s goes after an equals sign, as --%s=%s",
+			testDirFlag, testDirFlag, args[0])
+	}
+
+	return cobra.NoArgs(cmd, args)
 }
 
 func missingFlag(flag string) error {

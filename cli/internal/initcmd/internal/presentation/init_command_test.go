@@ -191,7 +191,7 @@ func TestInitCommandPassesTheFlagsToTheUseCase(t *testing.T) {
 		"--issues-repo", "lividlabs/codefall-cli",
 		"--issues-project", "3",
 		"--harness", "claude",
-		"--test-dir", "e2e",
+		"--test-dir=e2e",
 	); err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
@@ -225,7 +225,7 @@ func TestInitCommandLeavesTheOptionalValuesAbsent(t *testing.T) {
 	initialize := newFakeInitialize()
 
 	if _, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude,
-		"--test-dir", settings.DefaultTestDir); err != nil {
+		"--test-dir"); err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
 
@@ -271,13 +271,13 @@ func TestInitCommandRejects(t *testing.T) {
 		},
 		{
 			name: "a repository on a tracker that has no use for one",
-			args: []string{"--harness", harness.Claude, "--tracker", "beads", "--test-dir", "testing",
+			args: []string{"--harness", harness.Claude, "--tracker", "beads", "--test-dir",
 				"--issues-repo", "owner/name"},
 			want: "the --issues-repo flag is only used with --tracker github",
 		},
 		{
 			name: "a project number on a tracker that has no use for one",
-			args: []string{"--harness", harness.Claude, "--tracker", "beads", "--test-dir", "testing",
+			args: []string{"--harness", harness.Claude, "--tracker", "beads", "--test-dir",
 				"--issues-project", "3"},
 			want: "the --issues-project flag is only used with --tracker github",
 		},
@@ -341,7 +341,8 @@ func TestInitCommandWithoutATerminalNamesTheMissingFlag(t *testing.T) {
 			// what a script gets: where a project's cases live is a decision the project makes.
 			name: "no testing root",
 			args: []string{"--harness", harness.Claude, "--tracker", "beads"},
-			want: "missing --test-dir (stdin is not a terminal)",
+			want: "missing --test-dir (stdin is not a terminal): pass --test-dir for testing, " +
+				"or --test-dir=<directory> for another",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -366,7 +367,7 @@ func TestInitCommandUsesTheRepositoryGHSuggests(t *testing.T) {
 	initialize.suggestion = mo.Some("lividlabs/codefall-cli")
 
 	if _, err := run(t, initialize, "--harness", harness.Claude, "--tracker", "github",
-		"--test-dir", settings.DefaultTestDir); err != nil {
+		"--test-dir"); err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
 
@@ -431,7 +432,7 @@ func TestInitCommandPrintsALineForEachFinishedStepAndWhatToRunNext(t *testing.T)
 	)
 
 	out, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude,
-		"--test-dir", settings.DefaultTestDir)
+		"--test-dir")
 	if err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
@@ -454,7 +455,7 @@ func TestInitCommandWrapsAUseCaseError(t *testing.T) {
 	initialize.err = failure
 
 	out, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude,
-		"--test-dir", settings.DefaultTestDir)
+		"--test-dir")
 	if !errors.Is(err, failure) {
 		t.Fatalf("Execute error = %v, want it to wrap %v", err, failure)
 	}
@@ -473,7 +474,7 @@ func TestInitCommandReportsSettingsItCannotRead(t *testing.T) {
 	initialize.existsErr = errors.New("permission denied")
 
 	if _, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude,
-		"--test-dir", settings.DefaultTestDir); err == nil ||
+		"--test-dir"); err == nil ||
 		!strings.Contains(err.Error(), "permission denied") {
 		t.Errorf("Execute error = %v, want it to carry the read failure", err)
 	}
@@ -634,7 +635,7 @@ func TestInitCommandBelowTheRepositoryRoot(t *testing.T) {
 			initialize.root = mo.Some("/repo")
 
 			args := append([]string{"--tracker", "beads", "--harness", harness.Claude,
-				"--test-dir", settings.DefaultTestDir}, tc.args...)
+				"--test-dir"}, tc.args...)
 
 			out, err := run(t, initialize, args...)
 
@@ -671,7 +672,7 @@ func TestInitCommandAtTheRepositoryRootNeedsNoLocation(t *testing.T) {
 	initialize := newFakeInitialize()
 
 	if _, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude,
-		"--test-dir", settings.DefaultTestDir); err != nil {
+		"--test-dir"); err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
 
@@ -699,7 +700,7 @@ func TestInitCommandTakesSeveralHarnesses(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			initialize := newFakeInitialize()
 
-			args := append([]string{"--tracker", "beads", "--test-dir", settings.DefaultTestDir}, tc.args...)
+			args := append([]string{"--tracker", "beads", "--test-dir"}, tc.args...)
 
 			if _, err := run(t, initialize, args...); err != nil {
 				t.Fatalf("Execute: %v", err)
@@ -734,7 +735,7 @@ func TestInitCommandRefusesSettingsThatRecordNoHarnesses(t *testing.T) {
 func TestInitCommandReadsAFormerHarnessNameAsTheCurrentOne(t *testing.T) {
 	initialize := newFakeInitialize()
 
-	args := []string{"--tracker", "beads", "--test-dir", settings.DefaultTestDir,
+	args := []string{"--tracker", "beads", "--test-dir",
 		"--harness", "claude-code,antigravity"}
 	if _, err := run(t, initialize, args...); err != nil {
 		t.Fatalf("Execute: %v", err)
@@ -745,13 +746,42 @@ func TestInitCommandReadsAFormerHarnessNameAsTheCurrentOne(t *testing.T) {
 	}
 }
 
+// The flag alone is the usual root, chosen out loud: a run with nobody to ask may not leave the
+// testing root out, and should not have to spell the name most projects take.
+func TestInitCommandTakesTheUsualTestingRootFromTheFlagAlone(t *testing.T) {
+	initialize := newFakeInitialize()
+
+	if _, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude, "--test-dir"); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	if initialize.got.TestDir != settings.DefaultTestDir {
+		t.Errorf("TestDir = %q, want %q", initialize.got.TestDir, settings.DefaultTestDir)
+	}
+}
+
+// A flag that may stand alone does not take the word after it, so `--test-dir e2e` would be the
+// usual root and a stray argument. The run stops and says how the directory is written instead.
+func TestInitCommandSaysHowToNameATestingRootWrittenAfterASpace(t *testing.T) {
+	initialize := newFakeInitialize()
+
+	_, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude, "--test-dir", "e2e")
+	if err == nil || !strings.Contains(err.Error(), "--test-dir=e2e") {
+		t.Errorf("Execute error = %v, want it to give --test-dir=e2e", err)
+	}
+
+	if initialize.ran {
+		t.Error("the use case ran, want the command to stop at the stray word")
+	}
+}
+
 // A root that is not a relative path inside the project is refused where the person typed it, in
 // terms of the flag rather than of the settings field it would have filled.
 func TestInitCommandRejectsATestingRootOutsideTheProject(t *testing.T) {
 	for _, dir := range []string{"/srv/testing", "../testing"} {
 		initialize := newFakeInitialize()
 
-		_, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude, "--test-dir", dir)
+		_, err := run(t, initialize, "--tracker", "beads", "--harness", harness.Claude, "--test-dir="+dir)
 		if err == nil || !strings.Contains(err.Error(), "relative path inside the project") {
 			t.Errorf("Execute error for %q = %v, want it to refuse the path", dir, err)
 		}
