@@ -1,0 +1,23 @@
+{
+  "name": "fixture",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The project profile-lint.sh runs ADR-TS-03's eslint-plugin-boundaries rules against.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "dependencies": {
+    "inversify": "^8.3.1",
+    "react": "^19.3.1"
+  }
+}

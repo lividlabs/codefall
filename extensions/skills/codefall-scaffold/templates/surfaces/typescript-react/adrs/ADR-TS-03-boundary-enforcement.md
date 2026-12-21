@@ -56,11 +56,133 @@ workflow, where fast code generation drifts without hard guardrails.
    through a shared module that imports it, and the linter, which checks only what a file imports
    directly, reports nothing.
 
+### The configuration
+
+One `boundaries/dependencies` rule holds all five rules. Its default is `disallow`: an import
+passes only when a policy allows it, so a layer gains no new permission when someone adds a folder
+or a package. The patterns capture the component's name, so the file is written once and a new
+component needs no entry.
+
+```js
+// eslint.config.mjs
+import boundaries from "eslint-plugin-boundaries";
+import tseslint from "typescript-eslint";
+
+const sameComponent = { component: "{{ from.element.captured.component }}" };
+const layers = ["domain", "application", "infrastructure", "presentation"];
+const outer = ["infrastructure", "presentation", "component", "shared", "root"];
+
+export default [
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { boundaries },
+    settings: {
+      "import/resolver": { typescript: { alwaysTryTypes: true } },
+      "boundaries/elements": [
+        { type: "shared-domain", pattern: "src/shared/domain/*" },
+        { type: "shared", pattern: "src/shared/*/*" },
+        { type: "domain", pattern: "src/*/domain", capture: ["component"] },
+        { type: "application", pattern: "src/*/application", capture: ["component"] },
+        { type: "infrastructure", pattern: "src/*/infrastructure", capture: ["component"] },
+        { type: "presentation", pattern: "src/*/presentation", capture: ["component"] },
+        { type: "component", pattern: "src/*", capture: ["component"] },
+        { type: "root", pattern: "src" },
+      ],
+      "boundaries/files": [{ pattern: "**/*.{test,spec}.{ts,tsx}", category: "test" }],
+    },
+    rules: {
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          checkAllOrigins: true,
+          policies: [
+            // Rule 2: inward only, inside one component.
+            {
+              from: { element: { type: "application" } },
+              allow: { to: { element: { type: "domain", captured: sameComponent } } },
+            },
+            {
+              from: { element: { type: ["infrastructure", "presentation"] } },
+              allow: { to: { element: { type: ["domain", "application"], captured: sameComponent } } },
+            },
+            {
+              from: { element: { type: "component" } },
+              allow: { to: { element: { type: layers, captured: sameComponent } } },
+            },
+            // Rules 1 and 3: a component is imported through its index.ts, and never by its own
+            // layers.
+            {
+              from: { element: { type: [...layers, "component", "root"] } },
+              allow: { to: { element: { type: "component", fileInternalPath: "index.{ts,tsx}" } } },
+            },
+            {
+              from: { element: { type: layers } },
+              disallow: { to: { element: { type: "component", captured: sameComponent } } },
+            },
+            // Rules 4 and 5: every file may import src/shared/domain/, and only the outer rings
+            // may import the other shared modules. No policy lets a shared module import a
+            // component.
+            { allow: { to: { element: { type: "shared-domain" } } } },
+            {
+              from: { element: { type: outer } },
+              allow: { to: { element: { type: "shared" } } },
+            },
+            // Rule 5: the outer rings import any package. The inner rings import Inversify in
+            // application/ and nothing else. A test file imports its test runner.
+            {
+              from: { element: { type: outer } },
+              allow: { to: { module: { origin: ["external", "core"] } } },
+            },
+            {
+              from: { element: { type: "application" } },
+              allow: { to: { module: { origin: "external", source: "inversify" } } },
+            },
+            {
+              from: { file: { categories: "test" } },
+              allow: { to: { module: { origin: ["external", "core"] } } },
+            },
+          ],
+        },
+      ],
+    },
+  },
+];
+```
+
+- **Three packages make the config run**: `eslint-plugin-boundaries` 7 or later,
+  `eslint-import-resolver-typescript`, and `typescript-eslint` for the parser. The resolver reads a
+  `tsconfig` path alias such as `@/orders`. Without the `import/resolver` setting the plugin takes
+  an alias for a package, and `presentation/` importing `@/orders/infrastructure` passes, because
+  the outer rings may import any package.
+- **`checkAllOrigins` makes the rule check packages and Node's own modules.** Without it,
+  `domain/` importing `react` passes.
+- **A file takes the first element type whose pattern matches**, so `src/shared/domain/*` comes
+  before `src/shared/*/*`, and the four layers before `src/*`. A file directly in a component's
+  folder, its `index.ts` among them, is a `component`. A file directly in `src/`, such as the
+  composition root, is `root`. A Next.js `src/app/` is a component with no layers.
+- **The last policy that matches decides.** The policy that denies a layer its own component's
+  `index.ts` comes after the policy that allows an `index.ts`. Without it, `domain/` reaches
+  `infrastructure/` through the facade that re-exports it.
+- **The inner rings import one package**, Inversify, which ADR-TS-01 puts in `application/`.
+  `domain/` and `src/shared/domain/` import none, and none of the three imports a Node module. A
+  project that takes a pure library into the inner rings names it beside `inversify`.
+- **A test file imports any package**, in every layer, because it imports its test runner. A test
+  file is one named `*.test.ts` or `*.spec.ts`, or the same with `.tsx`.
+- **A component's DI tokens sit in its `application/`**, as `application/types.ts`, beside the
+  interfaces they name (ADR-TS-01). A layer cannot import a file directly in its component's
+  folder or directly in `src/`, so a `types.ts` in either place fails `eslint` at its first use.
+
 ## Consequences
 
 - Setup + CI cost, and editor squiggles as you work — which is the point.
 - Without this, the entire package-by-component choice is cosmetic.
 - The lint config *is* the encoded architecture; keep it in review scope.
+- A setting left out of the config fails silently: the rule reports nothing for the imports it no
+  longer checks, and `eslint` exits `0`. Prove the config with deliberate imports that `eslint`
+  must report: `react` from a `domain/` file, and `@/<component>/infrastructure` from a
+  `presentation/` file.
 - `src/shared/domain/` takes an element type of its own in the lint config, listed before the type
   for the other shared modules. `eslint-plugin-boundaries` gives a file the first type whose
   pattern matches, and a pattern for `src/shared/*/*` listed first would take every module there.

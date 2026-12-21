@@ -127,6 +127,12 @@ the reasons and the sources.
   `lineage.md`. Do not route a fixture through `codefall-upgrade`: it buys consent machinery for a decision with
   no stakes, and costs a registration step whose failure is silent. Either way, **never overwrite a
   file that has drifted** — show the difference and ask.
+- **A profile's sample lint config is proven by `../scripts/profile-lint.sh`**, which CI runs with
+  `--strict`. The script takes the config out of the boundary-enforcement ADR and runs the real
+  linter on a fixture under `../scripts/testdata/profile-lint/<profile>/`. A rule added to a sample ships
+  with a violation in the script: one import the rule forbids, which the linter must report. An
+  import a sample newly allows goes into the fixture, so the clean run covers it. The fenced block
+  stays the first one in its ADR that holds the line the script looks for.
 - Renaming, moving, or retiring a template ships a row in
   `codefall-upgrade/lineage.md`, in the same PR. `codefall-upgrade` can only tell a rename from
   a deletion plus an addition because that record exists.

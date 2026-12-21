@@ -1,0 +1,14 @@
+name: fixture
+description: The project profile-lint.sh runs ADR-DART-03's import_lint rules against.
+publish_to: none
+version: 0.0.0
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  import_lint: ^2.0.0

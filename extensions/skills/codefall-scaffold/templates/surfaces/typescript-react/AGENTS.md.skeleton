@@ -31,12 +31,17 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 - `domain/` and `application/` import `src/shared/domain/` and no other shared module. A module
   there follows `domain/`'s import rules. It holds small values made of primitives and ids, never
   an entity. A value several components name lives there, not in a copy per component.
+- `domain/` and `src/shared/domain/` import no package and no Node module. `application/` imports
+  Inversify and no other package. A test file, `*.test.ts` or `*.spec.ts`, imports any package. A
+  pure library the inner layers need is added to the lint config beside `inversify` first.
+- A layer imports another component through its `index.ts`, and never imports its own component's
+  `index.ts`.
 - Controllers/handlers are thin; use cases never see delivery types.
 
 ## DI
 
-- Inversify; inject interfaces only; `Thing` / `<Qualifier>Thing` naming; tokens in `types.ts`
-  (`TYPES`). Rebind to mocks in tests.
+- Inversify; inject interfaces only; `Thing` / `<Qualifier>Thing` naming; tokens in the component's
+  `application/types.ts` (`TYPES`). Rebind to mocks in tests.
 - <frontend only> Container wires logic; the query client + Zustand stores stay idiomatic (not in the
   container); reach the container via `useInjection`.
 
@@ -59,7 +64,8 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 
 ## Enforcement
 
-- `index.ts` facades + `eslint-plugin-boundaries`. Don't import past a component's facade.
+- `index.ts` facades + `eslint-plugin-boundaries`, configured as ADR-TS-03 gives it. Don't import
+  past a component's facade.
 
 ## Workflow
 
