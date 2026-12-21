@@ -2472,6 +2472,23 @@ Decided at scaffold, 2026-08-16.
   surface with a database the profile gives it one, and all three now allow for that. The equip
   skill's signals table sent goose migrations to `goose up`; it now also names the app's own
   command, which a `go` profile project uses.
+- **The consult and findings schemas require every property, 2026-12-21 (#273).** Codex sends
+  the schema to its provider as a strict output format, and OpenAI's own API refuses one whose
+  `required` leaves a property out. Every review and consult through codex there exited 76 before
+  the model answered. `reversible` is now required. The 20 properties of the findings schema that
+  were optional are required and take `null`. The project took the same course when Bedrock and
+  Muse refused the `if`/`then` clause: the one schema is written so that every provider accepts
+  it. Seen and not taken: leaving `--output-schema` off for codex on that provider. The script
+  cannot tell which provider a bare codex reaches, and the answer would no longer be held to the
+  schema. Seen and not taken: a strict copy of each schema that `run-agent.sh` builds for codex
+  alone, which needs jq and leaves two shapes to keep level. Tested with Claude Code 2.1.353
+  through `--json-schema`, by the script's call without `--bare`, which could not sign in where
+  the test ran. A consult, a review with no findings, and a review with one finding each exited 0
+  and validated against the schema, with `null` in `base`, `upstream`, `epic`, `tried`, `heading`,
+  `patch`, `reason`, `bead`, and `consult`. Not tested: codex on OpenAI's API with these files.
+  The issue's author ran copies changed the same way there, except that `reversible` was nullable
+  in them. Not tested: codex through Bedrock. Not tested: a whole review, where the session
+  triages and rewrites a file in the new shape.
 
 ## Open
 
