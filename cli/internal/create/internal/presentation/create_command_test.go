@@ -271,6 +271,62 @@ func TestCreateSaysHowToFinishWhenInitFails(t *testing.T) {
 
 // A machine missing a prerequisite is refused before the directory exists: nothing is scaffolded,
 // init is not run, and what the check wrote about each failure reaches the reader above the error.
+// newFakeInitAskingForATestDir is the fake with init's testing-root flag on it, which may stand
+// alone as the real one may.
+func newFakeInitAskingForATestDir() *fakeInit {
+	init := newFakeInit()
+	init.command.Flags().String(testDirFlag, "", "testing root")
+	init.command.Flags().Lookup(testDirFlag).NoOptDefVal = "testing"
+
+	return init
+}
+
+// Init refuses a run with nobody to ask and no testing root. Create makes that refusal first, so the
+// run stops before there is a half-made project to finish by hand.
+func TestCreateRefusesBeforeTheDirectoryExistsWithoutATestingRoot(t *testing.T) {
+	create, init := &fakeCreate{}, newFakeInitAskingForATestDir()
+
+	dir := filepath.Join(t.TempDir(), "app")
+
+	out, err := run(t, create, init, dir)
+	if err == nil || !strings.Contains(err.Error(), "nothing was created") {
+		t.Fatalf("Execute error = %v, want it to say nothing was created\n%s", err, out)
+	}
+
+	if create.scaffold || init.ran {
+		t.Errorf("scaffold ran = %v, init ran = %v, want neither", create.scaffold, init.ran)
+	}
+
+	if _, statErr := os.Stat(dir); !os.IsNotExist(statErr) {
+		t.Errorf("%s exists, want nothing made", dir)
+	}
+}
+
+func TestCreateTakesTheUsualTestingRootFromTheFlagAlone(t *testing.T) {
+	create, init := &fakeCreate{}, newFakeInitAskingForATestDir()
+
+	if out, err := run(t, create, init, "app", "--test-dir"); err != nil {
+		t.Fatalf("Execute: %v\n%s", err, out)
+	}
+
+	if got := init.command.Flags().Lookup(testDirFlag).Value.String(); got != "testing" {
+		t.Errorf("--test-dir = %q, want testing", got)
+	}
+}
+
+func TestCreateSaysHowToNameATestingRootWrittenAfterASpace(t *testing.T) {
+	create, init := &fakeCreate{}, newFakeInitAskingForATestDir()
+
+	_, err := run(t, create, init, "app", "--test-dir", "e2e")
+	if err == nil || !strings.Contains(err.Error(), "--test-dir=<directory>") {
+		t.Errorf("Execute error = %v, want it to give --test-dir=<directory>", err)
+	}
+
+	if create.scaffold {
+		t.Error("scaffold ran, want the command to stop at the stray word")
+	}
+}
+
 func TestCreateRefusesBeforeTheDirectoryExistsWhenAPrerequisiteFails(t *testing.T) {
 	create, init := &fakeCreate{}, newFakeInit()
 

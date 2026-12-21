@@ -97,7 +97,7 @@ git remote set-head origin -a >/dev/null
 gh repo edit "$owner/$name" --enable-squash-merge --delete-branch-on-merge --enable-merge-commit=false --enable-rebase-merge=false >/dev/null
 
 say "Running codefall project init (it runs bd init too)"
-"$codefall" project init --harness claude --tracker github --issues-repo "$owner/$name" --test-dir testing
+"$codefall" project init --harness claude --tracker github --issues-repo "$owner/$name" --test-dir
 bd config get issue_prefix
 
 say "Setting the persona to product-manager"

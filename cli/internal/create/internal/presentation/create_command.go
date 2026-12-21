@@ -66,7 +66,7 @@ func NewCreateCommand(
 			"including init's, so a scripted run passes them and is never prompted. Before it asks or " +
 			"makes anything, create runs doctor's checks on git, bd, and gh and refuses to start when " +
 			"one fails, listing each with its fix.",
-		Args: cobra.ExactArgs(1),
+		Args: oneDirectory,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runCreate(cmd, create, initCommand, prerequisites, flags, args[0])
 		},
@@ -107,6 +107,40 @@ func adoptFlags(cmd, initCommand *cobra.Command) {
 	})
 }
 
+// testDirFlag is init's flag for the testing root. Create names it, as it names init's location
+// flag, because a new directory is the one place the answer can only come from the command line.
+const testDirFlag = "test-dir"
+
+// oneDirectory takes the directory to create, as cobra.ExactArgs(1) does, and says why when a second
+// word follows --test-dir. The flag may stand alone, so `--test-dir e2e` reads as the usual root and
+// a stray word.
+func oneDirectory(cmd *cobra.Command, args []string) error {
+	if len(args) == 2 && cmd.Flags().Changed(testDirFlag) {
+		return fmt.Errorf("the directory for --%s goes after an equals sign, as --%s=<directory>",
+			testDirFlag, testDirFlag)
+	}
+
+	return cobra.ExactArgs(1)(cmd, args)
+}
+
+// requireTestDir refuses, before anything is made, a run that init would refuse after the directory
+// exists: nobody to ask, and no testing root chosen. A new directory has declared none, so the flag
+// is the only place the choice can come from. Init makes the same refusal for a run of its own.
+func requireTestDir(cmd *cobra.Command) error {
+	if stdinIsTerminal() {
+		return nil
+	}
+
+	flag := cmd.Flags().Lookup(testDirFlag)
+	if flag == nil || flag.Changed {
+		return nil
+	}
+
+	return fmt.Errorf(
+		"create: missing --%s (stdin is not a terminal): pass --%s for %s, or --%s=<directory> for another; nothing was created",
+		testDirFlag, testDirFlag, flag.NoOptDefVal, testDirFlag)
+}
+
 // runCreate is the command's body: check the prerequisites, collect the answers, scaffold, run init,
 // offer the push.
 func runCreate(
@@ -124,6 +158,10 @@ func runCreate(
 	// missing any of them is told here, with every fix at once, before a question is asked or the
 	// directory is made.
 	if err := checkPrerequisites(cmd.Context(), prerequisites, out); err != nil {
+		return err
+	}
+
+	if err := requireTestDir(cmd); err != nil {
 		return err
 	}
 
