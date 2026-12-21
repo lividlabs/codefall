@@ -17,7 +17,7 @@ What each lens asks. Read at the confirmation, which names the lenses that will 
 | `behaviour` | Anything a consumer would notice that changed, especially where it looks unintentional |
 | `tests` | Does the work carry the tests it needs, and do they test behaviour rather than implementation |
 | `types` | Where new types appear: do they make invalid states unrepresentable, or push that job onto every caller |
-| `conventions` | `AGENTS.md` and the ADRs — boundary rules first, since those are the encoded architecture |
+| `conventions` | `AGENTS.md` and the ADRs — boundary rules first, since those are the encoded architecture. Where the lint config lists the packages the inner layers may import, a package on that list that is a UI framework, or that reaches the network or storage |
 | `comments` | Do the comments say what the code does, and does anything the work touched now lie |
 | `docs` | Does the code contradict a document that describes it — `README.md`, `AGENTS.md`, a plan, an ADR — and is that document one the project may amend or one that is immutable |
 | `simplify` | Reuse it should have used, dead code, nesting that early returns would flatten |

@@ -70,7 +70,12 @@ import tseslint from "typescript-eslint";
 
 const sameComponent = { component: "{{ from.element.captured.component }}" };
 const layers = ["domain", "application", "infrastructure", "presentation"];
+const inner = ["domain", "application", "shared-domain"];
 const outer = ["infrastructure", "presentation", "component", "shared", "root"];
+// The packages the inner rings may import. Add a library's name in the change that first imports
+// it. A UI framework, or a library that reaches the network or storage, never goes here.
+const innerPackages = ["inversify", "zod", "date-fns", "uuid"];
+const index = "index.{ts,tsx}";
 
 export default [
   {
@@ -105,7 +110,9 @@ export default [
             },
             {
               from: { element: { type: ["infrastructure", "presentation"] } },
-              allow: { to: { element: { type: ["domain", "application"], captured: sameComponent } } },
+              allow: {
+                to: { element: { type: ["domain", "application"], captured: sameComponent } },
+              },
             },
             {
               from: { element: { type: "component" } },
@@ -115,29 +122,29 @@ export default [
             // layers.
             {
               from: { element: { type: [...layers, "component", "root"] } },
-              allow: { to: { element: { type: "component", fileInternalPath: "index.{ts,tsx}" } } },
+              allow: { to: { element: { type: "component", fileInternalPath: index } } },
             },
             {
               from: { element: { type: layers } },
               disallow: { to: { element: { type: "component", captured: sameComponent } } },
             },
             // Rules 4 and 5: every file may import src/shared/domain/, and only the outer rings
-            // may import the other shared modules. No policy lets a shared module import a
-            // component.
-            { allow: { to: { element: { type: "shared-domain" } } } },
+            // may import the other shared modules, each through its index.ts. No policy lets a
+            // shared module import a component.
+            { allow: { to: { element: { type: "shared-domain", fileInternalPath: index } } } },
             {
               from: { element: { type: outer } },
-              allow: { to: { element: { type: "shared" } } },
+              allow: { to: { element: { type: "shared", fileInternalPath: index } } },
             },
-            // Rule 5: the outer rings import any package. The inner rings import Inversify in
-            // application/ and nothing else. A test file imports its test runner.
+            // Rule 5: the outer rings import any package. The inner rings import the packages on
+            // innerPackages and no Node module. A test file imports its test runner.
             {
               from: { element: { type: outer } },
               allow: { to: { module: { origin: ["external", "core"] } } },
             },
             {
-              from: { element: { type: "application" } },
-              allow: { to: { module: { origin: "external", source: "inversify" } } },
+              from: { element: { type: inner } },
+              allow: { to: { module: { origin: "external", source: innerPackages } } },
             },
             {
               from: { file: { categories: "test" } },
@@ -165,9 +172,14 @@ export default [
 - **The last policy that matches decides.** The policy that denies a layer its own component's
   `index.ts` comes after the policy that allows an `index.ts`. Without it, `domain/` reaches
   `infrastructure/` through the facade that re-exports it.
-- **The inner rings import one package**, Inversify, which ADR-TS-01 puts in `application/`.
-  `domain/` and `src/shared/domain/` import none, and none of the three imports a Node module. A
-  project that takes a pure library into the inner rings names it beside `inversify`.
+- **The inner rings import the packages on `innerPackages`**, and no Node module. The list starts
+  with Inversify, which ADR-TS-01 puts in `application/`, and three libraries that draw nothing and
+  reach nothing: `zod`, `date-fns`, and `uuid`. It is the project's own list. A change that first
+  imports another library into the inner rings adds its name there, and nobody has to ask. A UI
+  framework, or a library that reaches the network or storage, never goes on it, and review reads
+  the list for one.
+- **A shared module is imported through its `index.ts`**, as a component is. An import of a file
+  deeper in the module fails `eslint`.
 - **A test file imports any package**, in every layer, because it imports its test runner. A test
   file is one named `*.test.ts` or `*.spec.ts`, or the same with `.tsx`.
 - **A component's DI tokens sit in its `application/`**, as `application/types.ts`, beside the

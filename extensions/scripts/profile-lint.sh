@@ -353,8 +353,8 @@ run_typescript_react() {
     "$orders/application/zz-violation.ts" react "$package \"react\""
   ts_violation "typescript-react: a shared domain module imports React" \
     src/shared/domain/identity/zz-violation.ts react "$package \"react\""
-  ts_violation "typescript-react: domain/ imports Inversify" \
-    "$orders/domain/zz-violation.ts" inversify "$package \"inversify\""
+  ts_violation "typescript-react: domain/ imports a package that is not on innerPackages" \
+    "$orders/domain/zz-violation.ts" lodash "$package \"lodash\""
   ts_violation "typescript-react: domain/ imports a Node module" \
     "$orders/domain/zz-violation.ts" node:fs 'module source "node:fs"'
   ts_violation "typescript-react: domain/ imports application/" \
@@ -377,6 +377,12 @@ run_typescript_react() {
     "$orders/application/zz-violation.ts" ../../shared/infrastructure/http "$element \"shared\""
   ts_violation "typescript-react: a shared domain module imports a shared infrastructure module" \
     src/shared/domain/identity/zz-violation.ts ../../infrastructure/http "$element \"shared\""
+  ts_violation "typescript-react: domain/ imports past a shared domain module's index.ts" \
+    "$orders/domain/zz-violation.ts" ../../shared/domain/identity/user-id \
+    "$element \"shared-domain\""
+  ts_violation "typescript-react: presentation/ imports past a shared module's index.ts" \
+    "$orders/presentation/zz-violation.ts" ../../shared/infrastructure/http/api-client \
+    "$element \"shared\""
   ts_violation "typescript-react: a shared module imports a component" \
     src/shared/infrastructure/http/zz-violation.ts ../../../orders "$element \"component\""
   ts_violation "typescript-react: a component imports past another component's index.ts" \
