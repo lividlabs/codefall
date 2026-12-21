@@ -2543,6 +2543,26 @@ Decided at scaffold, 2026-08-16.
   Native, and the CI job, which first runs when a pull request opens. The tool versions are held
   by the fixtures' lockfiles and the workflow, so a newer linter is tried only when someone moves
   them.
+- **ADR-TS-03's package rule became a list the project grows, 2026-12-21 (#289).** The config
+  merged in #286 let `application/` import Inversify and the inner rings nothing else, so every
+  other library failed lint until someone added it. The project's owner called that too strict:
+  nobody can keep a list of every safe library. Decided: the list stays an allow list, in the
+  project's own `eslint.config.mjs`, named `innerPackages`. It starts with `inversify`, `zod`,
+  `date-fns`, and `uuid`, for `domain/`, `application/`, and `src/shared/domain/`. A change that
+  first imports another library adds its name without asking, and the review skill's
+  `conventions` lens reads the list for a UI framework or a library that reaches the network or
+  storage. Seen and not taken: a list of blocked packages, which goes stale the same way. Seen and
+  not taken: no package rule, which leaves the whole rule to review. Seen and not taken: a lint
+  rule that reads each package's own `package.json` for a React peer dependency, which cannot see
+  a network library and needs a rule of its own. **A shared module is imported through its
+  `index.ts`.** The ADR said a shared module has one, and the config did not check it. #287 holds
+  the same gap in the Dart profile. **Two first-run faults from the trial are closed.** The ADR's
+  block is laid out for a line width of 100, and the profile says to run the project's formatter
+  on the copied file. `update` guards `npm ci` with a stamp of the lockfile: in a project of 138
+  packages the first run took 3.1 s, the next two 0.1 s, and a run after the lockfile changed
+  2.9 s. Tested: 20 checks in `profile-lint.sh`, and by hand a sub-path import, `date-fns/format`,
+  and two packages that are not on the list. Not tested: whether an agent building a feature adds
+  to the list before it meets the error.
 
 ## Open
 
