@@ -162,6 +162,10 @@ Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsco
 `experimentalDecorators`, ESLint including the `eslint-plugin-boundaries` rules, formatter, test
 runner, and CI running all of it.
 
+**Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
+stack in particular, so it does not keep the installed packages out of a commit. Append
+`node_modules/`, `dist/`, and `coverage/`, and `.next/` on the Next.js topology.
+
 **The boundary rules are ADR-TS-03's `eslint.config.mjs`, taken as written.** Its patterns capture
 the component's name, so it needs no entry per component. Install what it imports with the package
 manager: `eslint`, `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`, and

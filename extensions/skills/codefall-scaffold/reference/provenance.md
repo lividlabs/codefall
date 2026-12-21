@@ -32,7 +32,8 @@ it lies about history rather than changing a setting. Read at step 4.
 - `ownStack` — one entry per surface on the project's own stack, keyed by the surface's name, with
   the stack as the person named it and the project ADRs that record it, per `unsupported.md`.
   Omitted when every surface matched a profile.
-- `topology` — one entry per React surface; omitted where a profile has no topologies.
+- `topology` — one entry per React surface, `spa`, `spa-api`, or `nextjs`; omitted where a profile
+  has no topologies.
 - `depth` — `docs-only`, `project-files`, or `runnable-skeleton`.
 - `shape` and `architecture` — written by earlier releases, when scaffold chose between two
   layouts. Not written now: every project takes package-by-component. A file that holds them keeps

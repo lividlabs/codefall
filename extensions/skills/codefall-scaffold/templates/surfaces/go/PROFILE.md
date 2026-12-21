@@ -155,6 +155,10 @@ The **project files** tier owes: `go.mod`, `.golangci.yml` carrying the `depguar
 (ADR-GO-02), a `Makefile` or `Taskfile` fronting the standard targets, and CI running `go build ./...`,
 `go vet ./...`, `golangci-lint run`, and `go test ./...`.
 
+**Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
+stack in particular. Append `bin/`, or wherever the build target puts the binary, and
+`coverage.out`.
+
 **`.golangci.yml` is generated, not copied.** Its rules name each component by its full import
 path, so the file cannot exist until the module path and component names are known. Emit the five
 rules ADR-GO-02 shows, with its `default: standard` and its `gofmt` formatter:

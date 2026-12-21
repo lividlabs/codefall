@@ -119,6 +119,10 @@ carrying `flutter_lints`, `riverpod_lint`, and the generated `import_lint` rules
 `dart run build_runner build --delete-conflicting-outputs` followed by `git diff --exit-code`,
 `flutter analyze`, `dart run import_lint`, and `flutter test`.
 
+**Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
+stack in particular. Append the ones `flutter create` writes for its own projects: `.dart_tool/`,
+`build/`, `coverage/`, `.flutter-plugins-dependencies`, `.pub-cache/`, and `.pub/`.
+
 **Add every dependency with the package manager** — `flutter pub add <name>`,
 `flutter pub add --dev <name>` — never by writing a version into `pubspec.yaml` by hand. The
 package manager resolves the current release and writes the lockfile to match it; a version written
