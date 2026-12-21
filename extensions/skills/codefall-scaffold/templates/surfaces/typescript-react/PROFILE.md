@@ -160,11 +160,15 @@ Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsco
 `experimentalDecorators`, ESLint including the `eslint-plugin-boundaries` rules, formatter, test
 runner, and CI running all of it.
 
-**The boundary rules cover the shared modules** (ADR-TS-03 rule 5). Give `src/shared/domain/` an
-element type of its own, listed before the type for the other shared modules. Allow `domain/` and
-`application/` that type and no other shared type, and allow the type itself nothing but its own.
-Prove it with a deliberate import of a module under `src/shared/infrastructure/` from a `domain/`
-file, and of a component from a module under `src/shared/domain/`: each should fail `eslint`.
+**The boundary rules are ADR-TS-03's `eslint.config.mjs`, taken as written.** Its patterns capture
+the component's name, so it needs no entry per component. Install what it imports with the package
+manager: `eslint`, `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`, and
+`typescript-eslint`. Add the project's other ESLint rules beside it, not inside it. Prove it with
+two deliberate imports that `eslint` must report: `react` from a `domain/` file, and
+`@/<component>/infrastructure` from a `presentation/` file. The first fails without
+`checkAllOrigins`, and the second without the resolver. Put each component's DI tokens in its
+`application/types.ts`: a layer cannot import a `types.ts` from its component's folder or from
+`src/`.
 
 **Add every dependency with the package manager** — `npm install -D <name>`, `pnpm add -D <name>`,
 `yarn add -D <name>` — never by writing a version into `package.json` by hand. The package manager
@@ -199,6 +203,11 @@ explicitly does not, its **visibility model** (which determines how much its bou
 has to do), its toolchain choices, the ADRs it supplies, an `AGENTS.md.skeleton`, and its depth notes.
 Until all of that exists, the surface stays `planned` in the catalog and `codefall-scaffold` refuses projects
 that need it.
+
+**A profile's sample lint config is run before it ships.** Codefall's
+`extensions/scripts/profile-lint.sh` takes the config out of the boundary-enforcement ADR, writes it
+into a fixture project, and proves each rule with a deliberate import. A new profile adds a fixture
+and its violations there.
 
 **Pick a short uppercase ADR prefix** — `TS`, `GO` — and check that no existing profile has claimed
 it. Numbering restarts at 01 inside each profile, so `ADR-<PREFIX>-01` is simply the first ADR this
