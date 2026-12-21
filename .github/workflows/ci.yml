@@ -45,3 +45,39 @@ jobs:
       - name: Workflow copy
         # The installed copy of docs/workflow.md against its source. Fails when the two differ.
         run: extensions/scripts/workflow-sync.sh --strict
+
+  profile-lint:
+    # Each surface profile's sample lint config against a fixture project, with the real linter.
+    # Fails when a sample does not load, reports an import its ADR allows, or passes one it forbids.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install golangci-lint v2.12.2 and v2.16.0
+        # ADR-GO-02 makes a claim about each: depguard reads `$gostd` one way before v2.16 and
+        # another way from it.
+        run: |
+          for version in 2.12.2 2.16.0; do
+            mkdir -p "$RUNNER_TEMP/golangci-lint/$version"
+            curl -sSfL "https://github.com/golangci/golangci-lint/releases/download/v$version/golangci-lint-$version-linux-amd64.tar.gz" |
+              tar -xz --strip-components=1 -C "$RUNNER_TEMP/golangci-lint/$version"
+          done
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Profile lint
+        run: |
+          PROFILE_LINT_GOLANGCI="$RUNNER_TEMP/golangci-lint/2.12.2/golangci-lint $RUNNER_TEMP/golangci-lint/2.16.0/golangci-lint" \
+            extensions/scripts/profile-lint.sh --strict
