@@ -110,7 +110,8 @@ Scaffold writes two kinds of ADRs into the new project:
 The base ADRs are in
 [`extensions/skills/codefall-scaffold/templates/adrs/`](../../extensions/skills/codefall-scaffold/templates/adrs/).
 `ADR-BASE-03`, on keeping components cheap to split, is left out for a part that could never be
-split into services, such as a command-line tool, a desktop or mobile app, or a library.
+split into services, such as a command-line tool, a desktop or mobile app, a browser app with no
+server, or a library.
 
 Each profile numbers its ADRs from 01 under its own prefix, so two profiles never collide. The
 project's own decisions form a third sequence, starting at `ADR-001`.
