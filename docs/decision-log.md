@@ -2519,7 +2519,8 @@ Decided at scaffold, 2026-08-16.
   depguard's README keeps original mode for backwards compatibility and does not recommend it. A
   depguard that drops the mode refuses the file: an unknown mode name stopped both linters with
   "is not a known list mode". ADR-GO-02's sample still says `list-mode: strict`. What it decides
-  holds: an inner layer imports only what its list names. CI's pin stays at v2.12.2.
+  holds: an inner layer imports only what its list names. CI's pin stayed at v2.12.2 until #291
+  moved it to v2.16.0: the config denies the same imports under both, and nothing held it back.
 - **Each profile's sample lint config runs in CI, 2026-12-21 (#283).**
   `extensions/scripts/profile-lint.sh` takes the config out of the boundary-enforcement ADR,
   writes it into a fixture project, and runs the real linter: the clean fixture has to pass, and
