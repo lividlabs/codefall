@@ -2579,6 +2579,17 @@ Decided at scaffold, 2026-08-16.
   2.9 s. Tested: 20 checks in `profile-lint.sh`, and by hand a sub-path import, `date-fns/format`,
   and two packages that are not on the list. Not tested: whether an agent building a feature adds
   to the list before it meets the error.
+- **The trial on 0.43.0 passed, and four small gaps were closed, 2026-12-21 (#297).** An agent
+  scaffolded "a simple todo app, in TypeScript" from release 0.43.0. Install, lint, format check,
+  type-check, test, and build each passed on the first run, the lint config was ADR-TS-03's block
+  unchanged, and four forbidden imports were each reported. The agent listed eleven places where
+  the documents left it guessing, and the project's owner took four. A React app with no server
+  had no topology to pick, so an SPA alone is a third. Such an app skips ADR-BASE-03, as a desktop
+  or mobile app does. Each profile lists its `.gitignore` entries, because the file `codefall
+  project create` writes is for no stack: the TypeScript project left `node_modules/` and `dist/`
+  untracked. `catalog.md` said its paths start from the skill's directory, and they start from its
+  own. The rest were left alone: none caused a wrong result. Not run the real way in the trial:
+  the install script, whose host the test machine could not reach, and `gh auth status`.
 
 ## Open
 
