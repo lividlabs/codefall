@@ -30,9 +30,9 @@ later is a deployment change rather than a redesign.
 
 **This ADR is gated on whether the surface could ever be split at all**, not on which layout was
 chosen. A backend or service can be: keep these rules whether or not anyone currently intends to
-split it, because intentions are revisable and coupling built in the meantime is not. A CLI, desktop
-app, mobile app, or library cannot — there is no service to extract to, so the rules have no referent
-and their cost buys nothing.
+split it, because intentions are revisable and coupling built in the meantime is not. A CLI, a
+desktop app, a mobile app, a browser app with no server, or a library cannot — there is no service
+to extract to, so the rules have no referent and their cost buys nothing.
 
 Note what does *not* gate it. Having no current appetite for microservices is not a reason to skip
 these rules; ADR-BASE-02 is explicit that a missing extraction goal is not even a reason to abandon
@@ -119,10 +119,10 @@ The same principle applies where micro-frontends are a possibility, and the fail
   is the normal condition of architectural guidance, not a defect in it.
 - Because enforcement is partial, the decision log carries the weight: a knowingly broken rule that is
   written down is a debt, and one that is not is a trap.
-- On a surface that cannot be split at all — a CLI, a desktop or mobile app, a library — the rules
-  have nothing to refer to and this ADR should not have been emitted. That is a question about the
-  surface, not about its layout: such a project may still be package-by-component, and should be if
-  it has separable capabilities.
+- On a surface that cannot be split at all — a CLI, a desktop or mobile app, a browser app with no
+  server, a library — the rules have nothing to refer to and this ADR should not have been emitted.
+  That is a question about the surface, not about its layout: such a project is still
+  package-by-component, as ADR-BASE-02 has every project.
 
 ## Related
 

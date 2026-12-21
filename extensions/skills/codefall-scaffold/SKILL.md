@@ -226,8 +226,10 @@ opinion, and let the user choose. Never label an option "Recommended" without an
    or separate repos, workspaces or a single package. One app: default to a single package without
    asking. More than one: ask where the user wants them, say there is no house preference, and follow
    the answer.
-   **Also settle each React surface's topology** — SPA plus a separate API, or a Next.js SSR shell.
-   The choice turns on one question: does anything need to be publicly reachable and worth indexing?
+   **Also settle each React surface's topology** — an SPA alone, an SPA plus a separate API, or a
+   Next.js SSR shell. Where step 1 found no server behind the surface, it is an SPA alone, and
+   nothing is asked. Otherwise the choice turns on one question: does anything need to be publicly
+   reachable and worth indexing?
    If step 1's description answered it, take it. If it was silent, ask exactly that question once —
    not "do you want Next.js". Default to SPA plus API when the answer is no.
 2. **Bounded contexts** — do the capabilities already have obvious names? Ask **once**, in one
@@ -254,7 +256,8 @@ Branch first, per `../../../.codefall/shared/landing.md` — `scaffold/<project-
 - `docs/adrs/` — `ADR-BASE-01` through `ADR-BASE-03` plus every ADR the matched profiles supply, plus
   `TEMPLATE.md`. One flat directory. Dated and Accepted, amended per the interview. Drop ADRs that
   do not apply: a backend-only project has no use for `ADR-TS-02`, and a surface that could never be
-  split into services at all — a CLI, a desktop or mobile app, a library — has no use for
+  split into services at all — a CLI, a desktop or mobile app, a browser app with no server, a
+  library — has no use for
   `ADR-BASE-03`. That gate is about the surface, not its layout; having no *current* plan to split an
   extractable backend is not a reason to drop it.
 - `.codefall/scaffold.json` — **provenance**, per `reference/provenance.md`. Written every time, at

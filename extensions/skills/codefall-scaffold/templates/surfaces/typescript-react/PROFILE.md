@@ -47,12 +47,13 @@ thing a type-check will never catch.
 
 ### App topologies
 
-React DOM projects come in two shapes, and the choice changes the composition root and the lifetime
+React DOM projects come in three shapes, and the choice changes the composition root and the lifetime
 of the client-side libraries. It does **not** change the layering, the DI container, or the state
 split.
 
 | Topology | Shape | Pick it when |
 | --- | --- | --- |
+| **SPA alone** | A React bundle served statically, with no server of its own: what it keeps, it keeps in the browser | The product has no backend |
 | **SPA + API** | A React bundle served statically, talking to a separate Node service over HTTP | No route needs *both* public reach and indexing |
 | **Next.js SSR shell** | One app: `app/api/**/route.ts` holds the backend, client components hold the UI | Some routes must be **publicly reachable and worth indexing** |
 
@@ -137,7 +138,7 @@ example: the compiler covers the facade rules outright, and only the layer rule 
 | Concern | Choice | ADR |
 | --- | --- | --- |
 | DI container | Inversify, one composition root per app; explicit `@inject` tokens always | ADR-TS-01 |
-| App topology | SPA + separate API, or Next.js SSR shell | — |
+| App topology | SPA alone, SPA + separate API, or Next.js SSR shell | — |
 | Next.js lifetimes | Container module-global; `QueryClient` and stores per request | ADR-TS-01, ADR-TS-02 |
 | Server state | TanStack Query | ADR-TS-02 |
 | Shared client state | Zustand | ADR-TS-02 |
@@ -152,13 +153,18 @@ example: the compiler covers the facade rules outright, and only the layer rule 
 
 Shared ADR-BASE-01 through ADR-BASE-03 come from `templates/adrs/` and apply to every profile.
 ADR-BASE-03 is dropped only for a surface that could never be split into services at all — a CLI,
-a desktop or mobile app, a library — not for one that merely has no current plan to split.
+a desktop or mobile app, a browser app with no server, a library — not for one that merely has no
+current plan to split.
 
 ## Depth notes
 
 Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsconfig` with
 `experimentalDecorators`, ESLint including the `eslint-plugin-boundaries` rules, formatter, test
 runner, and CI running all of it.
+
+**Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
+stack in particular, so it does not keep the installed packages out of a commit. Append
+`node_modules/`, `dist/`, and `coverage/`, and `.next/` on the Next.js topology.
 
 **The boundary rules are ADR-TS-03's `eslint.config.mjs`, taken as written.** Its patterns capture
 the component's name, so it needs no entry per component. Install what it imports with the package

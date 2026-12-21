@@ -1,7 +1,7 @@
 # Bundled templates and the surface catalog
 
 What ships with this skill and which surfaces it can scaffold. Read at step 1, before the stack
-question. Paths are relative to this skill's directory.
+question. Paths are relative to this file's directory.
 
 ## Contents
 
