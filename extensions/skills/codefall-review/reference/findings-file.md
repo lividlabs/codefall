@@ -36,6 +36,12 @@ shape of the JSON: `reviewer.harness` and `reviewer.model` identify the agent th
 the reason. Every dismissed finding carries a `reason`; the schema does not say so, because a
 conditional rule is rejected by some harnesses' schema flags, and triage checks it instead.
 
+**Every property is written, and one with nothing to say holds `null`**: `reviewer.tried` when the
+first agent answered, `conditions` on a finding that always manifests, `bead` on a finding with no
+bead. The schema requires each one, because OpenAI's structured output refuses a schema with an
+optional property. A file an earlier release wrote leaves such a property out, and that reads the
+same as `null`.
+
 **The files are written three times** — after the review, after triage, after the fixes. An
 interrupted session resumes from them rather than starting over.
 

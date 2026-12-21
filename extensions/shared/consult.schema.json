@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/lividlabs/codefall/main/extensions/shared/consult.schema.json",
   "title": "Codefall consult answer",
-  "description": "One agent's answer to one question a run could not settle on its own (ADR-009.2). The agent proposes; the session that asked decides. An answer with cannotSettle true, or confidence low, advances the walk to the next agent in the list.",
+  "description": "One agent's answer to one question a run could not settle on its own (ADR-009.2). The agent proposes; the session that asked decides. An answer with cannotSettle true, or confidence low, advances the walk to the next agent in the list. Every property is required: OpenAI's structured output refuses a schema whose required list leaves a property out.",
   "type": "object",
-  "required": ["answer", "confidence", "reasoning", "cannotSettle"],
+  "required": ["answer", "confidence", "reasoning", "cannotSettle", "reversible"],
   "additionalProperties": false,
   "properties": {
     "answer": {

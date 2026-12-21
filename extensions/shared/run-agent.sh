@@ -232,7 +232,12 @@ if [ -n "$model" ]; then
   model_flag=("$model_flag_name" "$model")
 fi
 
-# --output-schema constrains the final message to the findings shape.
+# --output-schema constrains the final message to the schema's shape. Codex sends
+# the schema to its provider as a strict output format, and OpenAI's own API
+# refuses one in which an object's `required` leaves out a property: the run
+# exits 1 before the model answers (#273). So both schemas require every
+# property and write "nothing to say" as null, and a test in codefall's own
+# repository fails on a schema property that is not required.
 # --output-last-message is codex writing its own output, which the read-only
 # sandbox does not govern: the sandbox covers the model's tool calls, not the
 # program's plumbing. features.hooks=false keeps the project's .codex/hooks.json

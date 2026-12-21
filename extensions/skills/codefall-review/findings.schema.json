@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/lividlabs/codefall/main/extensions/skills/codefall-review/findings.schema.json",
   "title": "Codefall review findings",
-  "description": "One review of one target: what was reviewed, at which revision, who reviewed it, what was found, and what was decided about each finding. Written to .codefall/reviews/<timestamp>-<target-key>.json and rewritten after triage and after the fixes. A reviewer — subagent or external harness — returns this shape with every finding open; the session that triages fills in the rest.",
+  "description": "One review of one target: what was reviewed, at which revision, who reviewed it, what was found, and what was decided about each finding. Written to .codefall/reviews/<timestamp>-<target-key>.json and rewritten after triage and after the fixes. A reviewer — subagent or external harness — returns this shape with every finding open; the session that triages fills in the rest. Every property is required, and one with nothing to say holds null: OpenAI's structured output refuses a schema whose required list leaves a property out.",
   "type": "object",
   "required": [
     "version",
@@ -10,6 +10,7 @@
     "reviewer",
     "reviewedAt",
     "lenses",
+    "notChecked",
     "findings"
   ],
   "additionalProperties": false,
@@ -23,7 +24,13 @@
       "required": [
         "kind",
         "key",
-        "revision"
+        "ref",
+        "revision",
+        "dirty",
+        "base",
+        "files",
+        "upstream",
+        "epic"
       ],
       "additionalProperties": false,
       "properties": {
@@ -47,7 +54,7 @@
           "description": "The suffix of the filename stem, slugged: pr-51-init-below-root, SPEC-004-shared-lists, feat-bd-unz-stage-context, range-a1b2c3d-e4f5a6b, src-fulfillment, adhoc, uncommitted."
         },
         "ref": {
-          "type": "string",
+          "type": ["string", "null"],
           "description": "What the user typed, before resolution. For a prose target this is the description itself."
         },
         "revision": {
@@ -55,34 +62,36 @@
           "description": "The state reviewed, and the target's own rather than the session's: branch tip for a branch, headRefOid for a pull request, the to commit for a range, the last commit that touched a document, HEAD otherwise."
         },
         "dirty": {
-          "type": "string",
-          "description": "Short hash of the working-tree diff, present only when the tree was not clean. Distinguishes two reviews at one revision with different uncommitted changes."
+          "type": ["string", "null"],
+          "description": "Short hash of the working-tree diff, or null when the tree was clean. Distinguishes two reviews at one revision with different uncommitted changes."
         },
         "base": {
-          "type": "string",
-          "description": "For a branch, the merge-base with the default branch. For a pull request, baseRefOid. For a range, its from commit."
+          "type": ["string", "null"],
+          "description": "For a branch, the merge-base with the default branch. For a pull request, baseRefOid. For a range, its from commit. Null for any other target."
         },
         "files": {
-          "type": "array",
-          "description": "For a path or prose target, the files the review actually covered, as confirmed by the user.",
+          "type": ["array", "null"],
+          "description": "For a path or prose target, the files the review actually covered, as confirmed by the user. Null for any other target.",
           "items": {
             "type": "string"
           }
         },
         "upstream": {
-          "type": "string",
-          "description": "Path of the document this target was checked against. Absent for code targets and for a vision."
+          "type": ["string", "null"],
+          "description": "Path of the document this target was checked against. Null for code targets and for a vision."
         },
         "epic": {
-          "type": "string",
-          "description": "The epic bead whose work this target is, when the target resolved to an epic branch or a stack top, or the branch's bead has a parent epic. Beads filed for deferred findings are its children."
+          "type": ["string", "null"],
+          "description": "The epic bead whose work this target is, when the target resolved to an epic branch or a stack top, or the branch's bead has a parent epic. Beads filed for deferred findings are its children. Null when there is no epic."
         }
       }
     },
     "reviewer": {
       "type": "object",
       "required": [
-        "harness"
+        "harness",
+        "model",
+        "tried"
       ],
       "additionalProperties": false,
       "properties": {
@@ -91,16 +100,18 @@
           "description": "subagent, session, or the external CLI that ran: claude, codex, muse, opencode, agy."
         },
         "model": {
-          "type": "string"
+          "type": ["string", "null"]
         },
         "tried": {
-          "type": "array",
-          "description": "The agents walked before the one that answered, in order, with why each did not: skipped when not runnable on this machine, failed when it ran and returned nothing usable.",
+          "type": ["array", "null"],
+          "description": "The agents walked before the one that answered, in order, with why each did not: skipped when not runnable on this machine, failed when it ran and returned nothing usable. Null when the first agent answered.",
           "items": {
             "type": "object",
             "required": [
               "harness",
-              "outcome"
+              "model",
+              "outcome",
+              "reason"
             ],
             "additionalProperties": false,
             "properties": {
@@ -108,7 +119,7 @@
                 "type": "string"
               },
               "model": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "outcome": {
                 "type": "string",
@@ -118,7 +129,7 @@
                 ]
               },
               "reason": {
-                "type": "string",
+                "type": ["string", "null"],
                 "description": "The exit code's meaning, or the harness's own words."
               }
             }
@@ -138,8 +149,8 @@
       }
     },
     "notChecked": {
-      "type": "array",
-      "description": "What could not be reviewed, and why: no plan behind the branch, no vision above the spec, a lens dropped at the confirmation.",
+      "type": ["array", "null"],
+      "description": "What could not be reviewed, and why: no plan behind the branch, no vision above the spec, a lens dropped at the confirmation. Null when nothing was left out.",
       "items": {
         "type": "string"
       }
@@ -151,9 +162,15 @@
         "required": [
           "lens",
           "severity",
+          "priority",
           "location",
           "claim",
-          "status"
+          "conditions",
+          "patch",
+          "status",
+          "reason",
+          "bead",
+          "consult"
         ],
         "additionalProperties": false,
         "properties": {
@@ -169,20 +186,24 @@
             ]
           },
           "priority": {
-            "type": "string",
+            "type": ["string", "null"],
             "enum": [
               "P0",
               "P1",
               "P2",
               "P3",
-              "P4"
+              "P4",
+              null
             ],
             "description": "The Beads priority the finding carries and the bead filed for it takes: blocker P1, important P2, minor P3. P0 is set by a person, never by the verb."
           },
           "location": {
             "type": "object",
             "required": [
-              "path"
+              "path",
+              "startLine",
+              "endLine",
+              "heading"
             ],
             "additionalProperties": false,
             "properties": {
@@ -190,16 +211,16 @@
                 "type": "string"
               },
               "startLine": {
-                "type": "integer",
+                "type": ["integer", "null"],
                 "minimum": 1
               },
               "endLine": {
-                "type": "integer",
+                "type": ["integer", "null"],
                 "minimum": 1
               },
               "heading": {
-                "type": "string",
-                "description": "For a document target, the section the finding sits in."
+                "type": ["string", "null"],
+                "description": "For a document target, the section the finding sits in. Null for a code target."
               }
             }
           },
@@ -208,12 +229,12 @@
             "description": "What is wrong, in one sentence."
           },
           "conditions": {
-            "type": "string",
-            "description": "When it manifests. Absent means always."
+            "type": ["string", "null"],
+            "description": "When it manifests. Null means always."
           },
           "patch": {
-            "type": "string",
-            "description": "A proposed diff in unified format. A starting point for the fix, not a script."
+            "type": ["string", "null"],
+            "description": "A proposed diff in unified format. A starting point for the fix, not a script. Null when the fix is not clear."
           },
           "status": {
             "type": "string",
@@ -226,16 +247,16 @@
             "description": "open when the reviewer writes it. Triage replaces it, and no finding is still open when an invocation ends normally."
           },
           "reason": {
-            "type": "string",
-            "description": "Why the user dismissed or deferred it. Every dismissed finding carries one; triage checks it, because a conditional rule saying so here is rejected by Bedrock's structured output and by Muse's schema flag."
+            "type": ["string", "null"],
+            "description": "Why the user dismissed or deferred it, and null until then. Every dismissed finding carries one; triage checks it, because a conditional rule saying so here is rejected by Bedrock's structured output and by Muse's schema flag."
           },
           "bead": {
-            "type": "string",
-            "description": "The bead filed for a deferred finding when the user took the offer: a plan-revision bead for one the plan caused, a code bead for one the code caused. A child of target.epic when there is one."
+            "type": ["string", "null"],
+            "description": "The bead filed for a deferred finding when the user took the offer: a plan-revision bead for one the plan caused, a code bead for one the code caused. A child of target.epic when there is one. Null when none was filed."
           },
           "consult": {
-            "type": "string",
-            "description": "Present when the finding was promoted from notChecked after a consult: the agent's harness and model and one sentence of what it found. The session verified the cited lines before promoting; the consult never sets a status."
+            "type": ["string", "null"],
+            "description": "Set when the finding was promoted from notChecked after a consult, and null otherwise: the agent's harness and model and one sentence of what it found. The session verified the cited lines before promoting; the consult never sets a status."
           }
         }
       }
