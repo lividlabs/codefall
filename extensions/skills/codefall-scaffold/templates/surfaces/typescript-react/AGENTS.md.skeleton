@@ -31,11 +31,12 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 - `domain/` and `application/` import `src/shared/domain/` and no other shared module. A module
   there follows `domain/`'s import rules. It holds small values made of primitives and ids, never
   an entity. A value several components name lives there, not in a copy per component.
-- `domain/` and `src/shared/domain/` import no package and no Node module. `application/` imports
-  Inversify and no other package. A test file, `*.test.ts` or `*.spec.ts`, imports any package. A
-  pure library the inner layers need is added to the lint config beside `inversify` first.
-- A layer imports another component through its `index.ts`, and never imports its own component's
-  `index.ts`.
+- `domain/`, `application/`, and `src/shared/domain/` import only the packages on `innerPackages`
+  in `eslint.config.mjs`, and no Node module. When one of them needs another library, add its name
+  to that list in the same change. Never add a UI framework or a library that reaches the network
+  or storage. A test file, `*.test.ts` or `*.spec.ts`, imports any package.
+- A layer imports another component, or a shared module, through its `index.ts`, and never imports
+  its own component's `index.ts`.
 - Controllers/handlers are thin; use cases never see delivery types.
 
 ## DI

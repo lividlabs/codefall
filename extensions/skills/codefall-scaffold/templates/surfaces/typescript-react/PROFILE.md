@@ -163,7 +163,9 @@ runner, and CI running all of it.
 **The boundary rules are ADR-TS-03's `eslint.config.mjs`, taken as written.** Its patterns capture
 the component's name, so it needs no entry per component. Install what it imports with the package
 manager: `eslint`, `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`, and
-`typescript-eslint`. Add the project's other ESLint rules beside it, not inside it. Prove it with
+`typescript-eslint`. Then run the project's formatter on the file: the ADR's block is laid out for
+a line width of 100, and a formatter with any other setting fails its check on the file as copied.
+Add the project's other ESLint rules beside it, not inside it. Prove it with
 two deliberate imports that `eslint` must report: `react` from a `domain/` file, and
 `@/<component>/infrastructure` from a `presentation/` file. The first fails without
 `checkAllOrigins`, and the second without the resolver. Put each component's DI tokens in its
@@ -193,6 +195,16 @@ lockfile the tier wrote — `npm ci`, `pnpm install --frozen-lockfile`, `yarn in
 — and `mise install` first when the project pins a runtime; `start` exits `0` with nothing to bring
 up. They are two `package.json` scripts, `local:start` and `local:update`, declared as
 `npm run local:start` and `npm run local:update` in the package manager's own form.
+
+**Guard `npm ci`.** It removes `node_modules` and installs every package again on each run, and
+`update` has to be cheap when nothing changed. Run it only when `package-lock.json` has changed
+since the last install, with a stamp kept in `node_modules/`:
+
+```json
+"local:update": "lock=$(git hash-object package-lock.json); [ \"$lock\" = \"$(cat node_modules/.codefall-lock 2>/dev/null)\" ] || { npm ci && echo \"$lock\" > node_modules/.codefall-lock; }"
+```
+
+pnpm's and Yarn's frozen installs need no guard: each does nothing when nothing changed.
 
 ---
 
