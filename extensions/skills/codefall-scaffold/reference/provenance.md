@@ -12,8 +12,6 @@ it lies about history rather than changing a setting. Read at step 4.
     "api": { "stack": "Python 3.13, FastAPI", "adrs": ["ADR-001", "ADR-002", "ADR-003"] }
   },
   "decisions": {
-    "shape": "several-capabilities",
-    "architecture": "package-by-component",
     "topology": { "typescript-react": "nextjs" },
     "depth": "docs-only"
   },
@@ -26,16 +24,19 @@ it lies about history rather than changing a setting. Read at step 4.
 
 ## Fields
 
-- `pluginVersion` — read from release-please's PR title if there is one, else write `unknown`. Do not
+- `pluginVersion` — the codefall version that scaffolded the project. Read it from
+  `.codefall/manifest.json`, which `codefall project init` writes: the `version` under the harness
+  this session runs in. Write `unknown` only when that file is missing or holds no version. Do not
   guess it.
 - `profiles` — the supported profiles matched, one per surface that matched one.
 - `ownStack` — one entry per surface on the project's own stack, keyed by the surface's name, with
   the stack as the person named it and the project ADRs that record it, per `unsupported.md`.
   Omitted when every surface matched a profile.
-- `shape` — `one-cohesive-domain`, `several-capabilities`, or `unclear`.
-- `architecture` — `package-by-component` or `ports-and-adapters`.
 - `topology` — one entry per React surface; omitted where a profile has no topologies.
 - `depth` — `docs-only`, `project-files`, or `runnable-skeleton`.
+- `shape` and `architecture` — written by earlier releases, when scaffold chose between two
+  layouts. Not written now: every project takes package-by-component. A file that holds them keeps
+  them.
 - `adrs` — one entry per ADR emitted, with `id`, `file` relative to the project root, `amended`, and
   `sha256`.
 - `declined` — written by `codefall-upgrade`, never by this skill: one entry per missing template

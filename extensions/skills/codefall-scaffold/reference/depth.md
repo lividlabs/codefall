@@ -13,7 +13,8 @@ config, linter **including the boundary rules**, formatter, test runner, and CI 
 
 **Runnable skeleton.** The component folders from the interview, each with its facade and nested
 `domain/` `application/` `infrastructure/` `presentation/`, plus one composition root per app that
-starts the app end to end with no features in it.
+starts the app end to end with no features in it. An interview that named no component leaves no
+component folder: the first is made when its first feature is built.
 
 The concrete file list for both code tiers is the profile's business — see its **Depth notes**.
 Follow the profile rather than reaching for what you would reflexively pick for the language.
