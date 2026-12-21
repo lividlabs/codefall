@@ -2489,6 +2489,20 @@ Decided at scaffold, 2026-08-16.
   The issue's author ran copies changed the same way there, except that `reversible` was nullable
   in them. Not tested: codex through Bedrock. Not tested: a whole review, where the session
   triages and rewrites a file in the new shape.
+- **Every project takes package-by-component, 2026-12-21 (#288).** Scaffold judged a project's
+  shape and sent a cohesive domain, or one whose parts nobody knew, to ports-and-adapters. A fresh
+  agent scaffolded a React notes app described as one cohesive thing. No document said what
+  ports-and-adapters looks like on disk, so it put the four layers directly under `src/`. On that
+  layout ADR-TS-03's config, as written, reported three correct imports and passed `react`
+  imported from `domain/`, and the agent rewrote the config and two ADRs to reach green. Decided by
+  the project's owner: one layout, because nobody can tell that a second capability will never be
+  added, and a part nobody can name is not built. A product with one capability is one component.
+  A project with none named starts with no component folder. `shape` and `architecture` are no
+  longer written to `scaffold.json`. Seen and not taken: a documented ports-and-adapters layout
+  with a second lint sample for each profile, which doubles the samples to keep proven. The same
+  change makes the scaffold skill describe the directory `codefall project init` sets up, where
+  `AGENTS.md` always exists, and reads `pluginVersion` from `.codefall/manifest.json`. Not tested:
+  a scaffold run on the changed skill.
 - **The inner-layer lint rules moved to `list-mode: original`, 2026-12-21 (#282).** Under
   golangci-lint v2.16 the `net`, `database/sql`, and `os` deny entries in `domain-layer` and
   `application-layer` denied nothing. depguard v2.3.0 lists `$gostd` as one exact entry per

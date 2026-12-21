@@ -79,8 +79,9 @@ ADR names the tools: the compiler's `internal/` rule and `depguard` for Go, and
 runs every sample against a small project in its own CI, with one forbidden import per rule, so a
 sample that does not load or lets an import through does not ship.
 
-When the product is one cohesive domain rather than several separable capabilities, scaffold asks
-about it and can use ports-and-adapters instead: a framework-free core with adapters around it.
+Every project takes this layout, with one capability or with several. A product with one capability
+is one component, and a second capability is a new folder beside it. Scaffold makes no component
+folder until someone names one.
 
 ### A monolith that is cheap to split
 
