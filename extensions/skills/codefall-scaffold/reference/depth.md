@@ -36,7 +36,8 @@ The boundary config is the encoded architecture. Whenever you write it, it enfor
 2. inward-only layers;
 3. cross-component via facades only;
 4. shared modules cannot import components;
-5. inner rings cannot touch the UI framework or gateways.
+5. inner rings cannot touch the UI framework or gateways, and import no shared module but
+   `shared/domain/`.
 
 How much tooling that takes is the profile's call, because it depends on the language's visibility
 model. Read the profile rather than assuming a language with real visibility needs nothing.

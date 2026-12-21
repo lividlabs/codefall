@@ -19,7 +19,10 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 - Package-by-component: capabilities as folders under `lib/components/<name>/`, each fronted by
   `<name>.dart`, which `export`s the public API with `show`. Everything else is under `src/`.
 - Clean layers nest inside `src/`: `domain/` `application/` `infrastructure/` `presentation/`.
-- Shared technical modules under `lib/shared/<module>/`, same facade-and-`src/` shape.
+- Shared modules under `lib/shared/<layer>/<module>/`, same facade-and-`src/` shape, under the
+  name of the layer whose import rules it follows: `shared/domain/` for small values several
+  components name, `shared/presentation/` and `shared/infrastructure/` for what the outer layers
+  share.
 - App wiring under `lib/app/` — `injection.dart`, `router.dart` — and the composition root in
   `lib/main.dart`, one `lib/main_<env>.dart` per extra environment. These import facades only.
 
@@ -29,6 +32,9 @@ The why lives in the ADRs. This file is the operative rules only — never resta
   with the use cases that need them; `domain/` = entities + value objects + errors.
 - No `package:flutter`, `flutter_riverpod`, `go_router`, `get_it`, `dio`, `retrofit`, or a storage
   driver in `domain/` or `application/`. `package:injectable` annotations are the one exception.
+- `domain/` and `application/` import `lib/shared/domain/` and no other shared module. A module
+  there follows `domain/`'s import rules. It holds small values made of primitives and ids, never
+  an entity. A value several components name lives there, not in a copy per component.
 - Widgets and notifiers are thin; use cases never see a `BuildContext`, a `Ref`, or a DTO.
 
 ## DI
@@ -69,6 +75,9 @@ The why lives in the ADRs. This file is the operative rules only — never resta
 
 - `import_lint` in `analysis_options.yaml`, severity `error`, generated for this project. Layer
   rules are wildcarded; facade rules are one per component — adding a component adds its rule.
+  A new shared module needs none.
+- A rule's `from` is one pattern in one package, and every rule carries `except` as a list. A
+  package newly forbidden to the inner rings takes a rule of its own.
 - Run `flutter analyze`, `dart run import_lint`, `flutter test`, and `dart run build_runner build
   --delete-conflicting-outputs` followed by a clean `git diff`.
 - A rule that matches no file reports nothing. Only a deliberate violation proves it.

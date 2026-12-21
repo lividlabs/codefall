@@ -66,7 +66,10 @@ lib/
       application/               use cases + the interfaces they need
       infrastructure/            gateway implementations: retrofit services, channels, stores
       presentation/              screens, widgets, providers, notifiers, bridge providers
-  shared/<module>/               focused shared modules, each a facade over its own src/
+  shared/                        shared modules, each a facade over its own src/, grouped by layer
+    domain/<module>/             small values several components name
+    presentation/<module>/       what the presentation rings share
+    infrastructure/<module>/     what the infrastructure rings share
 ```
 
 ## Toolchain
@@ -124,7 +127,9 @@ stable Flutter: `import_lint` wants Dart 3.10 or later and primary constructors 
 
 **`analysis_options.yaml` is generated, not copied.** The facade rules name each component, so the
 file cannot exist until the component names and the package name are known. Emit the wildcarded
-layer rules plus one facade rule per component; ADR-DART-03 has the shape.
+layer rules, one `inner_rings_not_<package>` rule per package rule 5 forbids, and one facade rule
+per component; ADR-DART-03 has the shape. Write `from` as one pattern and `except` as a list on
+every rule: `import_lint` stops with an error on any other form.
 
 The local scripts at either code tier: `update` runs `flutter pub get` and then the `build_runner`
 command above, and `mise install` first when the project pins a toolchain; `start` exits `0` with
@@ -138,6 +143,7 @@ route — plus each component directory with its facade file and the four nested
 Verify the boundary rules the way step 6 requires, and note that this profile's rules fail in one
 place: a deliberate cross-component reach-around and a deliberate outward layer import must **each**
 fail `dart run import_lint` while `flutter analyze` is otherwise clean. Check both, because a rule
-whose `target` glob matches nothing reports nothing and exits `0`. Resolve one use case from the
-container in a smoke test as well: a binding left out of the graph fails at first resolution and
-nowhere earlier.
+whose `target` glob matches nothing reports nothing and exits `0`. Prove the shared half of the
+inner rules from a throwaway module under `lib/shared/domain/` that imports `package:flutter`.
+Resolve one use case from the container in a smoke test as well: a binding left out of the graph
+fails at first resolution and nowhere earlier.
