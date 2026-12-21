@@ -6,6 +6,29 @@ below were written by hand, before that was wired up.
 Tags are bare version numbers (`0.1.2`), not `v`-prefixed, so they match the `ref` the marketplace
 pins. A `v0.1.1` tag also exists from before that convention was settled.
 
+## [0.43.0](https://github.com/lividlabs/codefall/compare/v0.42.0...v0.43.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** a directory given to --test-dir is written with an equals sign, as --test-dir=e2e. The form with a space, --test-dir e2e, is refused. --test-dir alone takes testing.
+
+### Features
+
+* **cli:** let --test-dir stand alone, and refuse before creating when it is missing ([#295](https://github.com/lividlabs/codefall/issues/295)) ([f712ba1](https://github.com/lividlabs/codefall/commit/f712ba1d06ccfa738917a84cd8ea242eb7987920))
+* **scaffold:** give ADR-TS-03 a tested lint config and run every profile's sample in CI ([#286](https://github.com/lividlabs/codefall/issues/286)) ([5553529](https://github.com/lividlabs/codefall/commit/55535296c8ce7716942e06bfe8c1182780478de4))
+* **scaffold:** give every project one layout ([#292](https://github.com/lividlabs/codefall/issues/292)) ([219dfc6](https://github.com/lividlabs/codefall/commit/219dfc650b111b3082c2dba94737ce68339e4e44))
+* **scaffold:** group the Dart and TypeScript profiles' shared modules by layer ([#281](https://github.com/lividlabs/codefall/issues/281)) ([590fa66](https://github.com/lividlabs/codefall/commit/590fa66e8d51da55ede47ad640ff83c708783632))
+* **scaffold:** let a project grow the TypeScript inner layers' package list ([#293](https://github.com/lividlabs/codefall/issues/293)) ([908c15b](https://github.com/lividlabs/codefall/commit/908c15b3a9161a5c109a10491cf44dc75c30b681))
+* **scaffold:** let the Go profile's inner layers import shared domain modules ([#279](https://github.com/lividlabs/codefall/issues/279)) ([7a3d0ee](https://github.com/lividlabs/codefall/commit/7a3d0eeee555589e2cf7b2945a023bec39a46215))
+* **upgrade:** file a debt issue for each revised ADR a run takes ([#277](https://github.com/lividlabs/codefall/issues/277)) ([a58c7f9](https://github.com/lividlabs/codefall/commit/a58c7f9a45bcf8c427b8283b9c5502bd63425fe8))
+
+
+### Bug Fixes
+
+* **agents:** require every property in the consult and findings schemas ([#285](https://github.com/lividlabs/codefall/issues/285)) ([c7fa8f5](https://github.com/lividlabs/codefall/commit/c7fa8f51fd1f11af9600b3fadfd3bbda0edb1dda))
+* **lint:** deny os, net, and database/sql in the inner layers under golangci-lint v2.16 ([#284](https://github.com/lividlabs/codefall/issues/284)) ([21411c4](https://github.com/lividlabs/codefall/commit/21411c4b7c26a092b921be0984d108b0f8b14f90))
+
 ## [0.42.0](https://github.com/lividlabs/codefall/compare/v0.41.0...v0.42.0) (2026-11-24)
 
 
