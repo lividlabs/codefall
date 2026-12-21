@@ -36,10 +36,9 @@ and their cost buys nothing.
 
 Note what does *not* gate it. Having no current appetite for microservices is not a reason to skip
 these rules; ADR-BASE-02 is explicit that a missing extraction goal is not even a reason to abandon
-package-by-component. And a surface on ports-and-adapters has no component boundaries to talk about
-yet, so the rules are not actionable there — but if it grows into components as ADR-BASE-02 expects,
-they apply from that moment, and the decisions made in the meantime are what make that growth cheap
-or expensive.
+package-by-component. And a surface with one component, or with none yet, has no boundary between
+components for these rules to act on. They apply from the moment a second component appears, and
+the decisions made before then are what make that cheap or expensive.
 
 ## Decision
 

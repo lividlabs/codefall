@@ -11,15 +11,17 @@ answered before the session starts, so there are fewer of them and the answers a
 can still decline; the override is recorded in the decision log because it is a decision made
 without enough information, which is exactly what `Open` is for.
 
-## Shape decides the architecture, not names
+## One layout for every project
 
-Not having named the domains is the normal starting state of a greenfield project, and it is not
-evidence of a single cohesive domain. Reading "we haven't named them" as one of ADR-BASE-02's
-conditions for ports-and-adapters would hand p&a to every project this skill exists to scaffold.
-The test is whether the thing decomposes into capabilities that could plausibly be owned, deployed,
-or extracted separately — the same question ADR-BASE-03 keeps answerable later. Asking it once at
-the start is cheaper than discovering the answer during an extraction. Names are colour: they seed
-folder names when offered and change nothing else.
+Step 1 once judged a project's shape, one cohesive domain or several separable
+capabilities, and sent the cohesive ones, and the ones whose boundaries nobody knew, to
+ports-and-adapters. It was removed for three reasons. Nobody can tell that a second capability will
+never be added, and moving from one layout to the other moves every file. No document said what
+ports-and-adapters looks like on disk, so each agent invented it. And every profile's sample lint
+config is written for package-by-component: on the invented layout, ADR-TS-03's config reported
+correct imports and passed `react` imported from `domain/`. A project with one capability is one
+component. A project with none named yet starts with no component folder. Names are colour: they
+seed folder names when offered and change nothing else.
 
 ## A surface is where domain logic lives
 

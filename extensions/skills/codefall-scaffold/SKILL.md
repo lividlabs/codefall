@@ -56,8 +56,9 @@ Scaffold decides **how this project will be built**, never **what it does**.
 
 - **Do not design the application.** No entities, no schema, no questions whose only purpose is to
   understand the product.
-- **Unnamed domains are normal.** Step 1 judges whether the thing is one cohesive domain or several
-  separable capabilities; missing names decide nothing. Ask once, accept "not yet", move on.
+- **Unnamed domains are normal.** Every project takes the same layout, and a capability gets its
+  folder when someone names it, so missing names decide nothing. Ask once, accept "not yet", move
+  on.
 - **The stack is theirs; the stance is not.** Codefall has no opinion about which supported language
   or framework a project uses and will not steer. It does not bend on the architecture: a user who
   wants different layering, package-by-layer, or no boundary enforcement is asking for something
@@ -103,12 +104,11 @@ Read `reference/catalog.md` first.
 
 Read `docs/visions/` in the working directory before asking anything.
 
-**When there is a vision**, take two things from it: the **surfaces**, and the **shape** judgement
-below. Confirm both rather than asking for them — "VISION-001 describes a React web app and a Go
-API, and reads as several separable capabilities; correct?" — and skip the describe question when it
-does. Its **Environment & constraints** section is written for this moment. Read it for those two
-things and nothing else: product detail read here goes in the decision log's **Parking lot**, exactly
-as if the user had said it out loud.
+**When there is a vision**, take the **surfaces** from it. Confirm them rather than asking for
+them — "VISION-001 describes a React web app and a Go API; correct?" — and skip the describe
+question when it does. Its **Environment & constraints** section is written for this moment. Read
+it for the surfaces and nothing else: product detail read here goes in the decision log's
+**Parking lot**, exactly as if the user had said it out loud.
 
 **When there is no vision**, say so and offer the vision step:
 
@@ -123,20 +123,9 @@ On yes, **stop scaffolding** and hand off. On no, continue, and record the overr
 
 Ask **one question**: what are you building, and what does it run on? A sentence or two.
 
-That answer yields exactly **two** things, and nothing else learned here changes what gets emitted:
-
-1. **The surfaces**, so each can be matched to a profile.
-2. **The shape** — *one cohesive domain* or *several separable capabilities*. This decides
-   package-by-component versus ports-and-adapters in step 3.
-
-**Judging shape.** "A habit tracker where users log habits and see streaks" is one cohesive domain.
-"An internal platform for billing, inventory, and shipping" is several separable capabilities. The
-test is whether the thing decomposes into capabilities that could plausibly be owned, deployed, or
-extracted separately — **not** whether the user has named them.
-
-If the sentence does not say, ask once, flatly: *does this break into a few separate capabilities,
-or is it one cohesive thing?* That is the only follow-up this step is allowed. If it still does not
-settle it, **record the shape as unclear and move on.** Do not ask again and do not guess.
+That answer yields **the surfaces**, so each can be matched to a profile, and nothing else learned
+here changes what gets emitted. Every project takes package-by-component (ADR-BASE-02), with one
+capability or with several, named or not. Do not ask how many capabilities there are.
 
 **When the user volunteers more than you asked for**, name the surfaces you found and carry on. Do
 not ask a follow-up about a feature, propose entities or a schema, or let product detail reach the
@@ -225,9 +214,8 @@ instantiating a template — draft it, then have the user confirm it before writ
 
 ### 3. Interview
 
-The templates deliberately do not decide four things. **Batch all of it into one round of
-questions**, not a conversation. Every item has a workable default. #3 is not asked: it is read
-from step 1's shape judgement.
+The templates deliberately do not decide three things. **Batch all of it into one round of
+questions**, not a conversation. Every item has a workable default.
 
 **Recommend only what an ADR supports.** Where a decision traces to an ADR, say so and name the
 recommendation. Where Codefall has no stance, present the options flat, say there is no house
@@ -244,28 +232,20 @@ opinion, and let the user choose. Never label an option "Recommended" without an
    not "do you want Next.js". Default to SPA plus API when the answer is no.
 2. **Bounded contexts** — do the capabilities already have obvious names? Ask **once**, in one
    sentence, with "not yet" as a first-class answer; for a new project it is the expected one. Names
-   seed the top-level component folders and change nothing else — they do **not** decide the
-   architecture. If the user names some, keep them **coarse**, per ADR-BASE-02: two or three is a
-   fine start. If the answer is "not yet", vague, or hesitant, take it and move on. Do not push, do
-   not suggest candidates.
-3. **Per-surface architecture** — package-by-component (the default) or ports-and-adapters? Decide
-   from **step 1's shape judgement**, never from whether #2 produced names. ADR-BASE-02 names two
-   conditions favoring p&a: one cohesive domain, or boundaries genuinely unknown. Several separable
-   capabilities means package-by-component **even when nobody has named them yet**, and **even when
-   the project will never be deployed as separate services**.
-   If p&a is chosen because the shape is *cohesive*, amend ADR-BASE-02 for that surface. If it is
-   chosen because the shape is *unclear*, leave ADR-BASE-02 alone and record it under `Open` in the
-   decision log at step 4.
-4. **Depth** — docs only, docs + project files, or a runnable skeleton? Default to **docs only**
+   seed the top-level component folders and change nothing else. If the user names some, keep them
+   **coarse**, per ADR-BASE-02: one, two, or three is a fine start. If the answer is "not yet",
+   vague, or hesitant, take it and move on: the project starts with **no component folder**, and
+   the first is made when its first feature is built. Do not push, do not suggest candidates.
+3. **Depth** — docs only, docs + project files, or a runnable skeleton? Default to **docs only**
    unless the user wants more. See `reference/depth.md`.
 
 A profile may offer **one override of its own**, asked in this batch; `reference/catalog.md` says
 which and how.
 
 **Ask where it goes**, in the same batch. The current working directory is not a default. Only then
-check the chosen target: never scaffold into a
-non-empty directory without saying so first, and never overwrite an existing path. A directory
-holding only `docs/visions/` is the expected state, not a non-empty directory.
+check the chosen target. The expected target is a directory `codefall project init` has set up: it
+holds the files `init` wrote, `AGENTS.md` and `.codefall/` among them, and perhaps `docs/visions/`.
+When it holds anything else, say so first. Never replace what a file already holds.
 
 ### 4. Emit the docs — always
 
@@ -281,15 +261,16 @@ Branch first, per `../../../.codefall/shared/landing.md` — `scaffold/<project-
   every depth. Compute every hash with `shasum -a 256 <file>` after the file is written; never
   invent one.
 - `docs/decision-log.md` — `Locked` / `Open` / `Parking lot`. Open `Locked` with the scaffold line.
-  Seed `Open` with anything the interview surfaced but did not settle — a provisionally chosen
-  ports-and-adapters; a scaffold run without a vision: "scaffolded without a vision on `<date>`;
-  shape judged from a one-sentence description." Seed `Parking lot` with the product detail step 1
-  heard but did not act on.
+  Seed `Open` with anything the interview surfaced but did not settle, and with a scaffold run
+  without a vision: "scaffolded without a vision on `<date>`; surfaces taken from a one-sentence
+  description." Seed `Parking lot` with the product detail step 1 heard but did not act on.
 - A scoped `AGENTS.md` per app/package, from the profile's skeleton: fill the name and the one-line
   description, fix the ADR links to the right relative path, delete the `<frontend only>` blocks on
   backend surfaces, delete the `<never-splittable>` block and its ADR-BASE-03 link on a surface that
   can never be split, and fill in Gotchas. Keep it terse — it links the ADRs and never restates the
-  why.
+  why. The project root's `AGENTS.md` already exists, holding the sections `init` wrote between
+  their markers: for an app at the root, put the skeleton above those sections and change nothing
+  inside them.
 
 If the harness in use reads `CLAUDE.md` rather than `AGENTS.md`, add `CLAUDE.md` as a one-line
 pointer to `AGENTS.md`. Do not maintain two copies of the rules.
@@ -334,7 +315,8 @@ that every ADR cross-link and every `AGENTS.md` link resolves.
 
 - **Nothing is designed here.** No entities, no schema, no feature behavior. Product detail goes to
   the decision log's Parking lot.
-- **Shape decides the architecture; names decide folder names.**
+- **Every project takes package-by-component.** Names decide folder names, and a project with none
+  starts with no component folder.
 - **Never show or improvise a profile that is not supported.** A stack without one gets ADRs the
   person decides, never ones the run writes from what it knows.
 - **A consult proposes a profile; the user picks it.** Only when the description left it open.
@@ -342,7 +324,8 @@ that every ADR cross-link and every `AGENTS.md` link resolves.
 - **The inherited ADRs ship Accepted.** Amend only when the interview requires it, and report every
   amendment.
 - **Provenance is written every time and never hand-edited.** Hashes are computed, never invented.
-- **Never scaffold into a non-empty directory unannounced, and never overwrite an existing path.**
+- **Never scaffold into a directory holding more than `init` wrote without saying so, and never
+  replace what a file already holds.**
 - **Boundary enforcement is owed on day one.**
 - **A code tier equips the project**, per `codefall-equip`; docs-only output names it as owed.
 - **Verify what you emitted**, including that the boundary rules fail on a deliberate violation.

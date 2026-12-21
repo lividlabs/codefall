@@ -16,8 +16,8 @@ layer or reach into a feature's internals). The two sound ones are **ports-and-a
 **package-by-component**. Uncle Bob's *Screaming Architecture* adds the guiding principle: the top
 level should reflect the **domain**, not the framework or the layers.
 
-This baseline chooses **package-by-component**, and names when **ports-and-adapters** is the better
-fit instead.
+This baseline chooses **package-by-component** for every project, with one capability or with
+several.
 
 ## Decision
 
@@ -40,19 +40,18 @@ fit instead.
 - On a frontend, the Clean inner rings still hold (framework-agnostic domain + use cases); the UI
   framework and gateways are the outer edge (see the profile's frontend-state ADR, where it has one).
 
-### When to prefer ports-and-adapters instead
+### One capability, or none named yet
 
-Choose **ports-and-adapters** (organize inside = framework-free core vs outside = adapters) when:
-- the domain is one cohesive thing rather than several separable capabilities, or
-- your capability boundaries are genuinely unknown and you want zero commitment yet.
+- **A product with one capability is one component.** Nobody can tell that a second capability will
+  never be added. With one layout for every project, a second capability is a new folder beside the
+  first. With a second layout for small projects, it is a move of every file.
+- **A capability nobody can name yet gets no folder.** The project starts with no component, and the
+  first is made when its first feature is built.
+- **Ports-and-adapters is not used here**, for a cohesive domain or for boundaries nobody knows yet.
+  It organizes code as a framework-free core with adapters around it, and says nothing about where
+  a second capability goes.
 
-These are alternatives, so **either one alone is enough** — which is why the list must stay short and
-must not include proxies for the real question.
-
-Package-by-component's advantage — an enforced boundary around each capability, which also doubles as
-a service seam if you ever want one — only pays off once boundaries are known.
-
-**Not having a service-extraction goal is not a reason to choose ports-and-adapters.** The payoff here
+**Not having a service-extraction goal is not a reason to choose another layout.** The payoff here
 is encapsulation, not deployment: without an enforced boundary, package-by-component degrades into
 package-by-feature with everything public, and that degradation is just as bad in a CLI that will
 never be split as in a platform that will. A tool with three separable capabilities and no intention
