@@ -2489,6 +2489,23 @@ Decided at scaffold, 2026-08-16.
   The issue's author ran copies changed the same way there, except that `reversible` was nullable
   in them. Not tested: codex through Bedrock. Not tested: a whole review, where the session
   triages and rewrites a file in the new shape.
+- **The inner-layer lint rules moved to `list-mode: original`, 2026-12-21 (#282).** Under
+  golangci-lint v2.16 the `net`, `database/sql`, and `os` deny entries in `domain-layer` and
+  `application-layer` denied nothing. depguard v2.3.0 lists `$gostd` as one exact entry per
+  package, and in strict mode an exact allow entry outranks a prefix deny entry. In original mode a
+  deny entry always wins and an import still has to match an allow entry. Fifty-one deliberate
+  imports from doctor's `domain/` and `application/` ran under v2.12.2 and v2.16.0: both reported
+  the same 32 and passed the same 19. v2.16.0 is the first golangci-lint release with depguard
+  v2.3.0. Seen and not taken: exact entries, the form the `go` profile's ADR-GO-02 took. `os$`,
+  `net/http$`, and `database/sql$` reported 17 of the 32, and matching the prefixes takes 22
+  entries in `domain-layer` and 18 in `application-layer`, with one more for each package a Go
+  release adds under `net`. Seen and not taken: leaving `list-mode` out, which reads the same
+  today and follows depguard's default if that changes. Seen and not taken: a second list in lax
+  mode holding only the three deny entries, which reported the same 32 and costs two more rules.
+  depguard's README keeps original mode for backwards compatibility and does not recommend it. A
+  depguard that drops the mode refuses the file: an unknown mode name stopped both linters with
+  "is not a known list mode". ADR-GO-02's sample still says `list-mode: strict`. What it decides
+  holds: an inner layer imports only what its list names. CI's pin stays at v2.12.2.
 
 ## Open
 
