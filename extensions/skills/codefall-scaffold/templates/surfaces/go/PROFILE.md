@@ -173,15 +173,18 @@ ADR is for.
 | The skeleton | Every section but two | `## HTTP` and `## Data` |
 | The interview | — | The database override |
 
-**A surface that is itself a library, and reaches no outside system, drops ADR-GO-01.** It
-computes from its inputs alone, so it has nothing for an injector to bind and no root to bind it
-in. Leave out `samber/do`. One that reaches a database, the network, the file system, or the
-clock keeps ADR-GO-01. So does every program its own `main` starts.
-
 **A surface that is itself a library has no composition root**, so no `cmd/<app>/main.go`. Its
-components sit at the module root, as *Layout* says, each with its nested `internal/`. One that
-keeps ADR-GO-01 exports each component's `Register` function, as that ADR says, for the root of
-the app that imports it.
+components sit at the module root, as *Layout* says, each with its nested `internal/`.
+
+**It keeps ADR-GO-01, and wires nothing until a type needs it.** Dependency injection keeps types
+and layers from depending on each other, and lets a test put in what it needs. Both hold for a
+library, so the decision is on record from the first day. What the surface carries follows the
+need:
+
+| When | What the surface has |
+| --- | --- |
+| At the start, with no type that takes an injected dependency | ADR-GO-01 in `docs/adrs/`, and the DI section in `AGENTS.md`. No `samber/do` in `go.mod`, and no `Register` function |
+| When the first type depends on an interface, or a test has to replace something | What ADR-GO-01 gives: the interface declared in `application/` by its consumer, taken through the constructor, with a hand-written fake in the test. That much needs no library. `samber/do` arrives with the component's `Register(injector do.Injector)`, exported from its facade for the root of the app that imports it, by `go get github.com/samber/do/v2` |
 
 **In the skeleton**, such a surface changes these lines:
 
@@ -190,9 +193,8 @@ the app that imports it.
 | Structure | Components "under `internal/<component>/`" | Rewritten: components are directories at the module root |
 | Structure | "One composition root per app at `cmd/<app>/main.go`" | Deleted |
 | Layer rules | "Handlers and commands are thin" | Deleted: it has neither |
-| DI | The whole section, and the ADR-GO-01 link | Deleted when ADR-GO-01 is dropped. When it is kept, the first bullet is rewritten: the surface builds no injector and exports each component's `Register` |
+| DI | The first bullet, "one injector per app, built in the composition root" | Rewritten: the surface builds no injector, and each component exports `Register` for the app that imports it. One line is added: nothing is wired until a type takes an injected dependency. The rest of the section stays |
 | Extraction readiness | The whole section, and the ADR-BASE-03 link | Deleted, as for a plugin: neither can ever be split into services |
-| Gotchas | The `do.Provide` warning | Deleted when ADR-GO-01 is dropped |
 
 **ADR-GO-02 loses nothing.** `.golangci.yml` is generated with all five rules, and on a surface
 that is itself a library its paths name the components at the module root.

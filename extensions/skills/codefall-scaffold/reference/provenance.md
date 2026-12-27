@@ -52,12 +52,9 @@ it lies about history rather than changing a setting. Read at step 4.
   them.
 - `adrs` — one entry per ADR emitted, with `id`, `file` relative to the project root, `amended`, and
   `sha256`.
-- `declined` — one entry per template the person declined, with `id` and `date`, so that
-  `codefall-upgrade` does not offer it again until it is run with `adopt`. `codefall-upgrade`
-  writes it. This skill writes an entry in one case: a profile's language ADR that the person
-  confirmed leaving out and that no surface in the project takes, such as dependency injection
-  on a surface that is itself a library and reaches no outside system, per `library.md`. A file that holds `declined` and
-  no `adrs` belongs to a project that was never scaffolded.
+- `declined` — written by `codefall-upgrade`, never by this skill: one entry per missing template
+  the user declined, with `id` and `date`, so later runs do not offer it again. A file that holds
+  `declined` and no `adrs` belongs to a project that was never scaffolded.
 
 ## `amended` and `sha256`
 

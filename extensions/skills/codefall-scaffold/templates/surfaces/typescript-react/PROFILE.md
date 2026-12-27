@@ -187,21 +187,30 @@ ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a sec
 frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
 a backend.
 
-**A surface that is itself a library, and reaches no outside system, drops ADR-TS-01.** It
-computes from its inputs alone, so it has nothing for a container to bind and no root to bind it
-in. Leave out Inversify, `reflect-metadata`, `experimentalDecorators` in the `tsconfig`,
-`application/types.ts`, and the container smoke test. One that reaches a database, the network,
-the file system, or the clock keeps ADR-TS-01. So does every program its own entry point starts.
-
 **A surface that is itself a library has no composition root.** `src/index.ts` is the package's
 entry, and it exports from the component facades. ADR-TS-03's configuration gives it the `root`
-type, so it may import a component's `index.ts` and nothing deeper. One that keeps ADR-TS-01
-exports a `ContainerModule`, as that ADR says, for the root of the app that imports it.
+type, so it may import a component's `index.ts` and nothing deeper.
 
-**In the skeleton**, such a surface also deletes the DI section when it drops ADR-TS-01, with the
-link to that ADR, and the Layer rules line about controllers and handlers, which it has none of.
-It drops ADR-BASE-03 and the Extraction readiness section, as a plugin does: neither can ever be
-split into services.
+**It keeps ADR-TS-01, and wires nothing until a class needs it.** Dependency injection keeps
+classes and layers from depending on each other, and lets a test put in what it needs. Both hold
+for a library, so the decision is on record from the first day. What the surface carries follows
+the need:
+
+| When | What the surface has |
+| --- | --- |
+| At the start, with no class that takes an injected dependency | ADR-TS-01 in `docs/adrs/`, and the DI section in `AGENTS.md`. No Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no `application/types.ts`, and no container smoke test |
+| When the first class depends on an interface, or a test has to replace something | What ADR-TS-01 gives: `inversify` and `reflect-metadata`, added with the package manager; `experimentalDecorators`; the component's tokens in `application/types.ts`; `@inject(TYPES.Thing)` on each constructor parameter; and the component's `ContainerModule`, which names the concrete classes and is exported through the facade for the root of the app that imports it |
+
+ADR-TS-01 says a library package exports a `ContainerModule` and does not say where that file
+sits. ADR-BASE-01 lists DI wiring under `infrastructure/`, and ADR-TS-03's configuration passes it
+there. A test of the use case hands the fake to the constructor. A test that loads the module
+into a container sits beside the module, because a test in `application/` cannot import outward.
+From that day `inversify` is a dependency of the package, and of every project that imports it.
+
+**In the skeleton**, such a surface keeps the DI section and adds one line to it: nothing is wired
+until a class takes an injected dependency. It deletes the Layer rules line about controllers and
+handlers, which it has none of. It drops ADR-BASE-03 and the Extraction readiness section, as a
+plugin does: neither can ever be split into services.
 
 **ADR-TS-03 loses nothing.** Its `eslint.config.mjs` is taken as written on every TypeScript
 surface, with all five rules. `innerPackages` keeps its starting entries: it is the project's own
@@ -211,9 +220,12 @@ list, and a name on it installs nothing.
 requires, or how a runtime other than Node runs the code. A tool they owe and do not name is the
 run's to pick, as *Depth notes* says.
 
-Run once without React or dependency injection, on 2026-12-27: a surface that is itself a
-library, with no dependencies, at the project files tier, with npm. Not run: a surface on a
-library with no notes past the confirmation, and the runnable skeleton.
+Run on 2026-12-27, with npm, on a surface that is itself a library: once at the project files
+tier with no container, and once more after a first use case that depends on an interface, with
+Inversify 8 brought in as the table says. Lint, the format check, the type-check, and the tests
+passed both times, and the boundary rules still reported a deliberate import. Without
+`experimentalDecorators`, `tsc` stopped at the `@inject` parameter with `TS1206`. Not run: a
+surface on a library with no notes past the confirmation, and the runnable skeleton.
 
 ## Depth notes
 

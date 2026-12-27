@@ -132,31 +132,34 @@ the person replaces a finding, and the ADR says it came from them.
 ## A surface that is itself a library
 
 A surface that is itself a library has nothing to look up: nothing starts it, and other code
-imports it. Use the profile's language rules, and leave out what has nothing to act on. A program
-that its own entry point starts is not this case, whatever it reaches: a service and a
-command-line tool take their profile whole. Two gates decide what is left out, and each
-`PROFILE.md` says what its own files and its skeleton lose:
+imports it. Use the profile's language rules, with every language ADR. A program that its own
+entry point starts is not this case, whatever it reaches: a service and a command-line tool take
+their profile whole.
 
-- **Dependency injection needs an outside system to bind and a root to bind it in.** A surface
-  that is itself a library, and computes from its inputs alone, has neither. It drops the
-  profile's dependency-injection ADR, the container, and the skeleton's section for it. One that
-  reaches an outside system keeps the ADR.
-- **A composition root needs an app.** A surface that is itself a library has none. Its entry file
-  takes that place in the layout and exports from the component facades. With gateways, it hands
-  its bindings to the root of the app that imports it, the way its `PROFILE.md` says.
+**It has no composition root**, because a composition root needs an app. Its entry file takes that
+place in the layout and exports from the component facades. When it has bindings, it hands them
+to the root of the app that imports it, the way its `PROFILE.md` says.
+
+**Dependency injection is decided from the first day and wired when a class needs it.** The
+profile's dependency-injection ADR is emitted, and the `AGENTS.md` keeps its section for it, so
+the decision is on record. While no class takes an injected dependency, the surface has no
+container installed and no bindings. The first class that needs one brings the wiring in, the
+way the ADR says. The need is an interface the class depends on, or something a test has to
+replace. Each `PROFILE.md` says what the surface has at the start and what the first need adds.
+
+The purpose is that a project carries no wiring it does not use, and has the decision ready when
+it does. Decide a case this does not name from that purpose, and say what you decided.
 
 Boundary enforcement loses nothing. The profile's configuration is written as its ADR gives it,
 with all five rules.
 
-Say what you left out, in the one message above, and take a yes. A dependency-injection ADR that
-no surface in the project takes is recorded as declined, per `provenance.md`, so
-`codefall-upgrade` does not offer it until the person runs it with `adopt`. That is what they do
-the day the surface gains an outside system.
+Say what the surface has and has not got when you confirm the match, in a line. It needs no
+question of its own.
 
 ## What gets written
 
 - **The inherited ADRs**: the stack-agnostic ones, by step 4's gates, and the profile's language
-  ADRs that were not left out. A plugin that runs inside its host's process can never be split
+  ADRs, all of them. A plugin that runs inside its host's process can never be split
   into services, so it drops ADR-BASE-03 as a surface that is itself a library does.
 - **One project ADR for the library**, from `../templates/adrs/TEMPLATE.md`, numbered after the
   seam ADR when there is one. Its Context says that codefall has no notes for the library, which
@@ -165,9 +168,9 @@ the day the surface gains an outside system.
   A choice the person made between ways the documentation offers takes an ADR of its own. Each is
   Accepted and dated, and the confirmation above is its showing. A surface that is itself a
   library gets no project ADR from this path.
-- **A scoped `AGENTS.md`** from the profile's skeleton, with the library's blocks deleted, the
-  sections for what was left out deleted, and the project ADR linked. Its Gotchas say what was
-  left out, and what the person does the day that changes.
+- **A scoped `AGENTS.md`** from the profile's skeleton, with the blocks deleted that belong to a
+  library the surface does not use, the lines changed that its `PROFILE.md` names, and the project
+  ADR linked.
 - **Provenance**: the profile under `profiles`, and the surface under `languageRules`, per
   `provenance.md`. A covered front end that only had a framework looked up gets no such entry: it
   took its profile whole, and its project ADR is listed under `adrs`.
@@ -178,8 +181,8 @@ the day the surface gains an outside system.
 - **The test harness**, per `../../codefall-equip/reference/followers.md`, by what the surface is.
   The surface table it follows lists no plugin and no library, so those get no runner, except a
   Go surface that is itself a library, which takes `go test` as every Go surface does. A front end
-  in a browser takes Playwright whatever library renders it. The report says which surface got none, and what the
-  library's documentation said about testing.
+  in a browser takes Playwright whatever library renders it. The report says which surface got
+  none, and what the library's documentation said about testing.
 
 ## Verify
 

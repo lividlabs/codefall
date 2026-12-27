@@ -143,27 +143,33 @@ a library's facts are looked up, and confirm them with the person.
 forbidden package the project depends on, so the rules for `package:flutter`, `flutter_riverpod`,
 `riverpod_annotation`, and `go_router` are left out with nothing to forbid.
 
-**A surface that is itself a library, and reaches no outside system, drops ADR-DART-01**, with
-`get_it` and `injectable`. It computes from its inputs alone, so it has nothing for a container
-to bind and no root to bind it in. A program its own `main` starts keeps the ADR.
-
 **A surface that is itself a library has no composition root**, so no `lib/main.dart` and no
 `lib/app/`. Its entry is the library file under `lib/` that exports from the component facades.
-ADR-DART-01 does not say how a package that keeps its bindings hands them to the app that imports
-it. Look that up in `injectable`'s own documentation, or ask the person.
+
+**It keeps ADR-DART-01, and wires nothing until a class needs it.** Dependency injection keeps
+classes and layers from depending on each other, and lets a test put in what it needs. Both hold
+for a library, so the decision is on record from the first day. What the surface carries follows
+the need:
+
+| When | What the surface has |
+| --- | --- |
+| At the start, with no class that takes an injected dependency | ADR-DART-01 in `docs/adrs/`, and the DI section in `AGENTS.md` less its bridge provider. No `get_it`, no `injectable`, and no generated registration |
+| When the first class depends on an interface, or a test has to replace something | What ADR-DART-01 gives: an `abstract interface class` in `application/`, taken through the constructor, with a hand-written fake in the test. That much needs no package. `get_it` and `injectable` arrive with the first annotated binding, added with the package manager |
+
+ADR-DART-01 does not say how a package hands its bindings to the app that imports it. Look that
+up in `injectable`'s own documentation, or ask the person, the day the surface has a binding.
 
 **In the skeleton**, a surface with no Flutter dependency changes these lines:
 
 | Section | Line | What happens to it |
 | --- | --- | --- |
-| Applicable ADRs | The ADR-DART-02 link | Deleted. The ADR-DART-01 link too, when that ADR is dropped |
+| Applicable ADRs | The ADR-DART-02 link | Deleted |
 | Structure | "App wiring under `lib/app/`", naming `injection.dart`, `router.dart`, and `lib/main.dart` | Deleted on a surface that is itself a library, and replaced by its entry file. Rewritten without `router.dart` otherwise |
-| Layer rules | The packages `domain/` and `application/` may not import | Rewritten to name only the forbidden packages the project depends on. The `package:injectable` exception is deleted when ADR-DART-01 is dropped |
+| Layer rules | The packages `domain/` and `application/` may not import | Rewritten to name only the forbidden packages the project depends on |
 | Layer rules | "Widgets and notifiers are thin" | Deleted |
-| DI | The bridge provider, and the line about notifier and widget tests | Deleted. The whole section, when ADR-DART-01 is dropped |
+| DI | The bridge provider, and the line about notifier and widget tests | Deleted: both are Flutter's. On a surface that is itself a library, one line is added: nothing is wired until a class takes an injected dependency. The rest of the section stays |
 | State; Network and models | Both sections | Deleted |
 | Enforcement; Workflow | Each `flutter` command | Rewritten with the command that was looked up |
-| Gotchas | The `GetIt.I` note | Deleted when ADR-DART-01 is dropped |
 
 Not run: no Dart surface has been scaffolded without Flutter. `import_lint` was run with the
 Flutter SDK only, and whether it runs under the Dart SDK alone is not known. Whether the project

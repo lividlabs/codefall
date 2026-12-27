@@ -26,17 +26,11 @@ Such a surface takes:
 - The stack-agnostic templates, by `codefall-scaffold`'s gates. A plugin, and a surface that is
   itself a library, can never be split into services, so each skips ADR-BASE-03.
 - The ADRs its `PROFILE.md` calls the language's, in the section *The language's rules, and the
-  libraries'*.
+  libraries'*, every one of them. The dependency-injection ADR is among them for every surface,
+  one that is itself a library included: the decision is on record before anything is wired.
 - The ADR of a library the profile names, only where the surface uses that library, by the
   profile's own gate: ADR-GO-04 where it answers HTTP. ADR-TS-02 is React's, and no surface here
   is rendered by React, so it is never offered for one.
-
-One more gate applies, and it is `codefall-scaffold`'s: **a surface that is itself a library, and
-reaches no outside system, skips its profile's dependency-injection ADR.** A provenanced project
-answers it already, because scaffold recorded that ADR under `declined`. At adoption, ask it with
-the other gates, once. On the person's word that the surface reaches no database, network, file
-system, or clock, leave the ADR out of the offer and record it under `declined`, per
-`declined.md`.
 
 ## Writing `scaffold.json` at adoption
 
