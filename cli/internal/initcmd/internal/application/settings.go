@@ -1,6 +1,7 @@
 package application
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -185,6 +186,29 @@ func (i *Initialize) DeclaredTestDir(dir string) (mo.Option[string], error) {
 	return mo.Some(document.Test.Dir), nil
 }
 
+// RecordedRemoteHost reports which remote .codefall/project.json says the project uses, so a run over
+// settled settings requires what that remote needs rather than asking again. Settings without the
+// field, and a directory without settings, are GitHub's, which is what the format reads an absent
+// field as.
+func (i *Initialize) RecordedRemoteHost(dir string) (string, error) {
+	data, from, err := i.readSettings(dir)
+
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return settings.RemoteHostGitHub, nil
+	case err != nil:
+		return "", err
+	}
+
+	var document settings.Document
+
+	if err := json.Unmarshal(data, &document); err != nil {
+		return "", fmt.Errorf("decode %s: %w", from, err)
+	}
+
+	return settings.RemoteHost(document), nil
+}
+
 // settings is the first step of a run: it writes .codefall/project.json, the file doctor checks.
 //
 // Settings that are already there are left alone: the run is an upgrade, or an init finishing a
@@ -265,8 +289,8 @@ func (i *Initialize) settings(_ context.Context, request Request) (domain.StepRe
 		return domain.SettingsStep.Skipped(settingsName + " already exists"), nil
 	}
 
-	chosen, err := domain.NewSettings(request.Tracker, request.Harnesses, request.IssuesRepo,
-		request.IssuesProject,
+	chosen, err := domain.NewSettings(cmp.Or(request.RemoteHost, settings.RemoteHostGitHub),
+		request.Tracker, request.Harnesses, request.IssuesRepo, request.IssuesProject,
 		domain.ReviewSettings{PostToPullRequest: request.ReviewPostToPullRequest.OrElse(false)})
 	if err != nil {
 		return domain.StepResult{}, err
@@ -307,6 +331,7 @@ func (i *Initialize) settings(_ context.Context, request Request) (domain.StepRe
 // module that defines the format (ADR-003), and a local of that name would hide it.
 func describe(chosen domain.Settings) string {
 	parts := []string{
+		"remote host: " + chosen.RemoteHost,
 		"tracker: " + chosen.Tracker,
 		"harnesses: " + sentenceList(chosen.Harnesses),
 	}
@@ -331,17 +356,21 @@ func describe(chosen domain.Settings) string {
 // decodes in its application layer. Field order is key order, and it is chosen so the file opens
 // with what identifies it and closes with the block the tracker selects.
 //
+// The remote host is always written, including when it is the default, for the reason the review
+// block is: a file that states the setting shows there is something to change.
+//
 // The test block is not here: it is written by the testing step, into whatever settings the project
 // has, because most projects get theirs on a rerun over a file this step skipped (ADR-007).
 type settingsDocument struct {
-	Schema    string                    `json:"$schema"`
-	Version   int                       `json:"version"`
-	Tracker   string                    `json:"tracker"`
-	Harnesses []string                  `json:"harnesses"`
-	Agents    []entryDocument           `json:"agents"`
-	Beads     mo.Option[beadsDocument]  `json:"beads,omitzero"`
-	GitHub    mo.Option[gitHubDocument] `json:"github,omitzero"`
-	Review    reviewDocument            `json:"review"`
+	Schema     string                    `json:"$schema"`
+	Version    int                       `json:"version"`
+	RemoteHost string                    `json:"remoteHost"`
+	Tracker    string                    `json:"tracker"`
+	Harnesses  []string                  `json:"harnesses"`
+	Agents     []entryDocument           `json:"agents"`
+	Beads      mo.Option[beadsDocument]  `json:"beads,omitzero"`
+	GitHub     mo.Option[gitHubDocument] `json:"github,omitzero"`
+	Review     reviewDocument            `json:"review"`
 }
 
 // entryDocument is one entry of the agents list: who a session in the active agent's harness
@@ -391,12 +420,13 @@ func (gitHubDocument) IsZero() bool { return false }
 // newline, so the result is what a person would have written by hand and diffs a line at a time.
 func encodeSettings(chosen domain.Settings) ([]byte, error) {
 	document := settingsDocument{
-		Schema:    settings.SchemaID,
-		Version:   settings.Version,
-		Tracker:   chosen.Tracker,
-		Harnesses: chosen.Harnesses,
-		Agents:    defaultAgents(),
-		Review:    reviewDocument{PostToPullRequest: chosen.Review.PostToPullRequest},
+		Schema:     settings.SchemaID,
+		Version:    settings.Version,
+		RemoteHost: chosen.RemoteHost,
+		Tracker:    chosen.Tracker,
+		Harnesses:  chosen.Harnesses,
+		Agents:     defaultAgents(),
+		Review:     reviewDocument{PostToPullRequest: chosen.Review.PostToPullRequest},
 	}
 
 	// One case per tracker, so adding a tracker is a case here and a block above rather than a

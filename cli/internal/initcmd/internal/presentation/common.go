@@ -54,6 +54,9 @@ type InitializeUseCase interface {
 	// no settings or they declare none. A run over settled settings works with the root the project
 	// already declared and never moves it (ADR-007).
 	DeclaredTestDir(dir string) (mo.Option[string], error)
+	// RecordedRemoteHost reads which remote .codefall/project.json says the project uses, which is
+	// GitHub when it does not say. init requires gh by it rather than asking again.
+	RecordedRemoteHost(dir string) (string, error)
 	// FormerHarnessNames reads the old harness spellings the settings and .codefall/manifest.json
 	// still carry. An upgrade that finds one has a rewrite to make, so it is
 	// never a no-op.
@@ -65,11 +68,12 @@ type InitializeUseCase interface {
 }
 
 // Prerequisites is the check init runs before its survey and before it writes anything: whether the
-// tools every verb reaches for are on this machine and ready. It is doctor's, built by the
+// tools every verb reaches for are on this machine and ready. gitHub is whether the project has a
+// GitHub remote: gh is one of those tools only when it does. The check is doctor's, built by the
 // composition root and passed in, so init and doctor cannot disagree about what ready means. It
 // writes the failing checks and their remedies to w itself and returns an error counting them, nil
 // when there are none, and context.Canceled for a run that was stopped.
-type Prerequisites func(ctx context.Context, w io.Writer) error
+type Prerequisites func(ctx context.Context, w io.Writer, gitHub bool) error
 
 // commandKind is what a shared helper needs to know about the command running it: the word its
 // errors open with, the sentence a cancelled run reports, and what the spinner says before the

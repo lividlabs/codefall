@@ -32,8 +32,9 @@ const (
 // ready for codefall, and a project that already has .codefall/manifest.json is `codefall project
 // upgrade`'s.
 //
-// prerequisites is the check the run makes before its survey. `codefall project create` has made it
-// already by the time it runs init, so the composition root gives that instance one that passes.
+// prerequisites is the check the run makes on the machine, on gh only for a project with a GitHub
+// remote. `codefall project create` has made it already by the time it runs init, so the composition
+// root gives that instance one that passes.
 func NewInitCommand(initialize InitializeUseCase, prerequisites Prerequisites) *cobra.Command {
 	flags := &initFlags{}
 
@@ -46,8 +47,9 @@ func NewInitCommand(initialize InitializeUseCase, prerequisites Prerequisites) *
 			"at project scope into .claude/settings.json, and a harness that reads the .agents/skills " +
 			"convention gets the extension's tree under .agents/. It also asks where the project's " +
 			"test cases live and creates that tree. " +
-			"Before the survey, init runs doctor's checks on git, bd, and gh and refuses to start when " +
-			"one fails, listing each with its fix. " +
+			"Before the survey, init runs doctor's checks on git and bd and refuses to start when one " +
+			"fails, listing each with its fix. It asks which remote the project uses, GitHub or none, " +
+			"and checks gh the same way for a project whose remote is on GitHub. " +
 			"Init runs once: a project that already has .codefall/manifest.json is brought current by " +
 			"codefall project upgrade, which init names and refuses to repeat. " +
 			"Run below the root of a git repository, init asks whether to install there or at the " +
@@ -66,6 +68,7 @@ func NewInitCommand(initialize InitializeUseCase, prerequisites Prerequisites) *
 // initFlags is every value the survey asks for, plus where to install. Each prompted value is a flag,
 // which is what keeps the command usable from a script (ADR-002).
 type initFlags struct {
+	remoteHost     string
 	tracker        string
 	issuesRepo     string
 	issuesProject  int
@@ -76,6 +79,9 @@ type initFlags struct {
 }
 
 func (f *initFlags) register(cmd *cobra.Command) {
+	cmd.Flags().StringVar(&f.remoteHost, remoteHostFlag, "",
+		"which remote the project uses: "+settings.RemoteHostGitHub+", which needs gh, or "+
+			settings.RemoteHostNone+" (a run with nobody to ask takes "+settings.RemoteHostGitHub+")")
 	cmd.Flags().StringVar(&f.tracker, "tracker", "",
 		"where specs and bug reports are copied as issues: "+settings.TrackerGitHub+" (GitHub Issues) or "+
 			settings.TrackerBeads+" (nowhere; Beads holds the tasks either way)")
@@ -114,8 +120,8 @@ func runInit(
 
 	// A bad flag, an unanswerable question, or a project that is already set up is the user's own
 	// message; it is returned as it is so Fang renders that sentence and not a prefix in front of it.
-	request, fresh, err := buildRequest(cmd, initialize, flags, dir, func(ctx context.Context) error {
-		return checkPrerequisites(ctx, prerequisites, out)
+	request, fresh, err := buildRequest(cmd, initialize, flags, dir, func(ctx context.Context, gitHub bool) error {
+		return checkPrerequisites(ctx, prerequisites, out, gitHub)
 	})
 	if err != nil {
 		return err
@@ -144,8 +150,10 @@ const equipAgentsHint = "To add another harness as a reviewer, run /codefall-equ
 // checkPrerequisites runs the prerequisite check and says a refusal in init's terms. The check has
 // already written each failing check and its remedy, so the error is the count with the command's
 // name in front of it.
-func checkPrerequisites(ctx context.Context, prerequisites Prerequisites, out io.Writer) error {
-	err := prerequisites(ctx, out)
+func checkPrerequisites(
+	ctx context.Context, prerequisites Prerequisites, out io.Writer, gitHub bool,
+) error {
+	err := prerequisites(ctx, out, gitHub)
 
 	switch {
 	case err == nil:
@@ -161,12 +169,12 @@ func checkPrerequisites(ctx context.Context, prerequisites Prerequisites, out io
 // second result reports whether the run writes new settings, as opposed to finishing a project whose
 // settings were already on record.
 //
-// ready is the prerequisite check. It runs once the flags have parsed and the project is known to be
-// init's, and before the survey, so a machine that is missing a tool is told before anyone answers
-// a question.
+// ready is the prerequisite check, given whether the project has a GitHub remote. It runs once the
+// flags have parsed and the project is known to be init's, and before the survey, so a machine that
+// is missing a tool is told before anyone answers a question that does not decide what is needed.
 func buildRequest(
 	cmd *cobra.Command, initialize InitializeUseCase, flags *initFlags, dir string,
-	ready func(context.Context) error,
+	ready func(ctx context.Context, gitHub bool) error,
 ) (application.Request, bool, error) {
 	chosen, err := parseHarnesses(flags.harnesses)
 	if err != nil {
@@ -189,6 +197,19 @@ func buildRequest(
 		}
 
 		request.Tracker = tracker
+	}
+
+	if flags.remoteHost != "" {
+		host, err := settings.ParseRemoteHost(flags.remoteHost)
+		if err != nil {
+			return application.Request{}, false, err
+		}
+
+		request.RemoteHost = host
+	}
+
+	if request.RemoteHost == settings.RemoteHostNone && request.Tracker == settings.TrackerGitHub {
+		return application.Request{}, false, errGitHubTrackerWithoutRemote
 	}
 
 	if flags.issuesRepo != "" {
@@ -238,13 +259,6 @@ func buildRequest(
 			"codefall is already set up here; run codefall project upgrade to bring the install current")
 	}
 
-	// Every run from here on initialises Beads and leaves a project whose verbs open issues and pull
-	// requests, so this is where a missing git or bd, or a gh that is not logged in, refuses the run:
-	// after the refusals that cost nothing to check, and before the survey.
-	if err := ready(cmd.Context()); err != nil {
-		return application.Request{}, false, err
-	}
-
 	// Settings with no manifest behind them are a project set up before the manifest existed, and
 	// this is its one run of init: nothing is asked, because the answers are already on record, and
 	// the run finishes by writing the manifest that sends every later run to upgrade. Settings still
@@ -252,6 +266,14 @@ func buildRequest(
 	settled, err := initialize.SettingsExist(dir)
 	if err != nil {
 		return application.Request{}, false, initKind.wrap(err)
+	}
+
+	// Every run from here on initialises Beads, and a project with a GitHub remote has verbs that open
+	// issues and pull requests there. So this is where a missing git or bd, or a gh that is not logged
+	// in, refuses the run: after the refusals that cost nothing to check, and before the survey.
+	request.RemoteHost, err = settleRemoteHost(cmd.Context(), initialize, request, settled, ready)
+	if err != nil {
+		return application.Request{}, false, err
 	}
 
 	if settled {
@@ -281,6 +303,11 @@ func buildRequest(
 			request.TestDir = declared.OrEmpty()
 		}
 	} else {
+		// The one tracker a project without a remote can use is Beads, so there is nothing to ask.
+		if request.RemoteHost == settings.RemoteHostNone {
+			request.Tracker = settings.TrackerBeads
+		}
+
 		request, err = collect(cmd.Context(), initialize, request)
 		if err != nil {
 			return application.Request{}, false, err
@@ -294,6 +321,96 @@ func buildRequest(
 	}
 
 	return request, !settled, nil
+}
+
+// remoteHostFlag is the flag that says which remote the project uses. It is not named remote, because
+// create has a --remote that takes a URL.
+const remoteHostFlag = "remote-host"
+
+// errGitHubTrackerWithoutRemote refuses two flags that contradict each other: the GitHub tracker
+// files issues on GitHub, and the project has said it uses no remote.
+var errGitHubTrackerWithoutRemote = fmt.Errorf(
+	"the --tracker %s flag needs a remote, and --%s %s says the project has none; pass --%s %s, or leave --tracker %s out",
+	settings.TrackerGitHub, remoteHostFlag, settings.RemoteHostNone,
+	remoteHostFlag, settings.RemoteHostGitHub, settings.TrackerGitHub)
+
+// settleRemoteHost finds out which remote the project uses and checks the machine for what that
+// remote needs. git and bd are needed either way, and gh only for a GitHub remote.
+//
+// When the answer is known before anyone is asked, every tool is checked at once, so the person
+// clears all of them in one pass. It is known when the settings record it, when --remote-host gives
+// it, when --tracker github needs it, and when there is nobody to ask: a script written before the
+// flag existed means GitHub, which was the only remote there was. Otherwise git and bd are checked,
+// the person is asked, and gh is checked when the answer is GitHub.
+func settleRemoteHost(
+	ctx context.Context, initialize InitializeUseCase, request application.Request, settled bool,
+	ready func(ctx context.Context, gitHub bool) error,
+) (string, error) {
+	host := request.RemoteHost
+
+	switch {
+	case settled:
+		recorded, err := initialize.RecordedRemoteHost(request.Dir)
+		if err != nil {
+			return "", initKind.wrap(err)
+		}
+
+		// This run does not rewrite settings that are there, so a flag that disagrees with them is
+		// refused rather than dropped.
+		if host != "" && host != recorded {
+			return "", fmt.Errorf(
+				"the settings here say the project's remote host is %s, not %s; to change it, edit %s in .codefall/project.json",
+				recorded, host, settings.FieldRemoteHost)
+		}
+
+		host = recorded
+	case host == "" && (request.Tracker == settings.TrackerGitHub || !stdinIsTerminal()):
+		host = settings.RemoteHostGitHub
+	}
+
+	if host != "" {
+		return host, ready(ctx, host == settings.RemoteHostGitHub)
+	}
+
+	if err := ready(ctx, false); err != nil {
+		return "", err
+	}
+
+	host, err := askRemoteHost(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	if host == settings.RemoteHostGitHub {
+		return host, ready(ctx, true)
+	}
+
+	return host, nil
+}
+
+// askRemoteHost asks which remote the project uses, in a form of its own, because the answer decides
+// whether the run may go on to the rest of the survey. It is a variable so the tests can answer
+// without a terminal; nothing else reassigns it.
+var askRemoteHost = func(ctx context.Context) (string, error) {
+	host := settings.RemoteHostGitHub
+
+	err := runForm(ctx, initKind, []*huh.Group{huh.NewGroup(remoteHostField(&host))})
+
+	return host, err
+}
+
+// remoteHostField asks which remote the project uses. GitHub is the first option and the starting
+// value, because it is what most projects use. Create asks the same question before it makes the
+// directory, in the same words.
+func remoteHostField(host *string) huh.Field {
+	return huh.NewSelect[string]().
+		Title("Which remote does this project use?").
+		Description("Codefall opens pull requests on GitHub with gh. With no remote it does not need gh.").
+		Options(
+			huh.NewOption("GitHub", settings.RemoteHostGitHub),
+			huh.NewOption("None", settings.RemoteHostNone),
+		).
+		Value(host)
 }
 
 // rejectGitHubFlags refuses the GitHub flags on a tracker that does not use them, in the terms the
@@ -444,7 +561,8 @@ func survey(
 
 	var groups []*huh.Group
 
-	// Which harnesses the project uses comes first: it is the question the rest of the install
+	// Which remote the project uses is settled by now, because it decides what the machine needs.
+	// Which harnesses the project uses comes first here: it is the question the rest of the install
 	// depends on, and the one only the person answering can settle.
 	if len(request.Harnesses) == 0 {
 		groups = append(groups, huh.NewGroup(harnessField(&harnesses)))
@@ -461,7 +579,8 @@ func survey(
 			WithHideFunc(func() bool { return tracker != settings.TrackerGitHub }))
 	}
 
-	if request.ReviewPostToPullRequest.IsAbsent() {
+	// A project without a remote has no pull request to post to, so the answer is no without asking.
+	if request.ReviewPostToPullRequest.IsAbsent() && request.RemoteHost != settings.RemoteHostNone {
 		groups = append(groups, huh.NewGroup(reviewPostToPRField(&postToPR)))
 	}
 
@@ -544,8 +663,15 @@ func atLeastOneHarness(chosen []string) error {
 	return nil
 }
 
+// gitHubFields is the questions only the GitHub tracker needs, and none of them when the tracker is
+// already settled as another one: the group's hide function does not run in the screen-reader mode,
+// so a group nobody may be asked is not added at all.
 func gitHubFields(request application.Request, repo, project *string) []huh.Field {
 	var fields []huh.Field
+
+	if request.Tracker != "" && request.Tracker != settings.TrackerGitHub {
+		return fields
+	}
 
 	if request.IssuesRepo.IsAbsent() {
 		fields = append(fields, repoField(repo))

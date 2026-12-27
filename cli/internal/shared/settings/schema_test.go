@@ -71,6 +71,10 @@ func TestSchemaMatchesTheFieldTables(t *testing.T) {
 		t.Errorf("properties.tracker.enum = %q, want %q", got, want)
 	}
 
+	if got, want := schemaList(t, schemaObject(t, properties, FieldRemoteHost), "enum"), RemoteHosts(); !slices.Equal(got, want) {
+		t.Errorf("properties.%s.enum = %q, want %q", FieldRemoteHost, got, want)
+	}
+
 	harnesses := schemaObject(t, properties, FieldHarnesses)
 
 	// At least one, and only the harnesses codefall can set up — the same two rules the validator
@@ -354,6 +358,36 @@ func TestSchemaHasOneBranchPerTracker(t *testing.T) {
 			if forbidden, ok := properties[other].(bool); !ok || forbidden {
 				t.Errorf("oneOf[%d].properties.%s = %v, want false", i, other, properties[other])
 			}
+		}
+	}
+}
+
+// The GitHub tracker needs a GitHub remote, which the validator refuses otherwise, so the schema's
+// branch for that tracker pins the field and the branch for the other leaves it alone.
+func TestSchemaHoldsTheGitHubTrackerToAGitHubRemote(t *testing.T) {
+	branches, ok := loadSchema(t)["oneOf"].([]any)
+	if !ok {
+		t.Fatal("oneOf is not a list")
+	}
+
+	for i, tracker := range Trackers() {
+		branch, ok := branches[i].(map[string]any)
+		if !ok {
+			t.Fatalf("oneOf[%d] is %T, want an object", i, branches[i])
+		}
+
+		properties := schemaObject(t, branch, "properties")
+
+		if tracker != TrackerGitHub {
+			if _, pinned := properties[FieldRemoteHost]; pinned {
+				t.Errorf("oneOf[%d] pins %s, want tracker %s to leave it alone", i, FieldRemoteHost, tracker)
+			}
+
+			continue
+		}
+
+		if got := schemaText(t, schemaObject(t, properties, FieldRemoteHost), "const"); got != RemoteHostGitHub {
+			t.Errorf("oneOf[%d].properties.%s.const = %q, want %q", i, FieldRemoteHost, got, RemoteHostGitHub)
 		}
 	}
 }

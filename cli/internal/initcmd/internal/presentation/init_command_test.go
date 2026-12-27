@@ -2,6 +2,7 @@ package presentation
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/huh/v2"
 	"github.com/samber/mo"
 	"github.com/spf13/cobra"
 
@@ -33,6 +35,7 @@ type fakeInitialize struct {
 	installed   mo.Option[application.Installation]
 	harnesses   mo.Option[[]string]
 	testDir     mo.Option[string]
+	remoteHost  string
 	formers     []string
 	breaking    mo.Option[[]application.BreakingRelease]
 	breakingErr error
@@ -82,6 +85,12 @@ func (f *fakeInitialize) ChosenHarnesses(string) (mo.Option[[]string], error) {
 // for a project with no settings, and for one whose settings predate the block.
 func (f *fakeInitialize) DeclaredTestDir(string) (mo.Option[string], error) {
 	return f.testDir, nil
+}
+
+// RecordedRemoteHost reports which remote a settled project's settings record. Settings that say
+// nothing are GitHub's, which is what the fake answers unless a test says otherwise.
+func (f *fakeInitialize) RecordedRemoteHost(string) (string, error) {
+	return cmp.Or(f.remoteHost, settings.RemoteHostGitHub), nil
 }
 
 // FormerHarnessNames reports the old harness spellings a settled project's files carry. None is the
@@ -134,7 +143,7 @@ func run(t *testing.T, initialize InitializeUseCase, args ...string) (string, er
 }
 
 // ready is the prerequisite check on a machine that has everything.
-func ready(context.Context, io.Writer) error { return nil }
+func ready(context.Context, io.Writer, bool) error { return nil }
 
 // runChecking is run with the prerequisite check a test chooses.
 func runChecking(
@@ -154,10 +163,17 @@ func runUpgradeCommand(t *testing.T, initialize InitializeUseCase, args ...strin
 
 func runCommand(t *testing.T, cmd *cobra.Command, args ...string) (string, error) {
 	t.Helper()
-	t.Setenv("CLICOLOR_FORCE", "0")
-	t.Setenv("TTY_FORCE", "0")
 
 	interactive(t, false)
+
+	return execute(t, cmd, args...)
+}
+
+// execute runs a command and returns everything it wrote.
+func execute(t *testing.T, cmd *cobra.Command, args ...string) (string, error) {
+	t.Helper()
+	t.Setenv("CLICOLOR_FORCE", "0")
+	t.Setenv("TTY_FORCE", "0")
 
 	var out bytes.Buffer
 
@@ -203,6 +219,7 @@ func TestInitCommandPassesTheFlagsToTheUseCase(t *testing.T) {
 
 	want := application.Request{
 		Dir:           dir,
+		RemoteHost:    settings.RemoteHostGitHub,
 		Tracker:       settings.TrackerGitHub,
 		IssuesRepo:    mo.Some("lividlabs/codefall-cli"),
 		IssuesProject: mo.Some(3),
@@ -253,6 +270,22 @@ func TestInitCommandRejects(t *testing.T) {
 			name: "an unknown tracker",
 			args: []string{"--tracker", "jira"},
 			want: `unknown tracker "jira" (known trackers: beads, github)`,
+		},
+		{
+			name: "a remote host codefall does not know",
+			args: []string{"--tracker", "beads", "--remote-host", "git@github.com:o/app.git"},
+			want: `unknown remote host "git@github.com:o/app.git" (known remote hosts: github, none)`,
+		},
+		{
+			name: "the github tracker on a project without a remote",
+			args: []string{"--remote-host", "none", "--tracker", "github"},
+			want: "the --tracker github flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "a repository for issues on a project without a remote",
+			args: []string{"--harness", harness.Claude, "--test-dir", "--remote-host", "none",
+				"--issues-repo", "owner/name"},
+			want: "the --issues-repo flag is only used with --tracker github",
 		},
 		{
 			name: "a harness codefall cannot set up yet",
@@ -823,7 +856,7 @@ func TestAtLeastOneHarness(t *testing.T) {
 // missingBeads is a prerequisite check that found one failure: it writes what doctor would and
 // returns the count. called records whether the command reached it.
 func missingBeads(called *bool) Prerequisites {
-	return func(_ context.Context, w io.Writer) error {
+	return func(_ context.Context, w io.Writer, _ bool) error {
 		*called = true
 
 		_, _ = io.WriteString(w, "[✗] Beads\n╰─ ✗ bd is not on PATH\n   ╰─ fix: brew install beads\n")
@@ -911,7 +944,7 @@ func TestInitCommandReportsACancelledPrerequisiteCheckAsCancelled(t *testing.T) 
 	initialize := newFakeInitialize()
 
 	_, err := runChecking(t, initialize,
-		func(context.Context, io.Writer) error { return context.Canceled },
+		func(context.Context, io.Writer, bool) error { return context.Canceled },
 		"--harness", "claude", "--tracker", "beads")
 	if !errors.Is(err, initKind.cancelled) {
 		t.Fatalf("error = %v, want %v", err, initKind.cancelled)
@@ -919,5 +952,228 @@ func TestInitCommandReportsACancelledPrerequisiteCheckAsCancelled(t *testing.T) 
 
 	if initialize.ran {
 		t.Error("the use case ran, want nothing done")
+	}
+}
+
+// machineWithoutGH is a prerequisite check on a machine that has git and bd and no gh: it refuses
+// exactly when it is told the project has a GitHub remote. asked records what each call was told.
+func machineWithoutGH(asked *[]bool) Prerequisites {
+	return func(_ context.Context, w io.Writer, gitHub bool) error {
+		*asked = append(*asked, gitHub)
+
+		if !gitHub {
+			return nil
+		}
+
+		_, _ = io.WriteString(w, "[✗] GitHub CLI\n╰─ ✗ gh is not on PATH\n   ╰─ fix: brew install gh\n")
+
+		return errors.New("1 prerequisite check failed")
+	}
+}
+
+// answering makes the command believe a person is there, and gives their answer to which remote the
+// project uses. It returns how many times the question was asked.
+func answering(t *testing.T, host string) *int {
+	t.Helper()
+
+	interactive(t, true)
+
+	asked, previous := 0, askRemoteHost
+	askRemoteHost = func(context.Context) (string, error) {
+		asked++
+
+		return host, nil
+	}
+
+	t.Cleanup(func() { askRemoteHost = previous })
+
+	return &asked
+}
+
+// The rule the setting exists for: gh is needed if and only if the project has a GitHub remote. A
+// run that says nothing and has nobody to ask is one written before the flag existed, and it means
+// GitHub, as it did then.
+func TestInitCommandNeedsGHOnlyForAGitHubRemote(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		args    []string
+		refused bool
+	}{
+		{name: "none", args: []string{"--remote-host", "none", "--tracker", "beads"}},
+		{name: "github", args: []string{"--remote-host", "github", "--tracker", "beads"}, refused: true},
+		{name: "no flag", args: []string{"--tracker", "beads"}, refused: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			initialize := newFakeInitialize()
+
+			var asked []bool
+
+			out, err := runChecking(t, initialize, machineWithoutGH(&asked),
+				append([]string{"--harness", harness.Claude, "--test-dir"}, tc.args...)...)
+
+			// With the answer known, every tool is checked in one pass.
+			if want := []bool{tc.refused}; !slices.Equal(asked, want) {
+				t.Errorf("the check was told %v, want %v", asked, want)
+			}
+
+			if !tc.refused {
+				if err != nil {
+					t.Fatalf("Execute: %v\n%s", err, out)
+				}
+
+				if initialize.got.RemoteHost != settings.RemoteHostNone {
+					t.Errorf("RemoteHost = %q, want %q", initialize.got.RemoteHost, settings.RemoteHostNone)
+				}
+
+				return
+			}
+
+			if err == nil || err.Error() != "init: 1 prerequisite check failed" {
+				t.Fatalf("Execute error = %v, want the run refused\n%s", err, out)
+			}
+
+			if !strings.Contains(out, "fix: brew install gh") || initialize.ran {
+				t.Errorf("ran = %v, output =\n%s\nwant the fix and no run", initialize.ran, out)
+			}
+		})
+	}
+}
+
+// Beads is the only tracker a project without a remote can use, so a run that says none does not
+// have to name it, and gh is not asked for a repository.
+func TestInitCommandWithoutARemoteTakesTheBeadsTracker(t *testing.T) {
+	initialize := newFakeInitialize()
+
+	if _, err := run(t, initialize, "--remote-host", "none", "--harness", harness.Claude, "--test-dir"); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	if initialize.got.Tracker != settings.TrackerBeads {
+		t.Errorf("Tracker = %q, want %q", initialize.got.Tracker, settings.TrackerBeads)
+	}
+
+	if initialize.suggested {
+		t.Error("asked gh for a repository, want it not asked on a project without a remote")
+	}
+}
+
+// With a person there and nothing on the command line that settles it, git and bd are checked, the
+// person is asked, and gh is checked when the answer is GitHub.
+func TestInitCommandAsksWhichRemoteTheProjectUses(t *testing.T) {
+	args := []string{"--harness", harness.Claude, "--tracker", "beads", "--test-dir"}
+
+	t.Run("none", func(t *testing.T) {
+		initialize := newFakeInitialize()
+		questions := answering(t, settings.RemoteHostNone)
+
+		var asked []bool
+
+		if out, err := execute(t, NewInitCommand(initialize, machineWithoutGH(&asked)), args...); err != nil {
+			t.Fatalf("Execute: %v\n%s", err, out)
+		}
+
+		if want := []bool{false}; *questions != 1 || !slices.Equal(asked, want) {
+			t.Errorf("asked %d times and checked %v, want once and %v", *questions, asked, want)
+		}
+
+		if initialize.got.RemoteHost != settings.RemoteHostNone {
+			t.Errorf("RemoteHost = %q, want the answer", initialize.got.RemoteHost)
+		}
+	})
+
+	t.Run("github", func(t *testing.T) {
+		initialize := newFakeInitialize()
+		questions := answering(t, settings.RemoteHostGitHub)
+
+		var asked []bool
+
+		_, err := execute(t, NewInitCommand(initialize, machineWithoutGH(&asked)), args...)
+		if err == nil || initialize.ran {
+			t.Fatalf("error = %v, ran = %v, want the run refused", err, initialize.ran)
+		}
+
+		if want := []bool{false, true}; *questions != 1 || !slices.Equal(asked, want) {
+			t.Errorf("asked %d times and checked %v, want once and %v", *questions, asked, want)
+		}
+	})
+}
+
+// The github tracker needs a GitHub remote, so choosing it answers the question too.
+func TestInitCommandDoesNotAskAboutTheRemoteWhenTheTrackerSettlesIt(t *testing.T) {
+	initialize := newFakeInitialize()
+	questions := answering(t, settings.RemoteHostNone)
+
+	if out, err := execute(t, NewInitCommand(initialize, ready), "--harness", harness.Claude, "--test-dir",
+		"--tracker", "github", "--issues-repo", "owner/name"); err != nil {
+		t.Fatalf("Execute: %v\n%s", err, out)
+	}
+
+	if *questions != 0 || initialize.got.RemoteHost != settings.RemoteHostGitHub {
+		t.Errorf("asked %d times, RemoteHost = %q, want no question and github", *questions, initialize.got.RemoteHost)
+	}
+}
+
+// Settings that are already there answer for the project: gh is required by what they record, and a
+// flag that disagrees is refused, because this run does not rewrite them.
+func TestInitCommandTakesTheRemoteFromSettingsThatAlreadyExist(t *testing.T) {
+	initialize := newFakeInitialize()
+	initialize.exists = true
+	initialize.harnesses = mo.Some([]string{harness.Claude})
+	initialize.remoteHost = settings.RemoteHostNone
+
+	var asked []bool
+
+	if out, err := runChecking(t, initialize, machineWithoutGH(&asked)); err != nil {
+		t.Fatalf("Execute: %v\n%s", err, out)
+	}
+
+	initialize.ran = false
+
+	_, err := runChecking(t, initialize, machineWithoutGH(&asked), "--remote-host", "github")
+	if err == nil || !strings.Contains(err.Error(), "edit remoteHost in .codefall/project.json") {
+		t.Errorf("Execute error = %v, want it to say where the answer is recorded", err)
+	}
+
+	if initialize.ran {
+		t.Error("the use case ran, want the command to stop at the flag")
+	}
+}
+
+// The question itself, answered the way a screen reader answers it: by number. GitHub is what an
+// empty answer takes, and there is no third option.
+func TestRemoteHostField(t *testing.T) {
+	for _, tc := range []struct{ typed, want string }{
+		{"\n", settings.RemoteHostGitHub},
+		{"1\n", settings.RemoteHostGitHub},
+		{"2\n", settings.RemoteHostNone},
+	} {
+		host := settings.RemoteHostGitHub
+
+		var out bytes.Buffer
+
+		if err := huh.NewForm(huh.NewGroup(remoteHostField(&host))).WithAccessible(true).
+			WithInput(strings.NewReader(tc.typed)).WithOutput(&out).Run(); err != nil {
+			t.Fatalf("answer %q: %v", tc.typed, err)
+		}
+
+		if host != tc.want {
+			t.Errorf("answer %q = %q, want %q", tc.typed, host, tc.want)
+		}
+
+		if !strings.Contains(out.String(), "between 1 and 2") {
+			t.Errorf("the question offers something other than two answers:\n%s", out.String())
+		}
+	}
+}
+
+// A project without a remote has the Beads tracker by the time the survey runs, so it is not asked
+// which GitHub repository holds its issues.
+func TestGitHubFieldsAreLeftOutForAnotherTracker(t *testing.T) {
+	var repo, project string
+
+	for tracker, want := range map[string]int{"": 2, settings.TrackerGitHub: 2, settings.TrackerBeads: 0} {
+		if got := len(gitHubFields(application.Request{Tracker: tracker}, &repo, &project)); got != want {
+			t.Errorf("tracker %q has %d GitHub questions, want %d", tracker, got, want)
+		}
 	}
 }

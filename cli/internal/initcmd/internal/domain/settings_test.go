@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"testing"
@@ -16,7 +17,7 @@ import (
 var oneHarness = []string{harness.Claude}
 
 func TestNewSettingsForGitHub(t *testing.T) {
-	value, err := NewSettings(settings.TrackerGitHub, oneHarness, mo.Some("lividlabs/codefall-cli"),
+	value, err := NewSettings(settings.RemoteHostGitHub, settings.TrackerGitHub, oneHarness, mo.Some("lividlabs/codefall-cli"),
 		mo.Some(3), ReviewSettings{})
 	if err != nil {
 		t.Fatalf("NewSettings: %v", err)
@@ -41,7 +42,7 @@ func TestNewSettingsForGitHub(t *testing.T) {
 }
 
 func TestNewSettingsForGitHubWithoutAProject(t *testing.T) {
-	value, err := NewSettings(settings.TrackerGitHub, oneHarness, mo.Some("owner/name"),
+	value, err := NewSettings(settings.RemoteHostGitHub, settings.TrackerGitHub, oneHarness, mo.Some("owner/name"),
 		mo.None[int](), ReviewSettings{})
 	if err != nil {
 		t.Fatalf("NewSettings: %v", err)
@@ -54,7 +55,7 @@ func TestNewSettingsForGitHubWithoutAProject(t *testing.T) {
 }
 
 func TestNewSettingsForBeadsCarriesNoGitHubBlock(t *testing.T) {
-	value, err := NewSettings(settings.TrackerBeads, oneHarness, mo.None[string](), mo.None[int](),
+	value, err := NewSettings(settings.RemoteHostGitHub, settings.TrackerBeads, oneHarness, mo.None[string](), mo.None[int](),
 		ReviewSettings{})
 	if err != nil {
 		t.Fatalf("NewSettings: %v", err)
@@ -69,10 +70,22 @@ func TestNewSettingsForBeadsCarriesNoGitHubBlock(t *testing.T) {
 	}
 }
 
+func TestNewSettingsWithoutARemote(t *testing.T) {
+	value, err := NewSettings(settings.RemoteHostNone, settings.TrackerBeads, oneHarness,
+		mo.None[string](), mo.None[int](), ReviewSettings{})
+	if err != nil {
+		t.Fatalf("NewSettings: %v", err)
+	}
+
+	if value.RemoteHost != settings.RemoteHostNone {
+		t.Errorf("RemoteHost = %q, want %q", value.RemoteHost, settings.RemoteHostNone)
+	}
+}
+
 // The set is sorted and repeats are dropped, so the file records one line per harness in an order
 // that does not depend on how the answers were collected.
 func TestNewSettingsSortsTheHarnessesAndDropsRepeats(t *testing.T) {
-	value, err := NewSettings(settings.TrackerBeads,
+	value, err := NewSettings(settings.RemoteHostGitHub, settings.TrackerBeads,
 		[]string{harness.Codex, harness.Claude, harness.Codex},
 		mo.None[string](), mo.None[int](), ReviewSettings{})
 	if err != nil {
@@ -87,7 +100,7 @@ func TestNewSettingsSortsTheHarnessesAndDropsRepeats(t *testing.T) {
 // A former spelling is written down under the name the harness has now, and counts as a repeat of
 // it, so settings built from an old answer never carry the old name forward.
 func TestNewSettingsWritesAFormerHarnessNameAsTheCurrentOne(t *testing.T) {
-	value, err := NewSettings(settings.TrackerBeads,
+	value, err := NewSettings(settings.RemoteHostGitHub, settings.TrackerBeads,
 		[]string{"claude-code", "antigravity", harness.Claude},
 		mo.None[string](), mo.None[int](), ReviewSettings{})
 	if err != nil {
@@ -101,12 +114,13 @@ func TestNewSettingsWritesAFormerHarnessNameAsTheCurrentOne(t *testing.T) {
 
 func TestNewSettingsRejects(t *testing.T) {
 	for _, tc := range []struct {
-		name      string
-		tracker   string
-		harnesses []string
-		repo      mo.Option[string]
-		project   mo.Option[int]
-		want      string
+		name       string
+		remoteHost string
+		tracker    string
+		harnesses  []string
+		repo       mo.Option[string]
+		project    mo.Option[int]
+		want       string
 	}{
 		{
 			name:      "an unknown tracker",
@@ -115,6 +129,24 @@ func TestNewSettingsRejects(t *testing.T) {
 			repo:      mo.None[string](),
 			project:   mo.None[int](),
 			want:      "unknown tracker",
+		},
+		{
+			name:       "a remote host codefall does not know",
+			remoteHost: "gitlab",
+			tracker:    settings.TrackerBeads,
+			harnesses:  oneHarness,
+			repo:       mo.None[string](),
+			project:    mo.None[int](),
+			want:       `unknown remote host "gitlab"`,
+		},
+		{
+			name:       "the github tracker without a remote",
+			remoteHost: settings.RemoteHostNone,
+			tracker:    settings.TrackerGitHub,
+			harnesses:  oneHarness,
+			repo:       mo.Some("owner/name"),
+			project:    mo.None[int](),
+			want:       "needs a remote on GitHub",
 		},
 		{
 			name:      "no harness at all, which would install nowhere",
@@ -174,7 +206,8 @@ func TestNewSettingsRejects(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			value, err := NewSettings(tc.tracker, tc.harnesses, tc.repo, tc.project, ReviewSettings{})
+			value, err := NewSettings(cmp.Or(tc.remoteHost, settings.RemoteHostGitHub), tc.tracker, tc.harnesses, tc.repo,
+				tc.project, ReviewSettings{})
 			if err == nil {
 				t.Fatalf("NewSettings = %+v, want an error", value)
 			}

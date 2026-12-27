@@ -345,7 +345,7 @@ func TestRunWritesSettingsAndReportsWhatItWrote(t *testing.T) {
 		t.Errorf("outcome = %v, want DONE", results[0].Outcome)
 	}
 
-	want := "wrote .codefall/project.json (tracker: github, harnesses: claude, " +
+	want := "wrote .codefall/project.json (remote host: github, tracker: github, harnesses: claude, " +
 		"issues repo: lividlabs/codefall-cli, issues project: 3)"
 	if results[0].Detail != want {
 		t.Errorf("detail = %q, want %q", results[0].Detail, want)
@@ -393,6 +393,7 @@ func TestRunEncodesGitHubSettings(t *testing.T) {
 	want := `{
   "$schema": "` + settings.SchemaID + `",
   "version": 1,
+  "remoteHost": "github",
   "tracker": "github",
   "harnesses": [
     "claude"
@@ -480,7 +481,46 @@ func TestRunEncodesTheOptionalFieldsTheWayTheSchemaExpects(t *testing.T) {
 		{
 			name:    "beads",
 			request: Request{Dir: workingDir, Tracker: settings.TrackerBeads, Harnesses: []string{harness.Claude}},
-			want: `  "tracker": "beads",
+			want: `  "remoteHost": "github",
+  "tracker": "beads",
+  "harnesses": [
+    "claude"
+  ],
+  "agents": [
+    {
+      "activeAgent": "default",
+      "review": [
+        {
+          "harness": "current"
+        }
+      ],
+      "consult": [
+        {
+          "harness": "current"
+        }
+      ]
+    }
+  ],
+  "beads": {},
+  "review": {
+    "postToPullRequest": false
+  },
+  "test": {
+    "dir": "testing"
+  }
+}
+`,
+		},
+		{
+			name: "no remote",
+			request: Request{
+				Dir:        workingDir,
+				RemoteHost: settings.RemoteHostNone,
+				Tracker:    settings.TrackerBeads,
+				Harnesses:  []string{harness.Claude},
+			},
+			want: `  "remoteHost": "none",
+  "tracker": "beads",
   "harnesses": [
     "claude"
   ],
@@ -943,6 +983,60 @@ func TestSettingsExist(t *testing.T) {
 
 	if _, err := NewInitialize(files, newFakeCommandRunner(), newFakeExtensionSource(), noChanges()).SettingsExist(workingDir); err == nil {
 		t.Error("SettingsExist of an unreadable file = nil error, want an error")
+	}
+}
+
+// An upgrade has nothing to do for a project set up before the field existed: absent already means
+// GitHub, so the file comes out byte for byte as it went in. A project that uses no remote keeps its
+// answer the same way.
+func TestRunLeavesTheRemoteHostOfSettledSettingsAlone(t *testing.T) {
+	for _, body := range []string{
+		"{\n  \"version\": 1,\n  \"harnesses\": [\"claude\"],\n  \"tracker\": \"beads\",\n  \"beads\": {},\n  \"test\": { \"dir\": \"testing\" }\n}\n",
+		"{\n  \"version\": 1,\n  \"remoteHost\": \"none\",\n  \"harnesses\": [\"claude\"],\n  \"tracker\": \"beads\",\n  \"beads\": {},\n  \"test\": { \"dir\": \"testing\" }\n}\n",
+	} {
+		files := settled("")
+		files.files[settingsFull] = []byte(body)
+
+		runFor(t, files, newFakeExtensionSource(), requestFor(harness.Claude))
+
+		if got := string(files.files[settingsFull]); got != body {
+			t.Errorf("project.json =\n%s\nwant it left as\n%s", got, body)
+		}
+	}
+}
+
+func TestRecordedRemoteHost(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		path string
+		body string
+		want string
+	}{
+		{name: "no settings", want: settings.RemoteHostGitHub},
+		{name: "settings from before the field", path: settingsFull, body: `{"tracker": "beads"}`, want: settings.RemoteHostGitHub},
+		{name: "none", path: settingsFull, body: `{"remoteHost": "none"}`, want: settings.RemoteHostNone},
+		{name: "github", path: settingsFull, body: `{"remoteHost": "github"}`, want: settings.RemoteHostGitHub},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			files := newFakeFileSystem()
+			if tc.path != "" {
+				files.files[tc.path] = []byte(tc.body)
+			}
+
+			got, err := NewInitialize(files, newFakeCommandRunner(), newFakeExtensionSource(), noChanges()).
+				RecordedRemoteHost(workingDir)
+			if err != nil || got != tc.want {
+				t.Errorf("RecordedRemoteHost = %q, %v, want %q", got, err, tc.want)
+			}
+		})
+	}
+
+	files := newFakeFileSystem()
+	files.files[settingsFull] = []byte("{")
+
+	if _, err := NewInitialize(files, newFakeCommandRunner(), newFakeExtensionSource(), noChanges()).
+		RecordedRemoteHost(workingDir); err == nil {
+		t.Error("RecordedRemoteHost of settings that are not JSON = nil error, want one")
 	}
 }
 

@@ -7,14 +7,17 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
+	"charm.land/huh/v2"
 	"github.com/samber/mo"
 	"github.com/spf13/cobra"
 
 	"github.com/lividlabs/codefall/cli/internal/create/internal/application"
 	"github.com/lividlabs/codefall/cli/internal/create/internal/domain"
+	"github.com/lividlabs/codefall/cli/internal/shared/settings"
 )
 
 type fakeCreate struct {
@@ -53,16 +56,18 @@ func (f *fakeCreate) Push(_ context.Context, dir string) (domain.StepResult, err
 	return domain.PushStep.Done("pushed to origin"), f.pushErr
 }
 
-// fakeInit stands in for init's command: two of its real flag names, one create adopts and one it
+// fakeInit stands in for init's command: three of its real flag names, two create adopts and one it
 // leaves out, and a body that records where it ran and what it was given.
 type fakeInit struct {
-	command *cobra.Command
-	tracker string
-	err     error
+	command    *cobra.Command
+	tracker    string
+	remoteHost string
+	err        error
 
 	ran        bool
 	dir        string
 	sawTracker string
+	sawHost    string
 	changed    bool
 }
 
@@ -74,20 +79,21 @@ func newFakeInit() *fakeInit {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			f.ran = true
 			f.dir, _ = os.Getwd()
-			f.sawTracker = f.tracker
+			f.sawTracker, f.sawHost = f.tracker, f.remoteHost
 			f.changed = cmd.Flags().Changed("tracker")
 
 			return f.err
 		},
 	}
 	f.command.Flags().StringVar(&f.tracker, "tracker", "", "issue tracker")
+	f.command.Flags().StringVar(&f.remoteHost, remoteHostFlag, "", "which remote")
 	f.command.Flags().StringVar(new(string), "location", "", "where to install")
 
 	return f
 }
 
 // ready is the prerequisite check on a machine that has everything.
-func ready(context.Context, io.Writer) error { return nil }
+func ready(context.Context, io.Writer, bool) error { return nil }
 
 // run executes the command in a fresh working directory and returns everything it wrote, with stdin
 // answering "not a terminal" — the path a script takes, and the only one a test can. The machine has
@@ -103,14 +109,30 @@ func runChecking(
 	t *testing.T, create CreateUseCase, init *fakeInit, prerequisites Prerequisites, args ...string,
 ) (string, error) {
 	t.Helper()
+
+	interactive(t, false)
+
+	return execute(t, create, init, prerequisites, args...)
+}
+
+// interactive decides what the command believes about stdin for the length of one test.
+func interactive(t *testing.T, yes bool) {
+	t.Helper()
+
+	previous := stdinIsTerminal
+	stdinIsTerminal = func() bool { return yes }
+
+	t.Cleanup(func() { stdinIsTerminal = previous })
+}
+
+// execute runs the command in a fresh working directory and returns everything it wrote.
+func execute(
+	t *testing.T, create CreateUseCase, init *fakeInit, prerequisites Prerequisites, args ...string,
+) (string, error) {
+	t.Helper()
 	t.Setenv("CLICOLOR_FORCE", "0")
 	t.Setenv("TTY_FORCE", "0")
 	t.Chdir(t.TempDir())
-
-	previous := stdinIsTerminal
-	stdinIsTerminal = func() bool { return false }
-
-	t.Cleanup(func() { stdinIsTerminal = previous })
 
 	var out bytes.Buffer
 
@@ -333,7 +355,7 @@ func TestCreateRefusesBeforeTheDirectoryExistsWhenAPrerequisiteFails(t *testing.
 	dir := filepath.Join(t.TempDir(), "app")
 
 	out, err := runChecking(t, create, init,
-		func(_ context.Context, w io.Writer) error {
+		func(_ context.Context, w io.Writer, _ bool) error {
 			_, _ = io.WriteString(w, "[✗] Beads\n╰─ ✗ bd is not on PATH\n   ╰─ fix: brew install beads\n")
 
 			return errors.New("1 prerequisite check failed")
@@ -366,12 +388,229 @@ func TestCreateReportsACancelledPrerequisiteCheckAsCancelled(t *testing.T) {
 	create, init := &fakeCreate{}, newFakeInit()
 
 	_, err := runChecking(t, create, init,
-		func(context.Context, io.Writer) error { return context.Canceled }, "app")
+		func(context.Context, io.Writer, bool) error { return context.Canceled }, "app")
 	if !errors.Is(err, errCancelled) {
 		t.Fatalf("error = %v, want %v", err, errCancelled)
 	}
 
 	if create.scaffold {
 		t.Error("scaffolded, want nothing done")
+	}
+}
+
+// machineWithoutGH is a prerequisite check on a machine that has git and bd and no gh: it refuses
+// exactly when it is told the project has a GitHub remote. asked records what each call was told.
+func machineWithoutGH(asked *[]bool) Prerequisites {
+	return func(_ context.Context, w io.Writer, gitHub bool) error {
+		*asked = append(*asked, gitHub)
+
+		if !gitHub {
+			return nil
+		}
+
+		_, _ = io.WriteString(w, "[✗] GitHub CLI\n╰─ ✗ gh is not on PATH\n   ╰─ fix: brew install gh\n")
+
+		return errors.New("1 prerequisite check failed")
+	}
+}
+
+// answering makes the command believe a person is there, and gives their answer to which remote the
+// project uses. It returns how many times the question was asked.
+func answering(t *testing.T, host string) *int {
+	t.Helper()
+
+	interactive(t, true)
+
+	asked, previous := 0, askRemoteHost
+	askRemoteHost = func(context.Context) (string, error) {
+		asked++
+
+		return host, nil
+	}
+
+	t.Cleanup(func() { askRemoteHost = previous })
+
+	return &asked
+}
+
+// gh is needed if and only if the project has a GitHub remote, and a machine without it is refused
+// before the directory exists. A run that says nothing and has nobody to ask means GitHub, as it did
+// before the flag existed. Init is given the answer, so it does not ask or check again.
+func TestCreateNeedsGHOnlyForAGitHubRemote(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		args    []string
+		refused bool
+	}{
+		{name: "none", args: []string{"--remote-host", "none"}},
+		{name: "github", args: []string{"--remote-host", "github"}, refused: true},
+		{name: "no flag", refused: true},
+		{name: "a remote's URL and no answer", args: []string{"--remote", "git@github.com:o/app.git"}, refused: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			create, init := &fakeCreate{}, newFakeInit()
+
+			var asked []bool
+
+			out, err := runChecking(t, create, init, machineWithoutGH(&asked), append([]string{"app"}, tc.args...)...)
+
+			// With the answer known, every tool is checked in one pass.
+			if want := []bool{tc.refused}; !slices.Equal(asked, want) {
+				t.Errorf("the check was told %v, want %v", asked, want)
+			}
+
+			if tc.refused {
+				if err == nil || !strings.Contains(out, "fix: brew install gh") || create.scaffold || init.ran {
+					t.Fatalf("error = %v, scaffolded = %v, init ran = %v, want the run refused with the fix\n%s",
+						err, create.scaffold, init.ran, out)
+				}
+
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("Execute: %v\n%s", err, out)
+			}
+
+			if init.sawHost != settings.RemoteHostNone {
+				t.Errorf("init saw remote host %q, want %q", init.sawHost, settings.RemoteHostNone)
+			}
+		})
+	}
+}
+
+// A flag that needs a remote contradicts a project that has none, and the two words the flags share
+// are easy to swap. Each is refused in one sentence naming both flags, before anything is checked or
+// made.
+func TestCreateRefusesFlagsThatContradictTheRemote(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		args []string
+		want string
+	}{
+		{
+			name: "a remote's URL and none",
+			args: []string{"--remote-host", "none", "--remote", "git@github.com:o/app.git"},
+			want: "the --remote flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "a push and none",
+			args: []string{"--remote-host", "none", "--push"},
+			want: "the --push flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "the github tracker and none",
+			args: []string{"--remote-host", "none", "--tracker", "github"},
+			want: "the --tracker github flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "the answer given to --remote",
+			args: []string{"--remote", "none"},
+			want: "to say which remote the project uses, pass --remote-host none",
+		},
+		{
+			name: "a URL given to --remote-host",
+			args: []string{"--remote-host", "git@github.com:o/app.git"},
+			want: "known remote hosts: github, none",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			create, init := &fakeCreate{}, newFakeInit()
+
+			var asked []bool
+
+			_, err := runChecking(t, create, init, machineWithoutGH(&asked), append([]string{"app"}, tc.args...)...)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("Execute error = %v, want it to contain %q", err, tc.want)
+			}
+
+			if len(asked) != 0 || create.scaffold || init.ran {
+				t.Errorf("checked %v, scaffolded = %v, init ran = %v, want none of it", asked, create.scaffold, init.ran)
+			}
+		})
+	}
+}
+
+// With a person there and nothing on the command line that settles it, git and bd are checked, the
+// person is asked, and gh is checked when the answer is GitHub, all before the directory exists. A
+// project without a remote is asked for no URL and offered no push.
+func TestCreateAsksWhichRemoteTheProjectUses(t *testing.T) {
+	t.Run("none", func(t *testing.T) {
+		create, init := &fakeCreate{}, newFakeInit()
+		questions := answering(t, settings.RemoteHostNone)
+
+		var asked []bool
+
+		out, err := execute(t, create, init, machineWithoutGH(&asked), "app", "--description", "x")
+		if err != nil {
+			t.Fatalf("Execute: %v\n%s", err, out)
+		}
+
+		if want := []bool{false}; *questions != 1 || !slices.Equal(asked, want) {
+			t.Errorf("asked %d times and checked %v, want once and %v", *questions, asked, want)
+		}
+
+		if create.got.Remote.IsPresent() || create.pushed != "" || init.sawHost != settings.RemoteHostNone {
+			t.Errorf("remote = %v, pushed = %q, init saw %q, want no remote, no push, and none",
+				create.got.Remote, create.pushed, init.sawHost)
+		}
+	})
+
+	t.Run("github", func(t *testing.T) {
+		create, init := &fakeCreate{}, newFakeInit()
+		questions := answering(t, settings.RemoteHostGitHub)
+
+		var asked []bool
+
+		if _, err := execute(t, create, init, machineWithoutGH(&asked), "app", "--description", "x"); err == nil {
+			t.Fatal("Execute: want an error, got nil")
+		}
+
+		if want := []bool{false, true}; *questions != 1 || !slices.Equal(asked, want) {
+			t.Errorf("asked %d times and checked %v, want once and %v", *questions, asked, want)
+		}
+
+		if create.scaffold || init.ran {
+			t.Errorf("scaffolded = %v, init ran = %v, want neither", create.scaffold, init.ran)
+		}
+	})
+}
+
+// A flag that needs a remote answers the question, because the only other answer is that there is
+// none.
+func TestCreateDoesNotAskAboutTheRemoteWhenAFlagSettlesIt(t *testing.T) {
+	for _, args := range [][]string{
+		{"--remote", "git@github.com:o/app.git", "--push"},
+		{"--remote", "git@github.com:o/app.git", "--push=false", "--tracker", "github"},
+	} {
+		create, init := &fakeCreate{}, newFakeInit()
+		questions := answering(t, settings.RemoteHostNone)
+
+		if out, err := execute(t, create, init, ready, append([]string{"app", "--description", "x"}, args...)...); err != nil {
+			t.Fatalf("Execute %v: %v\n%s", args, err, out)
+		}
+
+		if *questions != 0 || init.sawHost != settings.RemoteHostGitHub {
+			t.Errorf("%v: asked %d times, init saw %q, want no question and github", args, *questions, init.sawHost)
+		}
+	}
+}
+
+// Create's copy of init's question offers the same two answers.
+func TestRemoteHostField(t *testing.T) {
+	for _, tc := range []struct{ typed, want string }{
+		{"\n", settings.RemoteHostGitHub},
+		{"2\n", settings.RemoteHostNone},
+	} {
+		host := settings.RemoteHostGitHub
+
+		if err := huh.NewForm(huh.NewGroup(remoteHostField(&host))).WithAccessible(true).
+			WithInput(strings.NewReader(tc.typed)).WithOutput(io.Discard).Run(); err != nil {
+			t.Fatalf("answer %q: %v", tc.typed, err)
+		}
+
+		if host != tc.want {
+			t.Errorf("answer %q = %q, want %q", tc.typed, host, tc.want)
+		}
 	}
 }

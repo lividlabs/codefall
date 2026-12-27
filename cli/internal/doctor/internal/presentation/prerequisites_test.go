@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"testing"
 
 	"github.com/samber/mo"
@@ -21,7 +22,7 @@ func check(t *testing.T, diagnose DiagnoseUseCase) (string, error) {
 
 	var out bytes.Buffer
 
-	err := NewPrerequisiteCheck(diagnose)(t.Context(), ui.NewWriter(&out))
+	err := NewPrerequisiteCheck(diagnose)(t.Context(), ui.NewWriter(&out), true)
 
 	return out.String(), err
 }
@@ -104,6 +105,21 @@ func TestPrerequisiteCheckDoesNotRefuseOnAWarning(t *testing.T) {
 
 	if out != "" {
 		t.Errorf("output = %q, want none", out)
+	}
+}
+
+// Whether the project has a GitHub remote is the caller's to say, and it reaches the checks as said.
+func TestPrerequisiteCheckPassesOnWhetherTheRemoteIsGitHub(t *testing.T) {
+	for _, gitHub := range []bool{true, false} {
+		diagnose := &fakeDiagnose{report: domain.NewReport(domain.GitInstalled.Pass())}
+
+		if err := NewPrerequisiteCheck(diagnose)(t.Context(), ui.NewWriter(io.Discard), gitHub); err != nil {
+			t.Fatalf("check: %v", err)
+		}
+
+		if diagnose.gotGitHub != gitHub {
+			t.Errorf("the checks were told %v, want %v", diagnose.gotGitHub, gitHub)
+		}
 	}
 }
 

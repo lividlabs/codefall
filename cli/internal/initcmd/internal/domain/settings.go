@@ -32,12 +32,13 @@ type ReviewSettings struct {
 	PostToPullRequest bool
 }
 
-// Settings is a complete, valid .codefall/project.json as a value: the tracker, the block that
-// tracker selects, and the review block. Exactly one tracker block is present, which is what the
+// Settings is a complete, valid .codefall/project.json as a value: which remote the project
+// uses, the tracker, the block that tracker selects, and the review block. Exactly one tracker block is present, which is what the
 // schema's oneOf says as well. Beads carries no fields of its own — bd keeps its configuration under
 // .beads/ — so it needs no member here.
 type Settings struct {
-	Tracker string
+	RemoteHost string
+	Tracker    string
 	// Harnesses is what the project is set up for: at least one, sorted and without repeats, so the
 	// file records them in a stable order however they were collected.
 	Harnesses []string
@@ -50,9 +51,14 @@ type Settings struct {
 // acceptable is the format's to say; which combinations of them make sense for a run is initcmd's,
 // and that is what this constructor adds.
 func NewSettings(
-	tracker string, harnesses []string, repo mo.Option[string], project mo.Option[int],
+	remoteHost, tracker string, harnesses []string, repo mo.Option[string], project mo.Option[int],
 	review ReviewSettings,
 ) (Settings, error) {
+	host, err := settings.ParseRemoteHost(remoteHost)
+	if err != nil {
+		return Settings{}, err
+	}
+
 	name, err := settings.ParseTracker(tracker)
 	if err != nil {
 		return Settings{}, err
@@ -61,6 +67,10 @@ func NewSettings(
 	chosen, err := newHarnesses(harnesses)
 	if err != nil {
 		return Settings{}, err
+	}
+
+	if name == settings.TrackerGitHub && host != settings.RemoteHostGitHub {
+		return Settings{}, fmt.Errorf("tracker %q needs a remote on GitHub, not %q", name, host)
 	}
 
 	if name != settings.TrackerGitHub {
@@ -72,7 +82,7 @@ func NewSettings(
 			return Settings{}, fmt.Errorf("a project number is only used when the tracker is %q, not %q", settings.TrackerGitHub, name)
 		}
 
-		return Settings{Tracker: name, Harnesses: chosen, Review: review}, nil
+		return Settings{RemoteHost: host, Tracker: name, Harnesses: chosen, Review: review}, nil
 	}
 
 	github, err := newGitHubSettings(repo, project)
@@ -80,7 +90,9 @@ func NewSettings(
 		return Settings{}, err
 	}
 
-	return Settings{Tracker: name, Harnesses: chosen, GitHub: mo.Some(github), Review: review}, nil
+	return Settings{
+		RemoteHost: host, Tracker: name, Harnesses: chosen, GitHub: mo.Some(github), Review: review,
+	}, nil
 }
 
 // newHarnesses is the set a project is set up for, sorted and without repeats. A project needs at

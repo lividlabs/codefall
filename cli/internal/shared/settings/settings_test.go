@@ -74,6 +74,36 @@ func TestValidate(t *testing.T) {
 			},
 		},
 		{
+			name: "a remote on GitHub",
+			doc:  with(complete(), FieldRemoteHost, RemoteHostGitHub),
+		},
+		{
+			name: "no remote, with the beads tracker",
+			doc: Document{
+				"version":       1.0,
+				FieldRemoteHost: RemoteHostNone,
+				"tracker":       "beads",
+				FieldHarnesses:  []any{"codex"},
+				"beads":         map[string]any{},
+			},
+		},
+		{
+			// The github tracker files issues on GitHub, so the pair is a contradiction.
+			name: "no remote, with the github tracker",
+			doc:  with(complete(), FieldRemoteHost, RemoteHostNone),
+			want: []string{`tracker: "github" needs remoteHost "github", not "none"`},
+		},
+		{
+			name: "a remote host codefall does not know",
+			doc:  with(complete(), FieldRemoteHost, "gitlab"),
+			want: []string{`remoteHost: unknown value "gitlab" (expected "github", "none")`},
+		},
+		{
+			name: "remote host is not a string",
+			doc:  with(complete(), FieldRemoteHost, true),
+			want: []string{"remoteHost: must be a string"},
+		},
+		{
 			name: "empty document",
 			doc:  Document{},
 			want: []string{"version: missing", "tracker: missing", "harnesses: missing"},
@@ -412,6 +442,41 @@ func TestParseTracker(t *testing.T) {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("ParseTracker(%q) error = %q, want it to mention %q", "jira", err, want)
 		}
+	}
+}
+
+func TestParseRemoteHost(t *testing.T) {
+	for _, host := range RemoteHosts() {
+		if got, err := ParseRemoteHost(host); err != nil || got != host {
+			t.Errorf("ParseRemoteHost(%q) = %q, %v, want it back", host, got, err)
+		}
+	}
+
+	_, err := ParseRemoteHost("gitlab")
+	if want := `unknown remote host "gitlab" (known remote hosts: github, none)`; err == nil || err.Error() != want {
+		t.Errorf("ParseRemoteHost error = %v, want %q", err, want)
+	}
+}
+
+// Every project set up before the field existed has settings without it, and all of them use GitHub,
+// so only a document that says none reads as none.
+func TestRemoteHost(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		doc  Document
+		want string
+	}{
+		{name: "absent", doc: complete(), want: RemoteHostGitHub},
+		{name: "null", doc: with(complete(), FieldRemoteHost, nil), want: RemoteHostGitHub},
+		{name: "github", doc: with(complete(), FieldRemoteHost, RemoteHostGitHub), want: RemoteHostGitHub},
+		{name: "none", doc: with(complete(), FieldRemoteHost, RemoteHostNone), want: RemoteHostNone},
+		{name: "a value Validate refuses", doc: with(complete(), FieldRemoteHost, 3.0), want: RemoteHostGitHub},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := RemoteHost(tc.doc); got != tc.want {
+				t.Errorf("RemoteHost = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 

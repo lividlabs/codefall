@@ -104,7 +104,11 @@ type BreakingRelease struct {
 // from what the settings and the manifest already record. The steps do not know which command is
 // running them, and have no reason to.
 type Request struct {
-	Dir        string
+	Dir string
+	// RemoteHost is which remote the project uses. Empty means nobody was asked, and the settings a
+	// run writes then take GitHub, which is what an absent field means. Only a run that writes new
+	// settings reads it.
+	RemoteHost string
 	Tracker    string
 	IssuesRepo mo.Option[string]
 	// CLIVersion is the binary version that will get stamped into .codefall/manifest.json when
