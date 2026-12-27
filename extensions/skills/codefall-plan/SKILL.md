@@ -40,8 +40,8 @@ Read each when its step says to; none is loaded up front.
 - `templates/plans/PLAN.md` — the document template. Read at step 7.
 - `reference/adrs.md` — when a plan writes an ADR, how it is numbered, and the template. Read at
   step 4 and step 7.
-- `reference/beads.md` — what gets created in Beads, a bead's test case, the harness task, and the
-  graph. Read at step 6 and before step 9.
+- `reference/beads.md` — what gets created, a bead's test case, the harness task, the graph.
+  Read at step 6 and before step 9.
 - `reference/bugs.md` — a fix for a bug: the report, reproducing it, the cause, the tier. Read at
   step 2 for a bug.
 - `reference/revising.md` — reconciling the graph when a plan changes after its beads exist, and
@@ -201,7 +201,7 @@ Three judgements, stated together, before any writing:
 Walk the [tier table](#scale-the-artifact-to-the-work), the [ADR trigger](#adrs), and the
 [delivery size](#one-delivery-or-several) explicitly. They are independent.
 
-**At tier 0, skip to step 7.**
+**At tier 0, read `reference/beads.md`, then skip to step 7.**
 
 ### 5. Plan it
 
@@ -308,7 +308,7 @@ later increment's epic takes the edge to the one before it, per `reference/incre
 
 Rewrite the callout above the table per `reference/document.md`. **The table stays.**
 
-At tier 0 there is no document to mark.
+Tier 0 has no table.
 
 ### 11. Link back, commit, and report
 

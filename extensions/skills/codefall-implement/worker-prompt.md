@@ -103,8 +103,8 @@ a `plan` discovery in step 3 and carry on.
   accessible name, the shape of a response — so that a spec can drive it.
 - **If your task is `Set up the test harness`**, read `{{EQUIP_REFERENCE}}/followers.md`, its
   *codefall-implement* section on the harness task, and follow `{{EQUIP_REFERENCE}}/testing.md` as
-  it says. Your acceptance criteria are the answers and the approval those steps ask for. Commit the
-  runner's setup and nothing else.
+  it says. Your acceptance criteria are the answers and the approval those steps ask for. Commit
+  the setup those criteria name and nothing else.
 - Write every test this work needs — the ones the plan named and the ones you discover it
   needs. Tests are part of done, not a suggestion.
 - If this work adds infrastructure, a dependency, a migration, or generated code, change the

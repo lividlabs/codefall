@@ -25,9 +25,9 @@ prompt.
 `{{BASE_REF}}`, `{{PR_TARGET}}`, `{{VERIFY_COMMANDS}}`, `{{RELATES_LINE}}`, `{{REPO}}`,
 `{{TESTING_ROOT}}`, `{{CASE_FILE_FORMAT}}`, `{{EQUIP_REFERENCE}}`, `{{RUNNER}}`, which is
 `subagent` here, and `{{WORKTREE}}`, which is `own` here. A link of a serial stack is launched
-without `isolation`, into the worktree the root made, per [The stack's worktree](#the-stacks-worktree). A bead the gate
-gave to another harness is launched per [Workers in another harness](#workers-in-another-harness)
-instead.
+without `isolation`, into the worktree the root made, per
+[The stack's worktree](#the-stacks-worktree). A bead the gate gave to another harness is launched
+per [Workers in another harness](#workers-in-another-harness) instead.
 
 **The three testing placeholders are resolved by the root, not the worker.**
 

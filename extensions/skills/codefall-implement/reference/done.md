@@ -45,21 +45,29 @@ toward done. **Running it does not** — that is `codefall-test`'s. What is chec
 
 A bead whose criteria name a test case starts once the branch it is cut from declares a runner.
 Preflight's `test=` line reads the primary checkout, which stays `unequipped` until the harness is on
-the default branch, so on `unequipped` read the base itself:
-`git show origin/<BASE_REF>:.codefall/project.json`, `test.runners`. Then look in the graph for the
-harness task, the bead `codefall-plan` titled `Set up the test harness`, among the bead's blockers.
+the default branch, so on `unequipped` read `test.runners` on the base itself. Fetch each time you
+look: the root's merges into an epic branch happen on GitHub and do not move the local ref.
+
+```bash
+git fetch origin && git show origin/<BASE_REF>:.codefall/project.json
+bd list --all --title-contains "Set up the test harness" --limit 0
+```
+
+The second command finds the harness task `codefall-plan` made, by its fixed title, anywhere in the
+graph and not only among the bead's blockers. The first row that fits decides:
 
 | What is there | What happens |
 | --- | --- |
 | The base names a runner | The bead starts |
 | The harness task is in the run's scope and open | It is built first, as any bead is, and the beads that wait on it start from a base that carries it |
-| The harness task is open and outside the scope, which is one bead | The bead is not started; name `/codefall-implement` on the harness task |
-| The harness task is closed and the base does not carry it | The bead is not started; name the harness task's pull request, for the person to merge |
-| No harness task anywhere | The bead is not started; name `/codefall-equip test`, and for a plan's bead say that `/codefall-plan PLAN-NNN` can add the task instead. Say it at the gate on an epic, and build the rest |
+| The harness task is open and outside the scope | The bead is not started; name `/codefall-implement` on the harness task, or who holds it when it is claimed |
+| The harness task is closed, and its pull request, or the aggregate one of the epic branch it was merged into, is still open | The bead is not started; name that open pull request, for the person to merge |
+| The harness task is closed and merged into an epic branch that has no aggregate pull request yet | The bead is not started; name `/codefall-implement` on that epic |
+| No harness task, or none whose work is still on its way | The bead is not started; name `/codefall-equip test`, and for a plan's bead say that `/codefall-plan PLAN-NNN` can add the task instead. Say it at the gate on an epic, and build the rest |
 
 A run never adds the task itself: it changes the project's settings, and only a person's approval,
 of the plan or of `/codefall-equip`, covers that.
 
 **The harness task** is built as `codefall-equip`'s followers reference says for
 `codefall-implement`, and is done when the checks its criteria name pass on its branch. Its diff
-holds the runner's setup and no feature's work.
+holds the setup its criteria name and no feature's work.

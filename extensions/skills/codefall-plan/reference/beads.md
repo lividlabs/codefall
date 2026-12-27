@@ -1,7 +1,8 @@
 # Beads: creating and verifying the graph
 
 Read before creating the graph (step 9); *The harness task* and *Cut at build boundaries* are read
-at step 6, while the tasks are being staged.
+at step 6, while the tasks are being staged. At tier 0, which skips step 6, the whole file is read
+at step 4, so that step 7 shows every bead the run will create, the harness task included.
 
 ## Contents
 
@@ -100,19 +101,28 @@ task and a pull request of its own, never a share of a feature's.
 
 **When a task carries a test case**, find its surface in *The runner each surface takes*, in
 `codefall-equip`'s testing reference (`reference/testing.md` in that skill's directory), and read
-`test.runners` in `.codefall/project.json`. When the runner for that surface is not declared, add one
+`test.runners` in `.codefall/project.json`. When no declared runner covers that surface, add one
 task to the plan:
 
 | Field | What it is |
 | --- | --- |
 | Title | `Set up the test harness`, exactly: `codefall-implement` and later plans find it by that |
 | Place | The first row: `T1` in a new plan, the next unused number in a plan that exists |
-| Depends on | `—`, or the task that creates the package the runner is installed into, when this plan has one |
+| Depends on | `—`, or the task that creates the package or module the runner goes in, when this plan has one |
 | Who waits on it | Every task that carries a test case |
 | Plan ref | `Tasks`; the body is the whole brief |
 
 One task covers every runner that is missing. A surface that table gives no runner, or does not
-list, gets no task. A Go surface takes `go test` and nothing else, one that serves HTTP included.
+list, gets no task.
+
+**A declared runner that covers the surface wins.** That table gives an HTTP API Playwright and a Go
+service `go test`, so a Go service that serves HTTP is covered by either, and a project that
+declares `playwright` for it needs no task. When neither is declared, a Go surface takes `go test`
+alone.
+
+**When one task both creates the package and carries a case, split it**, or each would wait on the
+other. The package, its manifest, and its build files become a task with no case, the harness task
+waits on that one, and the rest, with the case, waits on the harness task.
 
 **Look for a runner the project already has**, per *What to search for* in the same reference. The
 criteria say whether the task declares what is there or sets the default up:
@@ -126,6 +136,22 @@ Runner: playwright, for the web front end — set up; no configuration exists.
 4. Every check under *Proving it* in codefall-equip's testing reference passes.
 ```
 
+**With no `local` block, there is no `update` to add a step to.** A task that sets Playwright up is
+then the first one that introduces a tool, so it carries the "equip the project" criterion that step
+6 gives such a task, and later tasks do not. Search for existing scripts as *No `local` block yet*
+in `codefall-equip`'s followers reference says, and write what the task will do in place of
+criterion 3:
+
+```
+3. The project declares no `local` block, so this task equips it: `make dev-up` is declared as
+   `start`, and `update` is drafted. `update` installs Playwright's browsers, and a second run exits
+   `0` quickly.
+```
+
+When the harness task waits on one that creates the package, that earlier task is the first to
+introduce a tool and carries the criterion instead. A task that sets up `go test` alone installs
+nothing and needs no criterion 3.
+
 **The person's approval at step 7 stands in for starting `/codefall-equip`**, which only a person
 may start because it changes settings. Show the task's criteria there. A Revise run that another
 verb started has nobody to approve them, so it adds no harness task: it adds the row that needs
@@ -136,11 +162,27 @@ and calls for no ADR and no conditional section. At tier 0 it is one more bead,
 `<prefix>-test-harness`. Each bead that carries a case depends on it,
 `bd dep add <bead> <prefix>-test-harness`, and the report's last line names it.
 
-**Search the graph before adding it**, closed beads included, since a closed bead's pull request may
-not have merged: `bd list --all --title-contains "Set up the test harness"`. When another epic
-carries the task and has not merged, add no second one. This plan's epic waits on that epic, by the
-edge the increments reference beside this file gives; a tier-0 bead waits on the harness bead. In a
-split, the first plan with a test case carries the task, and the later ones wait already.
+**Search the graph before adding it**, closed beads included, because a bead closes when its pull
+request opens and not when it merges:
+
+```bash
+bd list --all --title-contains "Set up the test harness" --limit 0
+git fetch origin && git show origin/<default branch>:.codefall/project.json
+```
+
+A harness task has not merged while the runner its criteria name is missing from `test.runners` on
+the default branch. Its bead's comments name its pull request. When one that covers this surface has
+not merged, add no second one, and wait on it instead:
+
+| Where it is | What waits, and on what |
+| --- | --- |
+| In this plan's own epic, as when a revision adds a row with a case | The new row, on that task. Closed or open, the epic's branch or stack carries it |
+| In another epic | This plan's epic, on that epic, by the edge the increments reference beside this file gives. At tier 0, the bead with the case, on the harness task |
+| In no epic, a tier-0 harness bead | This plan's epic, or the tier-0 bead, on that bead: `bd dep add <epic or bead> <harness bead>` |
+
+A closed bead holds nothing back, so when the harness task outside this epic is closed already, the
+report also names its pull request as the one to merge before `codefall-implement` runs. In a split,
+the first plan with a test case carries the task, and the later ones wait already.
 
 **`test=undeclared` in the preflight** means the project has no testing root. Add the task, and say
 in the report that `codefall project upgrade` declares the root before `codefall-implement` can

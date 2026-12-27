@@ -290,12 +290,12 @@ config, it enforces all five rules.
 Docs-only output leaves the boundary-enforcement obligation unmet. Say so plainly in the report and
 name it as the first task the user owes the project.
 
-**Either code tier also equips the project**, per `../codefall-equip/reference/followers.md` and
-the profile's depth notes: the two local scripts, and the test harness for each surface that has a
+**Either code tier also equips the project**, per `../codefall-equip/reference/followers.md` and the
+profile's depth notes: the two local scripts, and the test harness for each surface that has a
 runner. Draft the scripts from what this run emitted. `start` exits `0` unless the profile gives it
-something to bring up. Declare both under `local` in `.codefall/project.json` when it exists —
-otherwise report what is owed once `codefall project init` has run. Docs-only output writes neither
-and names `codefall-equip` as owed.
+something to bring up. Declare the scripts under `local` in `.codefall/project.json` when it exists
+— otherwise report what is owed once `codefall project init` has run. Docs-only output writes
+neither and names `codefall-equip` as owed.
 
 ### 6. Verify
 
