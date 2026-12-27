@@ -1,6 +1,6 @@
 ---
 name: codefall-implement
-description: Execute the work the plan verb put into the graph — claim ready beads, build each task in a worktree with tests as part of done, write the test case a bead's criteria name before the code, verify against the bead's acceptance criteria and the project's own checks, open pull requests, and walk the dependency graph in parallel waves until the frontier is empty. On an epic it then runs review and test, triages what they found, and runs the next round on its own until the delivery is done. Never merges to main, and never sets a test harness up.
+description: Execute the work the plan verb put into the graph — claim ready beads, build each task in a worktree with tests as part of done, write the test case a bead's criteria name before the code, verify against the bead's acceptance criteria and the project's own checks, open pull requests, and walk the dependency graph in parallel waves until the frontier is empty. On an epic it then runs review and test, triages what they found, and runs the next round on its own until the delivery is done. Never merges to main, and sets a test harness up only as the task the plan gave it.
 argument-hint: "[a bead, an epic, a plan, or nothing to pick from ready work]"
 allowed-tools:
   - Read
@@ -65,7 +65,7 @@ Read each when its step says to.
   `../../../.codefall/shared/running-agents.md`, `../../../.codefall/shared/run-agent.sh`,
   `../../../.codefall/shared/run-worker.sh`, `../../../.codefall/shared/consult-prompt.md`,
   `../../../.codefall/shared/consult.schema.json`.
-- `reference/done.md` — when a bead is done, and the test case written before the code. Read at
+- `reference/done.md` — when a bead is done, its test case, and the harness that needs. Read at
   steps 3 and 6. Names `../codefall-test/reference/case-file.md` and
   `../../../.codefall/shared/check-cases.sh`.
 - `reference/mirror.md` — the spec's tracker issue. Read at steps 6 and 9.
@@ -78,7 +78,7 @@ Read each when its step says to.
 | Executing tasks from the graph | What the tasks are, or their edges | `codefall-plan` |
 | Branches, worktrees, commits, PRs | Merging anything to `main` | the user |
 | Every test the current work needs | Regression campaigns and fresh-context retesting | `codefall-test` |
-| Writing the case file the criteria name | Deciding which tasks need a case; installing a runner | `codefall-plan`, `codefall-equip` |
+| Writing the case file the criteria name; building the plan's harness task | Deciding that either is needed | `codefall-plan` |
 | Harness checks on its own diffs | Independent review and verdicts | `review` |
 | Bead lifecycle: claim, close, discovered work filed | Creating or re-cutting the task graph | `codefall-plan` |
 | The vision's `Active` transition | Any other document transition | the owning verb |
@@ -219,11 +219,11 @@ Then read the checkout lines. `behind` above `0` or `refresh=stale`: say so and 
 **Never run the other remedies.** They are the user's.
 
 **Then read the `test=` line**, and hold it against the beads in scope once step 3 has read them. A
-bead whose acceptance criteria name a test case needs an equipped harness: `equipped` proceeds;
-`unequipped` names `/codefall-equip` and `undeclared` names `codefall project upgrade`; neither
-starts the bead; `unknown` reads the `test` block from
-`.codefall/project.json`, no runner there being `unequipped`. Beads verified by unit tests alone
-proceed either way. **Never set the harness up** — that is `/codefall-equip`'s own pull request.
+bead whose acceptance criteria name a test case needs a harness: `equipped` proceeds; `unequipped`
+goes by *A test case needs a harness* in `reference/done.md`; `undeclared` names
+`codefall project upgrade` and starts neither the bead nor a harness task; `unknown` reads the
+`test` block from `.codefall/project.json`, no runner there being `unequipped`. Beads verified by
+unit tests alone proceed either way.
 
 Then read the project's `AGENTS.md` (root and scoped), `../../../.codefall/shared/decisions.md`,
 and `.codefall/skills/codefall-implement/CUSTOMIZE.md` — constraints, verify commands, a standing
@@ -342,8 +342,8 @@ Do not merge, and do not wait for merges; the next session's `bd gate check` fin
 - **Tests are part of done.** Planned or discovered, written now, never deferred to `test`.
 - **A test case the criteria name is written first, from those criteria alone**, before the code
   and its spec.
-- **A test harness is never set up inside a task's pull request.** An unequipped bead is not
-  started; `/codefall-equip` is named.
+- **A test harness is a task of its own, never part of a feature's pull request.** A bead that
+  needs one and has none is not started.
 - **The local scripts are part of done**, changed in the same PR.
 - **Implement never re-cuts the graph**, and writes no bead metadata but the epic's `round`.
 - **Never overwrite a file that has drifted.** Show the difference and ask.

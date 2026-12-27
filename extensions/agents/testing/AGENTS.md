@@ -1,7 +1,7 @@
 # Testing
 
-Cases and specs under this tree are written through `/codefall-implement`, run through
-`/codefall-test`, and the harness they need is set up through `/codefall-equip`.
+Cases and specs under this tree are written through `/codefall-implement` and run through
+`/codefall-test`. `/codefall-equip test` sets up or changes the harness they need.
 
 ## Runners
 

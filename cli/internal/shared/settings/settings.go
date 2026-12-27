@@ -58,8 +58,8 @@ const (
 	// the runner's name and never the command that runs it.
 	BlockTest    = "test"
 	FieldTestDir = "dir"
-	// FieldTestRunners is written by codefall-equip rather than by hand: a runner is declared once it
-	// is installed, and installing it is what equip does.
+	// FieldTestRunners is written by the skill that sets a runner up rather than by hand: a runner is
+	// declared once it is installed, by codefall-equip or a verb that follows its testing track.
 	FieldTestRunners = "runners"
 	// DefaultTestDir is the root a project takes when it has no reason to choose another. codefall
 	// init offers it as the answer and nothing infers it at run time.

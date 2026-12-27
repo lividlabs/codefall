@@ -40,3 +40,26 @@ under the testing root; the spec follows it where the modality calls for one. Th
 toward done. **Running it does not** — that is `codefall-test`'s. What is checked here is that
 `../../../../.codefall/shared/check-cases.sh` passes and that the runner's run-one command in
 `<root>/AGENTS.md` collects the spec.
+
+## A test case needs a harness
+
+A bead whose criteria name a test case starts once the branch it is cut from declares a runner.
+Preflight's `test=` line reads the primary checkout, which stays `unequipped` until the harness is on
+the default branch, so on `unequipped` read the base itself:
+`git show origin/<BASE_REF>:.codefall/project.json`, `test.runners`. Then look in the graph for the
+harness task, the bead `codefall-plan` titled `Set up the test harness`, among the bead's blockers.
+
+| What is there | What happens |
+| --- | --- |
+| The base names a runner | The bead starts |
+| The harness task is in the run's scope and open | It is built first, as any bead is, and the beads that wait on it start from a base that carries it |
+| The harness task is open and outside the scope, which is one bead | The bead is not started; name `/codefall-implement` on the harness task |
+| The harness task is closed and the base does not carry it | The bead is not started; name the harness task's pull request, for the person to merge |
+| No harness task anywhere | The bead is not started; name `/codefall-equip test`, and for a plan's bead say that `/codefall-plan PLAN-NNN` can add the task instead. Say it at the gate on an epic, and build the rest |
+
+A run never adds the task itself: it changes the project's settings, and only a person's approval,
+of the plan or of `/codefall-equip`, covers that.
+
+**The harness task** is built as `codefall-equip`'s followers reference says for
+`codefall-implement`, and is done when the checks its criteria name pass on its branch. Its diff
+holds the runner's setup and no feature's work.

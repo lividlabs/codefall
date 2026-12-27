@@ -101,6 +101,10 @@ a `plan` discovery in step 3 and carry on.
   `{{TESTING_ROOT}}/AGENTS.md` names. Never read the sibling spec, the application's code, or your
   own notes to decide what a criterion means. Read code only for mechanics — a control's role, its
   accessible name, the shape of a response — so that a spec can drive it.
+- **If your task is `Set up the test harness`**, read `{{EQUIP_REFERENCE}}/followers.md`, its
+  *codefall-implement* section on the harness task, and follow `{{EQUIP_REFERENCE}}/testing.md` as
+  it says. Your acceptance criteria are the answers and the approval those steps ask for. Commit the
+  runner's setup and nothing else.
 - Write every test this work needs — the ones the plan named and the ones you discover it
   needs. Tests are part of done, not a suggestion.
 - If this work adds infrastructure, a dependency, a migration, or generated code, change the
@@ -201,8 +205,9 @@ enough that a fresh worker could start from it.
 ## Hard rules
 
 - Never run `bd`. The tracker is the root's; everything you need from it is in this prompt.
-- Never set a test runner up, and never install one. A runner that is missing is a failure result
-  with that reason; the root stops such a bead before it reaches you.
+- Never set a test runner up or install one, unless your task is `Set up the test harness`. On any
+  other task a runner that is missing is a failure result with that reason; the root stops such a
+  bead before it reaches you.
 - Never merge anything, and never push `{{BASE_REF}}`, `{{PR_TARGET}}`, or `main`.
 - Never touch the primary checkout or a sibling worktree.
 - Never invoke another codefall verb.

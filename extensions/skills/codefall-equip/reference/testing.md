@@ -311,8 +311,11 @@ per *Who is authoritative for what* in `../../../../.codefall/shared/workflow.md
 ## What the user owes
 
 **Setting a harness up is its own pull request**: the configuration, the dependency and its
-lockfile, the `update` revision, `test.runners`, and the Runners line, and nothing else. A task's
-pull request never carries harness setup, and no verb sets one up on the way to something else.
+lockfile, the `update` revision, `test.runners`, and the Runners line, and nothing else. A feature
+task's pull request never carries harness setup. Two other verbs follow this track, as
+`followers.md` says: `codefall-scaffold` in its own pull request, which is all setup, and
+`codefall-implement` on the harness task `codefall-plan` put in the graph, which has a pull request
+of its own.
 
 The first case comes afterwards, through `/codefall-implement`, from criteria `/codefall-plan`
 put in the bead.
@@ -326,6 +329,7 @@ The rules that hold for every track are in `../SKILL.md`. These hold for this on
 - **Refuse the `spec` modality where this version has no runner** — React Native, Tauri,
   Flutter — and say which modality remains.
 - **Names in settings, commands in `<root>/AGENTS.md`.** Never the other way around, and never both.
-- **A harness is equipped in its own pull request.** It never rides along in a task's.
+- **A harness is equipped in its own pull request**, or in scaffold's. It never rides along in a
+  feature task's.
 - **Cases are not this skill's.** An empty tree is what proves a harness; writing the first case is
   `/codefall-implement`.

@@ -40,8 +40,8 @@ Read each when its step says to; none is loaded up front.
 - `templates/plans/PLAN.md` — the document template. Read at step 7.
 - `reference/adrs.md` — when a plan writes an ADR, how it is numbered, and the template. Read at
   step 4 and step 7.
-- `reference/beads.md` — what gets created in Beads, the test case a bead's criteria name, the graph
-  file, the edge direction, and how to verify the graph. Read before step 9.
+- `reference/beads.md` — what gets created in Beads, a bead's test case, the harness task, and the
+  graph. Read at step 6 and before step 9.
 - `reference/bugs.md` — a fix for a bug: the report, reproducing it, the cause, the tier. Read at
   step 2 for a bug.
 - `reference/revising.md` — reconciling the graph when a plan changes after its beads exist, and
@@ -251,10 +251,10 @@ means one criterion says the declared `start` and `update` scripts were changed 
 
 **A task verified through the wired product carries a test case.** Its criteria name the case
 (`<area>/<slug>`), its modalities, and every criterion the case will hold, each cited in full or
-marked `derived`, per `reference/beads.md`. A gap the criteria expose in
-the spec is an appended criterion, offered at step 7 per [Upstream documents](#upstream-documents);
-`derived` is what it stays when the user declines. The case-file format is
-`../codefall-test/reference/case-file.md`.
+marked `derived`, per `reference/beads.md`. A gap the criteria expose in the spec is an appended
+criterion, offered at step 7 per *Upstream documents*, and stays `derived` when declined. The format
+is `../codefall-test/reference/case-file.md`. **When its surface has no declared runner, the harness
+task goes first**, per `reference/beads.md`.
 
 Write the staging table, then read the step 4 delivery judgment against it per
 `reference/increments.md`, said again only when the count changes it.
@@ -266,9 +266,8 @@ before anything is written**. Nothing lands unapproved.
 
 Say which conditional sections you left out and why.
 
-**Show the acceptance criteria of every task that carries a test case**, derived criteria included,
-and every spec or vision amendment. Approving the plan is the sign-off those need; nothing later
-asks for it.
+**Show the acceptance criteria of the harness task and of every task that carries a test case**,
+derived criteria included, and every spec or vision amendment. Approving the plan signs them off.
 
 Show the ADR too, if there is one; it ships `Accepted`.
 

@@ -37,7 +37,8 @@ Read each when its step says to; none is loaded up front.
   `../codefall-plan/reference/revising.md`, for a plan whose graph exists, which a fix never
   reaches.
 - `../codefall-implement/reference/done.md` — when a bead is done, where the verification commands
-  come from, and the test case written before the code. Read at step 2 and step 6. Names
+  come from, the test case written before the code, and what happens when there is no harness for it.
+  Read at steps 2, 3, and 6. Names
   `../../../.codefall/shared/check-cases.sh`.
 - `../codefall-implement/reference/beads.md` — the `bd` commands: session start, claim and close,
   discovered work, session end. Read at step 5.
@@ -121,9 +122,12 @@ test case and its criteria as that file says.
 Walk [the scope](#scope--one-bead-tier-0) out loud — "one component, no interface change, one bead,
 no ADR: a fix." Any failure is the exit.
 
-A bead whose criteria name a test case needs an equipped harness: `test=unequipped` names
-`/codefall-equip`, `test=undeclared` names `codefall project upgrade`, and the run stops. Never set
-a harness up.
+A bead whose criteria name a test case needs a harness. On `test=unequipped`, go by *A test case
+needs a harness* in `../codefall-implement/reference/done.md`, with the default branch as the base: a
+bead it does not start stops the run, naming what it names. `test=undeclared` names
+`codefall project upgrade` and stops. Never set a harness up, and never add the harness task: it
+would be a second bead. A bead that is itself the harness task is `/codefall-implement`'s; name that
+and stop.
 
 ### 4. The one confirmation
 

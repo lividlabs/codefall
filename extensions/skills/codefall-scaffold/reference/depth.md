@@ -51,8 +51,15 @@ Follow the profile rather than reaching for what you would reflexively pick for 
 Both code tiers also write the project's local-environment scripts, `start` and `update`, and
 declare them under `local` in `.codefall/project.json` when that file exists. The profile's depth
 notes say what `update` does for the language. `start` exits `0` with nothing to bring up, unless
-the profile's depth notes give it a service to start, and until a task adds one. The procedure is
-`codefall-equip`'s.
+the profile's depth notes give it a service to start, and until a task adds one.
+
+Both code tiers also set up the *test harness*, the runner for the project's test cases, on each
+surface that has one in this version. It is separate from the unit test runner in the list above.
+Playwright runs the cases of a browser front end, an Electron shell, or a Node HTTP API, and
+`go test` those of a Go surface. React Native, Tauri, and Flutter have no runner yet. It is part of
+the tier, so nothing is asked about it.
+
+The procedure for both is `codefall-equip`'s, in its followers reference. Docs only writes neither.
 
 ## The boundary-enforcement obligation
 
