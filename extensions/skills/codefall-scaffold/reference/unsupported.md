@@ -136,12 +136,14 @@ comes up.
   tier, write the manifest, and install each tool the person named with the stack's own package
   manager, never with a version written from memory. Write a tool's configuration from the
   person's answer or from the tool's own documentation, read in this run and linked in the ADR.
-  A file whose tool nobody named is not written.
+  A file whose tool nobody named is not written. When a named tool's documentation cannot be
+  reached, say so, name what you tried, and ask the person for the configuration or for the
+  pages. Do not write the configuration from memory: the file stays unwritten and the report
+  names it as owed.
 - **The local scripts**, as at any code tier, drafted from what this run wrote. The test harness
-  is set up only when the person named Playwright as a tool, per `codefall-equip`'s followers
-  reference: Playwright brings Node into the project, and scaffold installs no tool the person
-  did not name. Otherwise the report says the surface has no harness, and names
-  `/codefall-equip test` as what adds one.
+  is set up only when the person named its runner as a tool, which is the rule
+  `codefall-equip`'s followers reference gives for this kind of surface. Otherwise the report
+  says the surface has no harness, and names `/codefall-equip test` as what adds one.
 
 When the language's own toolchain is not on this machine, nothing can be installed or run. Write
 docs only for the surface, and say which tool was missing.

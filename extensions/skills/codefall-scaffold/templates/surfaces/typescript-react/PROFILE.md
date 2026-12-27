@@ -115,10 +115,10 @@ else.
 
 A backend in another language.
 
-A TypeScript surface on a library this profile has no notes for, such as a front end that is not
-React or a plugin for a host program, takes the language's rules alone. So does a TypeScript
-library built on nothing. *The language's rules, and the libraries'* below says which rules those
-are.
+A TypeScript surface that a host loads or a library renders, when this profile has no notes for
+it, takes the language's rules alone: a front end that is not React, or a plugin for a host
+program. So does a TypeScript surface that is itself a library. *The language's rules, and the
+libraries'* below says which rules those are.
 
 A shell or native module that carries **real domain logic** — heavy compute, native integrations with
 their own rules, security-sensitive work kept out of the JS thread — is a second surface, not wiring.
@@ -158,15 +158,23 @@ example: the compiler covers the facade rules outright, and only the layer rule 
 
 Shared ADR-BASE-01 through ADR-BASE-03 come from `templates/adrs/` and apply to every profile.
 ADR-BASE-03 is dropped only for a surface that could never be split into services at all — a CLI,
-a desktop or mobile app, a browser app with no server, a library — not for one that merely has no
-current plan to split.
+a desktop or mobile app, a browser app with no server, a library, a plugin — not for one that
+merely has no current plan to split.
 
 ## The language's rules, and the libraries'
 
 This profile holds rules for one language, TypeScript, and notes for the libraries it names: React
-on the DOM and on React Native, Next.js, and a Tauri or Electron shell that is only wiring. A
-surface in TypeScript on any other library, or on none, takes the language's rules alone, per the
-skill's `reference/library.md`.
+on the DOM and on React Native, Next.js, and a Tauri or Electron shell that is only wiring.
+
+**A surface of a kind this profile covers takes it whole, as before**: a backend, a service, a
+worker, or a command-line tool on Node, whatever it calls, and a React front end, whatever serves
+it. Nothing in this section changes what such a surface gets. A React front end on a framework
+this profile does not name, such as Remix, is still a React front end and keeps ADR-TS-02; only
+that framework is looked up.
+
+Two kinds of surface take the language's rules alone, per the skill's `reference/library.md`: one
+that a host loads or a library renders, when this profile has no notes for it, such as a plugin
+for a host program or a front end that is not React; and a surface that is itself a library.
 
 | Part | The language's | A library's |
 | --- | --- | --- |
@@ -179,34 +187,44 @@ ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a sec
 frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
 a backend.
 
-**A library that reaches no outside system drops ADR-TS-01.** It computes from its inputs alone,
-so it has nothing for a container to bind and no root to bind it in. Leave out Inversify,
-`reflect-metadata`, `experimentalDecorators` in the `tsconfig`, `application/types.ts`, the
-skeleton's DI section, and the container smoke test. A library that reaches a database, the
-network, the file system, or the clock keeps ADR-TS-01, and so does every app.
+**A surface that is itself a library, and reaches no outside system, drops ADR-TS-01.** It
+computes from its inputs alone, so it has nothing for a container to bind and no root to bind it
+in. Leave out Inversify, `reflect-metadata`, `experimentalDecorators` in the `tsconfig`,
+`application/types.ts`, and the container smoke test. One that reaches a database, the network,
+the file system, or the clock keeps ADR-TS-01. So does every program its own entry point starts.
 
-**A library has no composition root.** `src/index.ts` is the package's entry, and it exports from
-the component facades. ADR-TS-03's configuration gives it the `root` type, so it may import a
-component's `index.ts` and nothing deeper. A library that keeps ADR-TS-01 exports a
-`ContainerModule`, as that ADR says, for the root of the app that imports it.
+**A surface that is itself a library has no composition root.** `src/index.ts` is the package's
+entry, and it exports from the component facades. ADR-TS-03's configuration gives it the `root`
+type, so it may import a component's `index.ts` and nothing deeper. One that keeps ADR-TS-01
+exports a `ContainerModule`, as that ADR says, for the root of the app that imports it.
+
+**In the skeleton**, such a surface also deletes the DI section when it drops ADR-TS-01, with the
+link to that ADR, and the Layer rules line about controllers and handlers, which it has none of.
+It drops ADR-BASE-03 and the Extraction readiness section, as a plugin does: neither can ever be
+split into services.
 
 **ADR-TS-03 loses nothing.** Its `eslint.config.mjs` is taken as written on every TypeScript
 surface, with all five rules. `innerPackages` keeps its starting entries: it is the project's own
 list, and a name on it installs nothing.
 
-**What these notes do not give is looked up or asked, never written from memory**: how a library
-that ships compiled code is built and published, or a runtime other than Node.
+**A fact these notes do not give is looked up or asked, never written from memory**: what a host
+requires, or how a runtime other than Node runs the code. A tool they owe and do not name is the
+run's to pick, as *Depth notes* says.
 
-Run once without React or dependency injection, on 2026-12-27: a library with no dependencies, at
-the project files tier, with npm. The formatter and the test runner in that run were Prettier and
-Vitest, and this profile names neither. Not run: a surface on a library with no notes past the
-confirmation, and the runnable skeleton.
+Run once without React or dependency injection, on 2026-12-27: a surface that is itself a
+library, with no dependencies, at the project files tier, with npm. Not run: a surface on a
+library with no notes past the confirmation, and the runnable skeleton.
 
 ## Depth notes
 
 Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsconfig` with
 `experimentalDecorators`, ESLint including the `eslint-plugin-boundaries` rules, formatter, test
 runner, and CI running all of it.
+
+**This profile owes a formatter, a test runner, and the rest of the `tsconfig`, and names none of
+them.** The run picks each, as it always has. It says in its report which it picked and why, and
+the person can change any of them: a reversible choice with a reason is applied and reported, not
+asked. No ADR records the pick, and it is not a house default.
 
 **Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
 stack in particular, so it does not keep the installed packages out of a commit. Append
@@ -228,15 +246,17 @@ two deliberate imports that `eslint` must report: `react` from a `domain/` file,
 with nothing under `src/`, three of them fail until the tier does these:
 
 - `tsc --noEmit` stops with `TS18003`, because `include` matches no file. Write one file directly
-  in `src/` that holds `export {};`: the package's entry on a library, the file the composition
-  root will be otherwise.
+  in `src/` that holds `export {};`: the package's entry on a surface that is itself a library,
+  the file the composition root will be otherwise.
 - The test runner exits non-zero when it finds no test file. Give the test script the runner's
   flag for that, such as Vitest's `--passWithNoTests`.
 - The formatter's check reports files codefall wrote: the ADRs under `docs/`, which are copied as
   their templates have them, `.codefall/scaffold.json`, and `AGENTS.md`. Keep the formatter off
   what codefall writes, in its ignore file: `docs/`, `.codefall/`, the harness directories `init`
-  installed, `.beads/`, `AGENTS.md`, and `CLAUDE.md`. Do not reformat any of them. A reformatted
-  ADR no longer matches its template, and `init` owns its sections of `AGENTS.md`.
+  installed, `.beads/`, the Markdown files under the testing root that `test.dir` names in
+  `.codefall/project.json`, `AGENTS.md`, and `CLAUDE.md`. Do not reformat any of them. A
+  reformatted ADR no longer matches its template, and `init` owns its sections of `AGENTS.md` and
+  what it wrote under the testing root.
 
 **Prove the boundary rules on a throwaway component**, since this tier writes none: two component
 folders with their layers and a shared module, each import pointing at a file that exists. The

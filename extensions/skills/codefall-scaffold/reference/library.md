@@ -1,13 +1,21 @@
-# A language's rules on a library with no notes, or on none
+# A language's rules on a library with no notes, and on a surface that is itself a library
 
-What scaffold does for a surface whose language has a profile and whose library has no notes in
-that profile, and for a surface built on no library at all. Read at step 1, when `catalog.md`'s
-second or third case applies, and follow it to step 7. ADR-017.2 in codefall's repository records
-the decision.
+What scaffold does for a surface whose language has a profile, when a host or a rendering library
+the profile has no notes for is what the surface is built on, and when the surface is itself a
+library. Read at step 1, when `catalog.md`'s second or third case applies, and follow it to step
+7. ADR-017.2 in codefall's repository records the decision.
 
-This path has been run twice, both in TypeScript: a library with no dependencies, to the project
-files tier, and a NodeBB plugin, as far as the confirmation. No Go or Dart surface has been run on
-it.
+A surface of a kind its profile covers does not come here: a service, a worker, a command-line
+tool, a React front end. It takes its profile whole, as before. One exception reads part of this
+file: a covered front end on a framework the profile does not name, such as Remix. It keeps its
+profile whole, and follows only [Look the library up](#look-the-library-up),
+[Where the library's files sit](#where-the-librarys-files-sit),
+[Show how it fits, and confirm](#show-how-it-fits-and-confirm), and the project ADR, for that
+framework.
+
+This path has been run twice, both in TypeScript: a surface that is itself a library, with no
+dependencies, to the project files tier, and a NodeBB plugin, as far as the confirmation. No Go or
+Dart surface has been run on it.
 
 ## Contents
 
@@ -15,7 +23,7 @@ it.
 - [Look the library up](#look-the-library-up)
 - [Where the library's files sit](#where-the-librarys-files-sit)
 - [Show how it fits, and confirm](#show-how-it-fits-and-confirm)
-- [No library](#no-library)
+- [A surface that is itself a library](#a-surface-that-is-itself-a-library)
 - [What gets written](#what-gets-written)
 - [Verify](#verify)
 
@@ -23,19 +31,25 @@ it.
 
 Each `PROFILE.md` has a section, *The language's rules, and the libraries'*, that names which of
 its ADRs, skeleton sections, and depth notes hold for every surface in the language. Use those as
-they are written. Leave out the parts it gives to a library the surface is not built on: drop that
-ADR, delete that block from the skeleton, and ask none of that library's interview questions.
+they are written. Leave out the parts it gives to a library the surface does not use: drop that
+ADR, delete that block from the skeleton, and ask none of that library's interview questions. A
+library the catalog names keeps its notes wherever the surface does use it, by the profile's own
+condition: a Go plugin that answers HTTP still takes ADR-GO-04.
 
 An ADR is emitted whole or not at all, so that its hash still matches its template. A language ADR
 may hold a paragraph about a library, as ADR-TS-01 does about Next.js. That paragraph has nothing
 to act on here, as on a TypeScript backend today. An emitted ADR may also name one that was left
 out, as ADR-BASE-02 names ADR-BASE-03 on a surface that can never be split. The name stays.
 
-**Nothing is written from what you know about the language or the library.** A language's rules
-come from its profile. A library's facts come from that library's own documentation, read in this
-run and linked. When a project file needs something neither gives, such as a build setting or a
-command the profile states only for another toolchain, look it up in the language's own
-documentation the same way, or ask the person.
+**No decision an ADR records, and no fact about the language or the library, is written from what
+you know.** A language's rules come from its profile. A library's facts come from that library's
+own documentation, read in this run and linked. A fact about the language that the profile states
+only for another toolchain, such as which command runs the tests, is looked up in the language's
+own documentation the same way, or asked.
+
+A tool the profile owes and does not name is a different thing, and nothing here changes it. The
+run picks one, says which and why in its report, and the person can change it: a reversible
+choice with a reason is applied and reported, as in every verb.
 
 ## Look the library up
 
@@ -46,7 +60,7 @@ profile would have held about the library, and stop when you have them:
 
 | Fact | What to find |
 | --- | --- |
-| Is it built on | Whether the library loads the project's code or requires files of its own. When it does neither, the code only calls it: say so, and match the surface as built on no library |
+| What it is | Whether the library loads the project's code, renders it, or requires files of its own, and whether it is itself built on a library the catalog names. When the documentation shows that the project's own entry point starts the program and only calls the library, say so, look up nothing more, and match the surface by the catalog again |
 | Required files | Each file the library requires, its name, where it must be, and what it holds |
 | Loading | Which file the library loads or starts, when, and what it calls in that file |
 | Testing | How the library's documentation says code built on it is tested, and how it is run locally |
@@ -115,20 +129,21 @@ Each row is a fact from a source, placed by the rules above. None is a recommend
 has no stance on a library it has no notes for, and step 3's rule still holds. A correction from
 the person replaces a finding, and the ADR says it came from them.
 
-## No library
+## A surface that is itself a library
 
-A surface built on no library has nothing to look up. Use the profile's language rules, and leave
-out what has nothing to act on. A TypeScript service on Node and a Go command-line tool are
-already this case, and they get what they got before. Two gates decide the rest, and each
-`PROFILE.md` says what its own files lose:
+A surface that is itself a library has nothing to look up: nothing starts it, and other code
+imports it. Use the profile's language rules, and leave out what has nothing to act on. A program
+that its own entry point starts is not this case, whatever it reaches: a service and a
+command-line tool take their profile whole. Two gates decide what is left out, and each
+`PROFILE.md` says what its own files and its skeleton lose:
 
-- **Dependency injection needs an outside system to bind and a root to bind it in.** A library
-  that reaches no outside system, and computes from its inputs alone, has neither. It drops the
-  profile's dependency-injection ADR, the container, and the skeleton's section for it. An app
-  keeps the ADR, as before, and so does a library that reaches an outside system.
-- **A composition root needs an app.** A library has none. Its entry file takes that place in the
-  layout and exports from the component facades. A library with gateways hands its bindings to
-  the root of the app that imports it, the way its `PROFILE.md` says.
+- **Dependency injection needs an outside system to bind and a root to bind it in.** A surface
+  that is itself a library, and computes from its inputs alone, has neither. It drops the
+  profile's dependency-injection ADR, the container, and the skeleton's section for it. One that
+  reaches an outside system keeps the ADR.
+- **A composition root needs an app.** A surface that is itself a library has none. Its entry file
+  takes that place in the layout and exports from the component facades. With gateways, it hands
+  its bindings to the root of the app that imports it, the way its `PROFILE.md` says.
 
 Boundary enforcement loses nothing. The profile's configuration is written as its ADR gives it,
 with all five rules.
@@ -136,33 +151,34 @@ with all five rules.
 Say what you left out, in the one message above, and take a yes. A dependency-injection ADR that
 no surface in the project takes is recorded as declined, per `provenance.md`, so
 `codefall-upgrade` does not offer it until the person runs it with `adopt`. That is what they do
-the day the library gains an outside system.
+the day the surface gains an outside system.
 
 ## What gets written
 
 - **The inherited ADRs**: the stack-agnostic ones, by step 4's gates, and the profile's language
   ADRs that were not left out. A plugin that runs inside its host's process can never be split
-  into services, so it drops ADR-BASE-03 as a library does.
+  into services, so it drops ADR-BASE-03 as a surface that is itself a library does.
 - **One project ADR for the library**, from `../templates/adrs/TEMPLATE.md`, numbered after the
   seam ADR when there is one. Its Context says that codefall has no notes for the library, which
   profile's language rules the surface uses, and which version the findings hold for. Its Decision
   states the confirmed findings and where each file sits. Its Related section links every source.
   A choice the person made between ways the documentation offers takes an ADR of its own. Each is
-  Accepted and dated, and the confirmation above is its showing. A surface on no library gets no
-  project ADR from this path.
+  Accepted and dated, and the confirmation above is its showing. A surface that is itself a
+  library gets no project ADR from this path.
 - **A scoped `AGENTS.md`** from the profile's skeleton, with the library's blocks deleted, the
   sections for what was left out deleted, and the project ADR linked. Its Gotchas say what was
   left out, and what the person does the day that changes.
 - **Provenance**: the profile under `profiles`, and the surface under `languageRules`, per
-  `provenance.md`.
+  `provenance.md`. A covered front end that only had a framework looked up gets no such entry: it
+  took its profile whole, and its project ADR is listed under `adrs`.
 - **The depth step 3 settled**, by `depth.md`'s default. The code tiers follow the profile's depth
   notes for the language, plus the files the library requires, each written from its finding.
   Install the library the way its documentation says, with the package manager, when the project
   files need it.
 - **The test harness**, per `../../codefall-equip/reference/followers.md`, by what the surface is.
-  The surface table it follows lists no plugin and no library, so those get no runner, except a Go
-  library, which takes `go test` as every Go surface does. A front end in a browser takes
-  Playwright whatever library it is built on. The report says which surface got none, and what the
+  The surface table it follows lists no plugin and no library, so those get no runner, except a
+  Go surface that is itself a library, which takes `go test` as every Go surface does. A front end
+  in a browser takes Playwright whatever library renders it. The report says which surface got none, and what the
   library's documentation said about testing.
 
 ## Verify

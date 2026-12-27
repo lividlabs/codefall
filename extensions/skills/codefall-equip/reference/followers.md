@@ -51,6 +51,10 @@ branch and the report are scaffold's.
 - **A surface with no runner in this version gets none**: React Native, Tauri, Flutter, and any
   surface the table does not list. The report says so, and for the three named that agentic cases
   still run where `codefall-test` has a driver.
+- **A surface in a language codefall has no profile for gets a runner only when the person named
+  it as a tool.** Scaffold installs nothing they did not name for such a surface, and Playwright
+  would bring Node into a project that has none. Where they named none, write no harness for that
+  surface, say so in the report, and name `/codefall-equip test` as what adds one.
 - **No testing root declared** means there is nothing to point a runner at. Write no harness, and
   name `/codefall-equip test` as owed once the root is declared: by `codefall project init` when
   there is no `.codefall/project.json`, by `codefall project upgrade` when the file has no `test`

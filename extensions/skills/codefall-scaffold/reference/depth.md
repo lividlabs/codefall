@@ -59,7 +59,8 @@ Both code tiers also set up the *test harness*, the runner for the project's tes
 surface that has one in this version. It is separate from the unit test runner in the list above.
 Playwright runs the cases of a browser front end, an Electron shell, or a Node HTTP API, and
 `go test` those of a Go surface. React Native, Tauri, and Flutter have no runner yet. It is part of
-the tier, so nothing is asked about it.
+the tier, so nothing is asked about it. One kind of surface is the exception: in a language
+codefall has no profile for, a surface gets a runner only when the person named it as a tool.
 
 The procedure for both is `codefall-equip`'s, in its followers reference. Docs only writes neither.
 

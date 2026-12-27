@@ -112,21 +112,20 @@ and `flutter create` ships every platform directory with code in it.
 
 ## Matching a surface: four cases
 
-A *stack* is a language plus what the surface is built on: a framework, a server that hosts it, or
-a library. A surface can also be built on nothing, as a library that is the project itself is,
-such as an odds calculator.
+A *stack* is a language plus what the surface is built on: a framework, a host that loads it, or a
+library. A surface can also be a library itself, as an odds calculator is.
 
 A profile holds two kinds of rules. Its *language rules* hold for every surface written in its
 language. Its *library notes* hold for a library the table above names, and for no other. Each
 `PROFILE.md` says which of its parts are which.
 
-Match the language first, then what the surface is built on:
+Match the language first, then what the surface is:
 
-| The language | What the surface is built on | What scaffold does |
+| The language | The surface | What scaffold does |
 | --- | --- | --- |
-| A supported profile has it | A library that profile has notes for | Applies the profile whole, as before |
-| A supported profile has it | A library that profile has no notes for | Uses the profile's language rules, looks the library up in its own documentation, and writes the project once the person confirms how it fits. Follow `library.md` |
-| A supported profile has it | Nothing | Uses the profile's language rules and leaves out the parts with nothing to act on. Follow `library.md` |
+| A supported profile has it | A kind the profile covers, by the table above | Applies the profile whole, as before: the same ADRs and the same questions |
+| A supported profile has it | Loaded by a host, or rendered by a library, that the profile has no notes for | Uses the profile's language rules, looks that library up in its own documentation, and writes the project once the person confirms how it fits. Follow `library.md` |
+| A supported profile has it | Itself a library: nothing starts it, and other code imports it | Uses the profile's language rules and leaves out the parts with nothing to act on. Follow `library.md` |
 | No supported profile has it | Anything | Asks the person to describe the stack, then writes the project from their answers. Follow `unsupported.md` |
 
 **The language decides the profile, and the library never does.** "A TypeScript plugin for NodeBB"
@@ -134,25 +133,59 @@ is TypeScript, so it takes `typescript-react`'s language rules. It is not sent t
 because NodeBB is unknown, and it does not get React's notes because the profile is named for
 React.
 
+**A kind the profile covers gets the profile whole.** Nothing in the other three cases changes it.
+Its conditional ADRs follow what the surface does, as its `PROFILE.md` says: a Go API with a
+PostgreSQL database takes ADR-GO-04 and ADR-GO-05, and a TypeScript backend skips ADR-TS-02. Such
+a surface is not recorded under `languageRules`, gets no extra confirmation, and has no library
+it calls looked up.
+
+**What the surface is turns on who starts the program**, and the description says which:
+
+| Who starts it | The kinds of surface | The case |
+| --- | --- | --- |
+| The project's own entry point | A service, an API, a worker, a daemon, a command-line tool | The first, in Go and in TypeScript, whose profiles cover these kinds. A server that answers requests is a service, whatever the library it uses calls itself |
+| A browser or a device, which renders it | A front end, a mobile or desktop app | The first when the catalog names the library that renders it: React, or Flutter. The second when it names none: Vue, Svelte |
+| A host program, which loads the project's code | A plugin, an extension, a theme, or a module for that host; an app on a framework that owns the entry point and loads the project's files by its own layout | The second when the profile has no notes for the host. The first when it has, as for Next.js |
+| Nothing | A library that other code imports | The third |
+
+**A service, a worker, or a command-line tool in a profile's language is never looked up for a
+library it calls.** A web framework such as Express, a router, an ORM that keeps a schema file, a
+database driver, and a queue client are all called from the project's own entry point. Each is
+delivery in `presentation/` or a gateway implementation in `infrastructure/` (ADR-BASE-01). A
+library the profile has notes for brings them by the profile's own condition. For any other, the
+project records its choice in an ADR of its own when it makes one, as the `go` profile says.
+
 **A library has notes only when the table names it.** A library you know well has none, and
 neither does one that is "basically the same as" a named one: Preact is not React. Without notes,
 nothing the profile gives to its named library applies: for TypeScript on NodeBB, no ADR-TS-02, no
 topology question, and no `<frontend only>` block. Where a profile says one of its libraries may
 be exchanged for another, as `go` does for its router, follow the profile.
 
-**What a surface is built on is the library that loads its code or requires files of its own**: a
-framework, a host it plugs into, a platform with a manifest. "A plugin for NodeBB" and "a Vue app"
-say so. A library the code only calls is not what the surface is built on. A router, a database
-driver, and a queue client are delivery in `presentation/` or a gateway implementation in
-`infrastructure/` (ADR-BASE-01). The surface is matched without one, and the project records its
-choice in an ADR of its own when it makes one. When the description does not say which a library
-is, look it up per `library.md`: its documentation says whether it loads the code or requires
-files, and that is the first finding.
+**A surface on two libraries takes the notes of each one the table names, and only a library with
+none is looked up.** A Remix app and an Expo app are rendered by React, so each is a React front
+end: the first case, the profile whole, ADR-TS-02 kept. Remix or Expo is then looked up per
+`library.md` for the files it requires, and gets a project ADR. Say that the framework is built on
+React when you confirm the match, and let the lookup's first fact check it. A Tauri app in Svelte
+keeps the profile's notes on a shell that is only wiring. Svelte renders it, so it is the second
+case, and Svelte is looked up.
+
+**Only a library the person named is looked up.** A build tool or a package the description does
+not name is not searched for.
+
+**A Dart server or command-line tool is the one kind no profile covers in a language a profile
+has.** `dart-flutter` covers Flutter apps and nothing else. Such a surface takes Dart's language
+rules per `library.md`, as the second case does, with no host to look up and its composition root
+kept.
 
 Say which case each surface fell in when you confirm the match, in a line: "This is TypeScript on
 NodeBB. I have rules for TypeScript and no notes for NodeBB, so I will use the TypeScript rules
 and read NodeBB's documentation for how a plugin is laid out."
 
-A case this table did not foresee is decided from what the cases are for: a language's rules are
-used wherever codefall has them, and nothing is written from what the run knows about a stack. Say
-what you decided and carry on.
+**When the person answers "None of these"**, ask which language the surface is written in and
+what it is built on, and match again by this table. Only a language no supported profile has
+reaches `unsupported.md`.
+
+A surface this table did not foresee is decided from what the cases are for: a kind a profile
+covers is handled as it always was, a language's rules are used wherever codefall has them, and
+no decision or fact about a stack is written from what the run knows. Say what you decided and
+carry on.

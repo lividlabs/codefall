@@ -35,10 +35,12 @@ it lies about history rather than changing a setting. Read at step 4.
 - `profiles` — the supported profiles matched, one per surface that matched one, whole or by its
   language alone.
 - `languageRules` — one entry per surface that takes a profile's language rules alone, keyed by
-  the surface's name, per `library.md`. `profile` names the profile, which `profiles` lists too.
-  `library` is the library the surface is built on, as the person named it, with the version the
-  findings hold for. `adrs` lists the project ADRs that record the library. A surface built on no
-  library has neither `library` nor `adrs`. Omitted when no surface is matched this way.
+  the surface's name, per `library.md`: one built on a host or a rendering library the profile has
+  no notes for, and one that is itself a library. `profile` names the profile, which `profiles`
+  lists too. `library` is the library the surface is built on, as the person named it, with the
+  version the findings hold for. `adrs` lists the project ADRs that record the library. A surface
+  that is itself a library has neither `library` nor `adrs`. A surface of a kind its profile
+  covers is never listed here, whatever it calls. Omitted when no surface is matched this way.
 - `ownStack` — one entry per surface on the project's own stack, keyed by the surface's name, with
   the stack as the person named it and the project ADRs that record it, per `unsupported.md`.
   Omitted when no surface is on its own stack.
@@ -54,7 +56,7 @@ it lies about history rather than changing a setting. Read at step 4.
   `codefall-upgrade` does not offer it again until it is run with `adopt`. `codefall-upgrade`
   writes it. This skill writes an entry in one case: a profile's language ADR that the person
   confirmed leaving out and that no surface in the project takes, such as dependency injection
-  on a library that reaches no outside system, per `library.md`. A file that holds `declined` and
+  on a surface that is itself a library and reaches no outside system, per `library.md`. A file that holds `declined` and
   no `adrs` belongs to a project that was never scaffolded.
 
 ## `amended` and `sha256`
@@ -63,10 +65,13 @@ it lies about history rather than changing a setting. Read at step 4.
 catches an ADR hand-edited after scaffolding. Together they separate *untouched*, *amended during
 the interview*, and *edited since*; only the first is safe for a later tool to update automatically.
 
-A project ADR, `ADR-NNN`, is listed under `adrs` like any other, with `amended` false. Its
-identifier is what tells it from an inherited one: no template stands behind an `ADR-NNN`, so
-`codefall-upgrade` never compares or supersedes it. `languageRules` and `ownStack` say which
-surface each belongs to.
+A project ADR this version writes, `ADR-NNN`, is listed under `adrs` like any other, with
+`amended` false. No template stands behind one, so `codefall-upgrade` never compares or
+supersedes it. An inherited ADR this version writes carries a prefix, `ADR-BASE-` or a profile's.
+A project scaffolded by 0.2.x holds inherited ADRs under plain numbers, such as
+`ADR-003-dependency-injection.md`, and `codefall-upgrade`'s lineage is what tells those from a
+project's own. `languageRules` and `ownStack` say which surface a project ADR records, where one
+of them lists it.
 
 **Never invent a hash.** Compute it with `shasum -a 256 <file>` after the file is written.
 

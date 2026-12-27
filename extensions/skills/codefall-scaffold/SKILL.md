@@ -35,10 +35,10 @@ Read each when its step says to; none is loaded up front.
   catalog, the four cases a surface is matched by, and consulting before the stack question. Read
   at step 1, before the stack question. Names `../../../.codefall/shared/running-agents.md`, `../../../.codefall/shared/run-agent.sh`,
   `../../../.codefall/shared/consult-prompt.md`, `../../../.codefall/shared/consult.schema.json`.
-- `reference/library.md` — a language's rules on a library its profile has no notes for, or on
-  none. Read at step 1 when the catalog sends a surface there.
-- `reference/unsupported.md` — a surface in a language no profile has. Read at step 1 when the
-  catalog sends a surface there. Names `../../../.codefall/shared/workflow.md`.
+- `reference/library.md` — a language's rules on a library its profile has no notes for, or on a
+  surface that is itself a library. Read at step 1, when the catalog says so.
+- `reference/unsupported.md` — a surface in a language no profile has. Read at step 1, when the
+  catalog says so. Names `../../../.codefall/shared/workflow.md`.
 - `reference/provenance.md` — the shape and fields of `.codefall/scaffold.json`, and the lines the
   decision log gets. Read at step 4.
 - `reference/depth.md` — the default depth, what each emits, and the boundary obligation. Read at
@@ -174,10 +174,10 @@ surface catalog, each with its one-line cover, and **None of these**.
 holds files that could answer it, consult once first, per `reference/catalog.md`, and fold the
 answer in as the proposed option; the user still picks.
 
-**Match the language, then what the surface is built on**, by the catalog's four cases. A language
-a profile has, on a library it has no notes for or on none, follows `reference/library.md`. A
-language no profile has, which "None of these" also reaches, follows `reference/unsupported.md`.
-Either runs from here to step 7.
+**Match the language, then what the surface is**, by the catalog's four cases. A kind the profile
+covers takes it whole, as before. A host or renderer with no notes, or a surface that is itself a
+library, follows `reference/library.md`; a language no profile has, `reference/unsupported.md`;
+each to step 7. After "None of these", ask the language and match again.
 
 With more than one surface, ask once per surface, each with the same options.
 
@@ -265,7 +265,7 @@ Branch first, per `../../../.codefall/shared/landing.md` — `scaffold/<project-
   do not apply: a surface matched by its language alone takes that profile's language ADRs only, a
   backend-only project has no use for `ADR-TS-02`, and a surface that could never be
   split into services at all — a CLI, a desktop or mobile app, a browser app with no server, a
-  library — has no use for
+  library, a plugin — has no use for
   `ADR-BASE-03`. That gate is about the surface, not its layout; having no *current* plan to split an
   extractable backend is not a reason to drop it.
 - `.codefall/scaffold.json` — **provenance**, per `reference/provenance.md`. Written every time, at
@@ -331,9 +331,9 @@ link resolves.
   the decision log's Parking lot.
 - **Every project takes package-by-component.** Names decide folder names, and a project with none
   starts with no component folder.
-- **Never show or improvise a profile that is not supported.** A language's rules come from its
-  profile, a library's facts from its documentation read in this run, and an unknown language's
-  decisions from the person. None comes from what the run knows.
+- **Never show or improvise a profile that is not supported.** What an ADR decides, and a fact
+  about a language or a library, comes from a profile, from documentation read in this run, or
+  from the person, never from what the run knows.
 - **A consult proposes a profile; the user picks it.** Only when the description left it open.
 - **Recommend only what an ADR supports.** Where Codefall has no stance, present the options flat.
 - **The inherited ADRs ship Accepted.** Amend only when the interview requires it, and report every

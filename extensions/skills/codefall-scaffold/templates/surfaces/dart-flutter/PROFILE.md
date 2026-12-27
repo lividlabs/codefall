@@ -115,37 +115,61 @@ case that gate names. The skeleton carries no link to it and no extraction-readi
 ## The language's rules, and the libraries'
 
 This profile holds rules for one language, Dart, and notes for one library, Flutter. Most of it
-is Flutter's. A Dart surface with no Flutter dependency takes the language's rules alone, per the
-skill's `reference/library.md`, and they are few:
+is Flutter's.
+
+**A Flutter app takes this profile whole, as before.** Nothing in this section changes what it
+gets.
+
+A Dart surface with no Flutter dependency takes the language's rules alone, per the skill's
+`reference/library.md`: a server or a command-line tool, which no part of this profile covers, a
+surface a host loads, and a surface that is itself a library, which Dart calls a package. The
+language's rules are few:
 
 | Part | The language's | Flutter's |
 | --- | --- | --- |
 | ADRs | ADR-DART-03, and ADR-DART-01 less its locator boundary | ADR-DART-02, and ADR-DART-01's locator boundary, which names a Riverpod bridge and `runApp` |
-| This file | Visibility model | Platform code, the Layout as an app's, every command in the depth notes, `flutter_lints`, `riverpod_lint`, and `flutter_test` |
+| This file | Visibility model | Platform code, the Layout as an app's, the `flutter` commands in the depth notes, `flutter_lints`, `riverpod_lint`, and `flutter_test` |
 | The skeleton | Structure, Layer rules, DI less its bridge provider, Enforcement, Workflow | State, Network and models, and each `flutter` command |
 | The interview | — | The state-management override |
 
-**The depth notes give no toolchain for Dart without Flutter.** Every command in them is a
-`flutter` command, and the lint sets and the test runner are Flutter's. Do not turn one into a
-`dart` command from memory. Look up the manifest, the lint set, the test runner, and the commands
-for a package with no Flutter dependency in Dart's own documentation, as a library's facts are
-looked up, and confirm them with the person.
+**The depth notes give no toolchain for Dart without Flutter.** The commands that fetch packages,
+analyze, and test are `flutter` commands, and the lint sets and the test runner are Flutter's.
+`dart run build_runner` and `dart run import_lint` are the two that are not. Do not turn a
+`flutter` command into a `dart` one from memory. Look up the manifest, the lint set, the test
+runner, and the commands for a package with no Flutter dependency in Dart's own documentation, as
+a library's facts are looked up, and confirm them with the person.
 
 **ADR-DART-03 keeps its five rules.** Rule 5 takes one `inner_rings_not_<package>` rule for each
 forbidden package the project depends on, so the rules for `package:flutter`, `flutter_riverpod`,
 `riverpod_annotation`, and `go_router` are left out with nothing to forbid.
 
-**A package that reaches no outside system drops ADR-DART-01**, with `get_it` and `injectable`.
-It computes from its inputs alone, so it has nothing for a container to bind and no root to bind
-it in. An app keeps the ADR.
+**A surface that is itself a library, and reaches no outside system, drops ADR-DART-01**, with
+`get_it` and `injectable`. It computes from its inputs alone, so it has nothing for a container
+to bind and no root to bind it in. A program its own `main` starts keeps the ADR.
 
-**A package has no composition root**, so no `lib/main.dart` and no `lib/app/`. Its entry is the
-library file under `lib/` that exports from the component facades. ADR-DART-01 does not say how a
-package that keeps its bindings hands them to the app that imports it. Look that up in
-`injectable`'s own documentation, or ask the person.
+**A surface that is itself a library has no composition root**, so no `lib/main.dart` and no
+`lib/app/`. Its entry is the library file under `lib/` that exports from the component facades.
+ADR-DART-01 does not say how a package that keeps its bindings hands them to the app that imports
+it. Look that up in `injectable`'s own documentation, or ask the person.
+
+**In the skeleton**, a surface with no Flutter dependency changes these lines:
+
+| Section | Line | What happens to it |
+| --- | --- | --- |
+| Applicable ADRs | The ADR-DART-02 link | Deleted. The ADR-DART-01 link too, when that ADR is dropped |
+| Structure | "App wiring under `lib/app/`", naming `injection.dart`, `router.dart`, and `lib/main.dart` | Deleted on a surface that is itself a library, and replaced by its entry file. Rewritten without `router.dart` otherwise |
+| Layer rules | The packages `domain/` and `application/` may not import | Rewritten to name only the forbidden packages the project depends on. The `package:injectable` exception is deleted when ADR-DART-01 is dropped |
+| Layer rules | "Widgets and notifiers are thin" | Deleted |
+| DI | The bridge provider, and the line about notifier and widget tests | Deleted. The whole section, when ADR-DART-01 is dropped |
+| State; Network and models | Both sections | Deleted |
+| Enforcement; Workflow | Each `flutter` command | Rewritten with the command that was looked up |
+| Gotchas | The `GetIt.I` note | Deleted when ADR-DART-01 is dropped |
 
 Not run: no Dart surface has been scaffolded without Flutter. `import_lint` was run with the
-Flutter SDK only, and whether it runs under the Dart SDK alone is not known.
+Flutter SDK only, and whether it runs under the Dart SDK alone is not known. Whether the project
+files tier passes its commands on a package with no source has not been run either, with Flutter
+or without. `flutter test` is the command to check first: a test runner that finds no test is
+what failed in TypeScript and in Go.
 
 ## Depth notes
 

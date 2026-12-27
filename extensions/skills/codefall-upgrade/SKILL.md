@@ -176,11 +176,11 @@ is unverifiable, and unverifiable is edited.
 First fix the **applicable set** — which templates this project should have. Profiles and
 decisions come from `scaffold.json` when present, from which profile's ADRs are on disk otherwise,
 and from step 2's detection for adoption. A surface under `ownStack` takes only the
-stack-agnostic templates; one matched by language alone, which `languageRules` records, adds its
-`PROFILE.md`'s language ADRs. Apply `codefall-scaffold`'s gates, not your own: a surface that can
-never be split skips ADR-BASE-03, a backend-only project ADR-TS-02, a Go surface ADR-GO-04 with
-no HTTP and ADR-GO-05 with no database. If a gate can't be answered from the project, ask once,
-batched with step 5's question.
+stack-agnostic templates; one matched by its language alone follows
+`reference/language-rules.md`, at adoption too. Apply `codefall-scaffold`'s gates, not your own:
+a surface that can never be split skips ADR-BASE-03, a backend-only project ADR-TS-02, a Go
+surface ADR-GO-04 with no HTTP and ADR-GO-05 with no database. If a gate can't be answered from
+the project, ask once, batched with step 5's question.
 
 Then classify every difference:
 

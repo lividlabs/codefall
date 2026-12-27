@@ -12,7 +12,7 @@ file it is written by this verb and never hand-edited.
 
 `codefall-scaffold` writes an entry too, in one case: a profile's language ADR that the person
 confirmed leaving out and that no surface in the project takes, such as dependency injection on a
-library that reaches no outside system. It is read like any other entry, and `adopt` offers the
+surface that is itself a library and reaches no outside system. It is read like any other entry, and `adopt` offers the
 template again, which is what the person asks for the day that surface gains an outside system.
 
 A decline is by template id. A template the extension adds after the decline is not on the list and
