@@ -66,7 +66,7 @@ export const STEPS: Step[] = [
     verb: "specify",
     skill: "/codefall-specify",
     argument: (dir) => findId(dir, "visions", "VISION", "VISION-001"),
-    simulatorNotes: `This is the spec interview. Yes, work from the vision. Aim for three requirements: adding a pair, finishing one task and forfeiting its rival, and the Forfeits page. You have no mockups; ask the agent to make them, and you want the main page full and empty and the Forfeits page full and empty, no loading or error drawings. Answer failure questions from the brief. Confirm the recap and the document when they carry the five rules. Ready, not Draft. Never ask to merge anything.`,
+    simulatorNotes: `This is the spec interview. Yes, work from the vision. Aim for three requirements: adding a pair, finishing one task and forfeiting its rival, and the Forfeits page. You have no mockups; ask the agent to make them, and you want the main page full and empty and the Forfeits page full and empty, no loading or error drawings. Answer failure questions from the brief. The recap is not a question; correct it only when a rule is missing or wrong. Confirm the document when it carries the five rules. Ready, not Draft. Never ask to merge anything.`,
     after: { kind: "label-and-wait", prefix: "spec/" },
   },
   {

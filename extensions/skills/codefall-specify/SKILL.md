@@ -35,7 +35,8 @@ Read each at the step named; none is loaded up front.
 
 - `reference/starting-point.md` — the argument, a vision's unwritten specs, amending it. Step 2.
 - `reference/interview.md` — when to suggest an answer, vague answers, design concerns to flag,
-  the mockup as an interview instrument, the lookup offer, cohesion and splitting. Steps 5 and 7.
+  the mockup as an interview instrument, the lookup offer, cohesion and splitting, the recap.
+  Steps 5, 7, and 9.
 - `reference/audit.md` — the surfaces to audit and what to ask about each. Step 6.
 - `reference/engineering-review.md` — the subagent that reads the draft as an engineer: what it
   gets, what it checks, the gate on the mechanism check, what each finding becomes. Step 10.
@@ -266,29 +267,15 @@ notes**; or the surface appeared only now, and the mockup is made or imported he
 the user skips it, and its **Design notes** say `Mockup: pending`, which step 13 mirrors as a label
 and `codefall-plan` makes before it starts. The only question is whether to skip.
 
-### 9. Recap before writing
+### 9. Recap, then carry on
 
-> Here is what I have. Tell me what is wrong.
->
-> **Consumer**: …
-> **Requirements I would write**: …
-> **What starts each one**: …
-> **What they observe**: …
-> **Failure behavior**: …
-> **Boundary conditions being left alone**: …
-> **Already exists and must keep working**: …
-> **UI direction and mockup path**: …
-> **Concerns I flagged, your call**: …
-> **Assuming without asking**: …
-> **Out of scope**: …
-> **Unresolved**: …
->
-> Does that match what you have in mind?
+Print the recap in `reference/interview.md`. **Every line is at least a sentence.** A fragment or a
+dash means that topic was not interviewed: ask about it now.
 
-**Every line is at least a sentence.** A fragment or a dash means that topic was not interviewed.
+**The recap is not a question.** Print it and go on without waiting. A correction the user sends
+goes into the draft whenever it arrives.
 
-Advance when every line is substantive, the user has confirmed it, and the criteria could be
-written without guessing.
+Advance when every line is substantive and the criteria could be written without guessing.
 
 ### 10. Engineering review
 
@@ -310,8 +297,9 @@ Pick the identifier: the highest number in `docs/specs/` and `archive/` plus one
 three digits. A retired identifier is never reused.
 
 Compose the full document from `templates/specs/SPEC.md` and **show it to the user before anything
-is written**, any vision amendment beside it. Omit empty sections, header rows included: a spec
-with no vision has no `**Vision:**` line. Say which optional sections you left out and why.
+is written**, any vision amendment beside it. This is the run's one confirmation: wait for it, and
+make the changes they ask for. Omit empty sections, header rows included: a spec with no vision has
+no `**Vision:**` line. Say which optional sections you left out and why.
 
 Then set the status: `Ready`, unless they said they are stopping and coming back, which is `Draft`.
 
@@ -363,7 +351,7 @@ Every one is the user's decision: report the state and offer. Each lands per
 
 ## Rules
 
-- **Nothing is written without the user confirming the document first.**
+- **Nothing is written until the user confirms the document**, once; the recap is not a question.
 - **The document is canonical**; tracker issues are regenerated from it.
 - **The specification says what, never how.** No file paths, libraries, services, or schema; a
   domain noun may be named, its fields may not.
