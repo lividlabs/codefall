@@ -23,19 +23,21 @@ codefall project init
 
 | Question | Flag | Notes |
 | --- | --- | --- |
+| Which remote does this project use? | `--remote-host` | `github` or `none`. GitHub needs `gh`, and none does not. A run with no terminal and no flag takes `github`. |
 | Which coding agents should Codefall set up? | `--harness` | Repeat the flag, or separate names with commas, for several. |
-| Where should specs and bug reports be copied as issues? | `--tracker` | `github` (GitHub Issues) or `beads` (nowhere). Beads holds the tasks either way. |
+| Where should specs and bug reports be copied as issues? | `--tracker` | `github` (GitHub Issues) or `beads` (nowhere). Beads holds the tasks either way. A project with no remote takes `beads` and is not asked. |
 | Which GitHub repository holds the issues? | `--issues-repo` | Asked only for GitHub. It defaults to the repository the directory belongs to. |
 | Which GitHub Project number? | `--issues-project` | Asked only for GitHub. Leave it blank for none. |
-| May `/codefall-review` post its findings to a pull request? | `--review-post-to-pr` | Off unless you say yes. |
+| May `/codefall-review` post its findings to a pull request? | `--review-post-to-pr` | Off unless you say yes. Not asked for a project with no remote. |
 | Where should the project's test cases live? | `--test-dir` | The question offers `testing`. As a flag, `--test-dir` alone takes `testing`, and `--test-dir=<directory>` names another. A run with no terminal has to pass one of them. |
 
 `init` records the answers in `.codefall/project.json`, which the skills read back.
 
-Before it asks these questions, `init` checks the tools the skills need: that `git` and `bd` are
-installed, and that `gh` is installed, logged in to github.com, and holding a token with the `repo`
-scope. These are the checks `codefall doctor` makes on the same tools. When one fails, `init`
-changes nothing and prints each failure with the command that fixes it:
+`init` first checks that `git` and `bd` are installed, then asks about the remote. When the answer is
+GitHub, it checks that `gh` is installed, logged in to github.com, and holding a token with the
+`repo` scope, before it asks anything else. When a flag gives the answer, it makes all the checks at
+once. These are the checks `codefall doctor` makes on the same tools. When one fails, `init` changes
+nothing and prints each failure with the command that fixes it:
 
 ```
 [✗] Beads
@@ -47,6 +49,12 @@ changes nothing and prints each failure with the command that fixes it:
 ```
 
 Run the fixes, then run `init` again.
+
+The answer about the remote is `remoteHost` in `.codefall/project.json`. A project set up before
+Codefall asked has no `remoteHost`, which means GitHub. To change the answer later, edit the file.
+The answer decides whether Codefall requires `gh` and whether the project can use the `github`
+tracker. The skills do not read it yet: `/codefall-implement` opens a pull request for every task,
+whatever the answer is.
 
 `init` runs once per project. When the project already has `.codefall/manifest.json`, the record of
 a finished install, `init` says so and stops; from then on, `codefall project upgrade` maintains
@@ -65,15 +73,26 @@ codefall project create todo --remote git@github.com:acme/todo.git
 ```
 
 It creates the directory and its git repository, commits a `README.md` and a `.gitignore`, runs
-`init` there, and offers to push. `create` makes the same checks on `git`, `bd`, and `gh` that
-`init` makes, before it creates the directory, so a run it refuses leaves nothing behind. `create`
-takes these flags of its own, along with every `init` flag except `--location`:
+`init` there, and offers to push. `create` asks which remote the project uses and makes the same
+checks on `git`, `bd`, and `gh` that `init` makes, before it creates the directory, so a run it
+refuses leaves nothing behind. `create` takes these flags of its own, along with every `init` flag
+except `--location`:
 
 | Flag | Does |
 | --- | --- |
 | `--description` | One sentence about the project, written under the title in `README.md`. |
 | `--remote` | The URL of the git remote to add as `origin`. |
 | `--push` | Pushes to the remote once `init` has finished. It needs `--remote`. |
+
+`--remote` and `--remote-host` answer different questions: `--remote` gives the URL of a git remote,
+and `--remote-host` says which remote the project uses. A command line with `--remote`, `--push`, or
+`--tracker github` already says the project has a remote, so `create` takes GitHub without asking.
+Any of those three with `--remote-host none` is a contradiction, and `create` refuses it. To create a
+project with no remote:
+
+```sh
+codefall project create todo --remote-host none
+```
 
 ## Install below the repository root
 
@@ -219,7 +238,8 @@ guard has no such switch and runs in every run, headless or not.
 
 `codefall doctor` checks what Codefall needs and names a fix for each problem. It never runs the fix
 itself. Its checks are grouped into categories: Settings, Harnesses, Agents, Local environment,
-Testing, Git, Beads, and GitHub CLI.
+Testing, Git, Beads, and GitHub CLI. A project whose settings say it uses no remote gets no GitHub CLI
+checks.
 
 The Testing category, for example, looks at what the project declared about tests:
 

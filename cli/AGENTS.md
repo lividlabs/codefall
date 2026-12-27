@@ -8,8 +8,8 @@ A Go command-line tool. One surface, one app, one module.
 
 **State: five components and nine shared modules.** `internal/doctor/` (`codefall doctor`, also
 spelled `codefall project doctor`) is the first component and the reference for the rules below, and
-exports its checks on git, bd, and gh as the prerequisite check init and create run before
-their first step; `internal/initcmd/`
+exports its checks on git and bd, and on gh for a project with a GitHub remote, as the prerequisite
+check init and create run before their first step; `internal/initcmd/`
 (`codefall project init` and `codefall project upgrade`, one use case behind two commands, exported
 through `Commands`) is the second, and follows it; `internal/create/` (`codefall project create`) is
 the third, and runs init's command in the directory it makes; `internal/config/` (`codefall config`,
