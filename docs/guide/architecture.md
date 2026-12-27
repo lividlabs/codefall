@@ -9,7 +9,9 @@ languages and frameworks a project can use.
 Scaffold starts from a vision, the short document `/codefall-envision` writes about what you are
 building and why. With a vision in hand, scaffold reads the parts of the product from it and asks you
 to confirm them. Without one, it offers to write one first, and if you decline, it asks you to
-describe the project in a sentence or two.
+describe the project in a sentence or two. It copies that description, in your words, into
+`docs/decision-log.md`, and [`/codefall-specify`](specify.md) offers it back to you as the start of
+the project's first spec.
 
 From that description, scaffold writes the project's architecture decisions into `docs/adrs/`, an
 `AGENTS.md` for each part of the project, and, if you ask for them, the project files and the lint

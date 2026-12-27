@@ -65,7 +65,8 @@ and you decide. Each problem that stands on its own becomes its own vision, such
 when there isn't one. Without a vision, scaffold has to answer its architecture questions with
 defaults based on a one-sentence description, and that is where new projects go wrong. With a
 vision, most of those questions already have answers, so the scaffold session is shorter and the
-answers are better. You can decline, and scaffold records that it ran without a vision.
+answers are better. You can decline, and scaffold records that it ran without a vision, together with
+the description you gave instead.
 
 `/codefall-specify` can use a vision as context but never requires one. A vision says *why*, and a
 spec says *what*. They are different documents, and plenty of features need only a spec. When what
