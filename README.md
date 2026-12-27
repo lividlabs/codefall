@@ -452,20 +452,28 @@ services later. Scaffold records each of these choices in the new project as an 
 decision record).
 
 Scaffold applies a *profile* for each kind of code in the project, which supplies the templates and
-decisions for that language:
+decisions for a language and for the libraries it names:
 
-| Profile | Covers | Status |
-| --- | --- | --- |
-| `typescript-react` | TypeScript and Node backends; React front ends for the web and React Native | supported |
-| `go` | Go services, APIs, workers, and command-line tools | supported |
-| `dart-flutter` | Flutter apps on mobile, desktop, and the web | supported |
-| `rust-native`, `kotlin-native`, `swift-native`, `python`, `java` | | planned |
+| Profile | Language | Libraries it has notes for | Status |
+| --- | --- | --- | --- |
+| `typescript-react` | TypeScript | React for the web and React Native, Next.js, and Tauri and Electron shells | supported |
+| `go` | Go | `chi` for HTTP; `sqlc` on `pgx` for a database | supported |
+| `dart-flutter` | Dart | Flutter | supported |
+| `rust-native`, `kotlin-native`, `swift-native`, `python`, `java` | | | planned |
 
-When a project needs a profile that is not supported yet, scaffold does not guess. It looks for a
-request for that profile on codefall's issue tracker and offers to add your vote and a comment to
-one it finds. Then it offers to scaffold on your own stack: you describe the architecture and the
-practices your stack follows, it can search for how Clean Architecture fits that stack, and your
-decisions become the project's own ADRs.
+Scaffold uses a language's rules whenever it has them, whatever the project is built on:
+
+| What you are building | What scaffold does |
+| --- | --- |
+| A language and a library in the table, such as TypeScript with React | Applies the profile |
+| A language in the table on a library that is not, such as a TypeScript plugin for NodeBB | Uses the language's rules, reads the library's own documentation, shows you how the library fits, and writes the project once you confirm |
+| A language in the table with no library, such as a TypeScript odds calculator | Uses the language's rules and leaves out the parts with nothing to act on |
+| A language that is not in the table, such as PHP | Asks you to describe the architecture and the tools your stack uses, then writes the project from your answers |
+
+Scaffold does not guess in any of these. A language's rules come from its profile, a library's
+facts come from that library's documentation with the sources linked, and the decisions for a
+language it does not know come from you. For such a language it also looks for a request for a
+profile on codefall's issue tracker, and offers to add your vote and a comment to one it finds.
 [The architecture guide](docs/guide/architecture.md) explains the rules and how scaffold matches a
 project to its profiles.
 

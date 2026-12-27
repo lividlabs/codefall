@@ -102,11 +102,80 @@ still never done is writing a stack's decisions from what the model knows about 
 same exit searches codefall's tracker for an existing request, and offers a reaction and a comment
 on one it finds, so demand for a profile is counted on one issue instead of spread over duplicates.
 
+Since 2026-12-27 (#304, ADR-017.2) the exit is narrower, and what it leads to is a project. It is
+reached only when no profile has the surface's language. What did not change: a planned profile is
+still never an option, "None of these" is still the way out of the list, and the person still
+decides every concern for a language codefall has no rules for. What changed is the end of that
+path. It gave docs only, whatever depth the other surfaces took, so the person who answered the
+most questions left with no manifest and no linter. It now takes the same depth default as any
+surface, installs the tools the person named and no other, and is checked as a supported stack
+is. A concern answered "Not decided" and a boundary rule the chosen tool cannot enforce are
+reported as owed, which is what the old "codefall checks none of it" left unsaid.
+
+## A language's rules serve any library, and none
+
+A profile was matched as one thing, a language together with a library, so "a TypeScript plugin
+for NodeBB" had two bad readings. One took it for `typescript-react` and gave it React's state ADR
+and topology question. The other found no profile for "TypeScript on NodeBB" and sent it to the
+own-stack interview, where a person who had picked a language codefall knows was asked to describe
+dependency injection and boundary enforcement from nothing. The split was already in the profiles:
+`typescript-react` fits a Node backend and skips ADR-TS-02 for it, and `go` takes its HTTP and
+database ADRs only where the surface does those things. Since 2026-12-27 (#304) the split is
+named. The catalog lists each profile's language and the libraries it has notes for, each
+`PROFILE.md` says which of its parts are which, and step 1 matches the language first.
+
+The rule that nothing is written from what the model knows did not change, and the new path is
+built around it. A language's rules come from its profile. A library's facts come from its own
+documentation, read in the run and linked, and they are limited to what a profile would have held:
+whether the library loads the code, the files it requires, how it is tested, and what it
+constrains. The run shows the person those findings and where the stance already puts each one,
+and writes nothing until they confirm. That is a finding from sources, not a recommendation, so
+"Recommend only what an ADR supports" still holds: where the documentation offers a choice, the
+options are listed flat. When the documentation cannot be reached, the run asks the person and
+does not fill the gap in. The first trial met exactly that: NodeBB's documentation site was
+refused by the session's network, and its documentation repository was not.
+
+A library's required files do not bend the stance. A host that dictates an entry file is the same
+shape as a Tauri shell that only wraps operating-system calls, which the section above already
+covers: the file the host loads is the composition root, a function the host calls is delivery in
+`presentation/`, and what the code calls in the host is a gateway. ADR-BASE-01 places each of
+those without an amendment. The one gap is a required file outside the tree the boundary linter
+reads, which the linter cannot check, so such a file holds one re-export and the report names it.
+
+A surface built on nothing leaves out what has nothing to act on, by two gates stated as what each
+rule needs. Dependency injection needs an outside system to bind and a root to bind it in, so a
+library that computes from its inputs alone drops that ADR. A composition root needs an app, so a
+library's entry file takes its place. Being a library is not the gate: a library that reaches a
+database keeps the ADR. Reaching nothing is not the gate either: an app keeps the ADR, so that a
+TypeScript service and a Go command-line tool get what they got before.
+Boundary enforcement loses nothing, because the facades and the layers are there whatever the
+code reaches. The dropped ADR is recorded as declined so that `codefall-upgrade` does not offer it
+on every run, and `adopt` brings it back.
+
+Considered and not taken: a `typescript` profile beside `typescript-react`, with the React parts
+moved out. A rename is a breaking change for `codefall-upgrade`'s lineage, and the split can be
+stated where the profile is. Also not taken: looking up every library the code calls, such as a
+router. Such a library decides no file scaffold writes, and `go` already leaves that choice to an
+ADR of the project's own. And not taken: asking codefall's tracker for notes on a library, as the
+unknown-language path asks for a profile. It would add an offer to a path whose point is that the
+person confirms and does not explain.
+
+The trial that shaped this ran the TypeScript profile on a library with no dependencies. The lint
+configuration worked as ADR-TS-03 gives it, and all five rules reported a deliberate import. What
+failed had nothing to do with React: on a project with no source, `tsc` found no input, the test
+runner found no test, and the formatter's check reported the ADRs and `AGENTS.md`. The profile's
+depth notes now say what makes each pass. The trial also showed that the linter reports nothing
+for an import whose path does not resolve, so a violation has to name a file that exists.
+
 ## Recommend only what an ADR supports
 
 A "(Recommended)" label with no ADR behind it invents an opinion this project does not hold, and the
 user cannot tell the difference between a considered default and one made up on the spot. Codefall
 has no opinion on repo layout because no ADR covers it.
+
+Unchanged by #304. Showing a person how a library fits is not a recommendation: each row is a fact
+from the library's documentation, placed where ADR-BASE-01 already puts that kind of file. Where
+the documentation offers two ways to do one thing, both are listed and neither is labelled.
 
 ## `amended` is the field that earns the provenance file
 

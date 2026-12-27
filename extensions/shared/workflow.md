@@ -51,7 +51,7 @@ command that resumes it. In order:
 | Verb | Reads | Writes | Hands to |
 | --- | --- | --- | --- |
 | `envision` | whatever the user arrived with: a sentence, a pitch document, a folder of mockups | `docs/visions/VISION-NNN-slug.md`, the *why*; sources kept verbatim under `docs/visions/sources/` | `scaffold` requires one; `specify` may draw on one |
-| `scaffold` | a vision; an interview for what a template cannot decide; the project's consult agents when a stack stays open | ratified ADRs, scoped `AGENTS.md` files, a decision log that quotes the person's description when there is no vision, and, by default on a new project, project files, boundary lint, the `start` and `update` scripts, and the test harness for each surface that has a runner | a project ready for `specify` |
+| `scaffold` | a vision; an interview for what a template cannot decide; the project's consult agents when a stack stays open; a library's own documentation, when a profile has the language and no notes for the library | ratified ADRs, scoped `AGENTS.md` files, a decision log that quotes the person's description when there is no vision, and, by default on a new project, project files, boundary lint, the `start` and `update` scripts, and the test harness for each surface that has a runner | a project ready for `specify` |
 | `specify` | the idea or vision, or, before the project's first spec, the description and product detail `scaffold` left in the decision log; an audit of what already exists, and an engineering review of the draft by a subagent reading it against the code; the project's consult agents for a question of fact the user cannot answer | `docs/specs/SPEC-NNN-slug.md`, the *what*: requirements with EARS acceptance criteria, mirrored to the tracker, when the project has one, as a parent issue and one child per requirement; the mockups its requirements need, made through `mock-up` in the same run | `plan` |
 | `report` | the person who saw a bug, interviewed; the running product, driven through their steps; a test run's report or an issue they filed; in its `triage` mode, the backlog in Beads, every open item whatever its type | `docs/bugs/BUG-NNN-slug.md`, what is wrong: the steps, the expected and actual result, evidence committed beside it, whether it reproduced, and EARS acceptance criteria, mirrored to one tracker issue when the project has one; one bead, triaged by type, area, priority, and size per `.codefall/shared/triage.md`; in `triage` mode, the backlog's fields and a followup epic created from the items the person picked | `fix` or `plan`; `implement`, for a followup |
 | `mock-up` | a design-tool export, or nothing; run by `specify` or `plan` for a requirement that needs one, or alone | `docs/mockups/<slug>/`, matching the app's own design system | `plan`; a requirement whose Design notes still say `Mockup: pending` is one `plan` runs `mock-up` for before it starts |
@@ -175,10 +175,10 @@ dependency, a migration, or generated code changes `start` or `update` in the sa
   the person as a finished issue — a title and a body, ready to paste — and named in the verb's
   report. No verb files it, and no verb offers to: a yes given inside a run reaches this project and
   nothing beyond it, and filing on another repository is the person's own act, on their own account.
-  One exception reaches codefall's tracker. When a surface's stack has no supported profile,
+  One exception reaches codefall's tracker. When no supported profile has a surface's language,
   `scaffold` and `upgrade` search `lividlabs/codefall` for a request for that stack, and offer a 👍
   reaction and a comment on an open one, posted on the person's account only on a yes. A new
-  request is never filed there; it is handed over like a bug (ADR-017).
+  request is never filed there; it is handed over like a bug (ADR-017.2).
 - **Beads** is authoritative for task state from the moment a plan's staged task table is approved
   and becomes beads. A plan keeps its task table — the tasks, edges, and plan refs it decided,
   under the epic's ID — and never a copy of work state.
