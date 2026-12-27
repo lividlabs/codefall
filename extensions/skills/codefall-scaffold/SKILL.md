@@ -246,10 +246,10 @@ opinion, and let the user choose. Never label an option "Recommended" without an
 A profile may offer **one override of its own**, asked in this batch; `reference/catalog.md` says
 which and how.
 
-**Ask where it goes**, in the same batch. The current working directory is not a default. Only then
-check the chosen target. The expected target is a directory `codefall project init` has set up: it
-holds the files `init` wrote, `AGENTS.md` and `.codefall/` among them, and perhaps `docs/visions/`.
-When it holds anything else, say so first. Never replace what a file already holds.
+**Name the target.** A path given with the command wins. Without one, a working directory that
+holds `.codefall/manifest.json`, which `codefall project init` writes when it finishes, is the
+target: say so in one line and ask nothing. Otherwise ask where the project goes, in the same batch.
+When the target holds more than `init` wrote and `docs/visions/`, say so before writing.
 
 ### 4. Emit the docs — always
 
