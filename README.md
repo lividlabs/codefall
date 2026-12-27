@@ -257,6 +257,8 @@ users to be able to export their list as a file.
 /codefall-specify Users can export their to-do list as a file.
 ```
 
+If the project has a vision, `/codefall-specify VISION-001` starts from it instead.
+
 The skill interviews you about the feature: who uses it, what should happen, and what should happen
 when something goes wrong. It then writes a *spec*, a document that lists the feature's
 requirements, to `docs/specs/SPEC-003-list-export.md`. Each requirement carries *acceptance

@@ -8,10 +8,38 @@ before planning any feature larger than a small fix.
 /codefall-specify Users can export their to-do list as a file.
 ```
 
+You can also start from a [vision](envision.md), a short document that says why the work matters, by
+giving its identifier:
+
+```
+/codefall-specify VISION-001
+```
+
+[Ways to start](#ways-to-start) says what the skill does with each.
+
 The skill interviews you, drawing the mockup while the questions are still open, checks whether the
 feature already exists, has a subagent review the draft as an engineer before writing, writes the
 spec, and, in a project that uses GitHub Issues, copies it there. It decides *what* will be true when the work is done and never *how* it gets built; that is
 [`/codefall-plan`](plan.md)'s job.
+
+## Ways to start
+
+What you type after the command decides the first question:
+
+| You type | The skill |
+| --- | --- |
+| A description of the feature | Takes it as the answer to "What would you like to build?" and does not ask again |
+| A vision's identifier, `VISION-001` | Reads the vision, says it is working from it, and does not ask what you want to build when the vision answers that |
+| Nothing | Looks for a vision that lists specs nobody has written, and asks what you would like to build when there is none |
+
+When the vision lists the specs it expects, the skill compares that list with `docs/specs/` and
+shows you the ones nobody has written yet, in the vision's order. You pick one, or name something
+else. When the vision describes several features without listing specs, the skill asks which one to
+specify first.
+
+Whenever the skill asks what you would like to build, you can ask it for a suggestion instead. The
+interview runs in full however you start, because a vision says why the work matters and not what
+the finished feature must do.
 
 ## What it writes
 
@@ -116,8 +144,8 @@ when you would need to open the file. A workflow you keep after it was flagged i
 requirement so planning builds it as written. The review runs once, and the skill tells you what it
 found, including nothing.
 
-**Visions.** If a [vision](envision.md) covers the feature, the skill offers it as context and adds
-the spec's identifier to the vision's `Related` line. A vision is never required. When the interview
+**Visions.** If you describe a feature and a [vision](envision.md) covers it, the skill offers the
+vision as context. When you work from a vision, the skill adds the spec's identifier to the vision's `Related` line. A vision is never required. When the interview
 shows a `Draft` or `Ready` vision is wrong, the skill amends it on the same branch; an `Active`
 vision is frozen.
 

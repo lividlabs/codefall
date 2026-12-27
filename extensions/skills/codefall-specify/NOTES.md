@@ -62,6 +62,22 @@ decide where data lives and how tickets are cut and so belong to `codefall-plan`
 question, which is the tracker's; and the project's directory names, glossary, and board, which a
 generic skill cannot carry and which a project adds through `CUSTOMIZE.md` as interview topics.
 
+## The run starts from the argument
+
+`codefall-envision` and `codefall-scaffold` both end by naming `/codefall-specify VISION-NNN`, and
+until 2026-12-27 (#217) step 2 had no instruction for a vision's identifier. In one project the
+vision listed six specs in order, and the skill still asked "What would you like to build?". The
+skill now shows the specs from that list that nobody has written, and the person picks one. The list
+is the person's own, so showing it is a selection and not a suggestion.
+
+The vision template has no **Proposed specs** section, so the skill looks for the list under any
+heading. When a vision has no list, a named vision that describes one feature is the answer to the
+opening question, and one that describes several is asked about by name.
+
+The interview did not get shorter. A vision says why the work matters and carries no acceptance
+criteria, so the picked entry counts as a one-sentence description and no more. The detail is in
+`reference/starting-point.md` because `SKILL.md` was at its length guideline.
+
 ## The engineering review is a step, and the engineer is a subagent
 
 The schema-placement question, and the others an engineer asks when a product manager runs a draft
