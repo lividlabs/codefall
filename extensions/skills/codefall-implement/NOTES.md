@@ -133,10 +133,13 @@ offering a choice.
 ## Why the harness is read from the base
 
 Preflight reads `test.runners` in the primary checkout, which stays on `main`. When an epic carries
-its own harness task (#303), that checkout says `unequipped` until the task's pull request merges, and
-every later task would stop on a harness its own base already holds. So a bead with a case is held
-against the branch it is cut from. Preflight's value did not change: it still answers for the
-checkout it runs in.
+its own harness task (#303), that checkout says `unequipped` until the task's pull request merges,
+and every later task would stop on a harness its own base already holds. So a bead with a case is
+held against the branch it is cut from. Preflight's value did not change: it still answers for the
+checkout it runs in. The check fetches first, because the root merges a wave's pull requests on
+GitHub and the local copy of the epic branch would still show no runner at the next wave. It looks
+for the harness task in the whole graph and not only among the bead's blockers, so that a fix beside
+an epic that is setting the harness up does not send the person to set up a second one.
 
 An epic with no harness task keeps the old stop, which names `/codefall-equip test`. Adding the task
 from here was seen and not taken: it changes settings, the person approved no such row, and this verb

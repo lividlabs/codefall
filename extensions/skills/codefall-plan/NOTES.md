@@ -64,6 +64,11 @@ configuration file, an `update` step, and a settings key, and a feature's review
 Every task with a case waits on it, the ones whose own runner already exists included: the cost is one
 pull request's wait, and the edge needs no judgment.
 
+A project that ran `init` and never `equip` has no `local` block either, so a Playwright task there
+also equips the project. That is step 6's rule for the first task that introduces a tool, applied to
+the task that now comes first. The other course, leaving the browsers out of `update`, would give
+the next checkout a runner that cannot start.
+
 It counts toward neither the tier nor the delivery's size, so a one-task fix does not earn a plan
 document by needing a runner. The runner is the default codefall gives the surface, so no choice was
 made that an ADR would record. A Revise run that `codefall-implement` starts adds no harness task,

@@ -26,7 +26,8 @@ the work turns out to need a plan document, an ADR, or more than one bead, this 
 writing anything and names `/codefall-plan`.
 
 A fix that needs a test case in a project with no test runner stops as well, and names
-`/codefall-equip test`. Setting the runner up is a second pull request, and a fix opens one.
+`/codefall-equip test`, or the task or pull request that is already setting a runner up. Setting the
+runner up is a second pull request, and a fix opens one.
 
 ## What it does
 

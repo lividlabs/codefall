@@ -2675,26 +2675,30 @@ Decided at scaffold, 2026-08-16.
   for a project's test cases, and only `equip` could set it up, in a pull request of its own. `plan`
   gave a test case to every task verified through the wired product, and `implement` left each one
   unstarted, so a new project's first epic stopped while the person ran `equip`, merged, and came
-  back. Decided by the project's owner: `scaffold` sets the harness up in its own pull request when it
-  writes project files or a skeleton, and asks nothing new. `plan` puts one task, "Set up the test
-  harness", at the front of an epic whose cases have no runner, and `implement` builds it as a pull
-  request of its own. Harness setup still never goes into a feature's pull request, and
-  `/codefall-equip test` still works by hand. ADR-007.2 supersedes ADR-007, which gave the harness to
-  `equip` alone. `equip` is a person's to start because it changes settings. The harness task writes
-  `test.runners` too, and the person's approval of it in the plan's table stands in for that start.
-  Decided while building: where nobody approved the task, nothing adds it. An epic planned earlier, a
-  single bead, and a Revise run another verb started keep the old stop, which names
+  back. Decided by the project's owner: `scaffold` sets the harness up in its own pull request when
+  it writes project files or a skeleton, and asks nothing new. `plan` puts one task, "Set up the
+  test harness", at the front of an epic whose cases have no runner, and `implement` builds it as a
+  pull request of its own. Harness setup still never goes into a feature's pull request, and
+  `/codefall-equip test` still works by hand. ADR-007.2 supersedes ADR-007, which gave the harness
+  to `equip` alone. `equip` is a person's to start because it changes settings. The harness task
+  writes `test.runners` too, and the person's approval of it in the plan's table stands in for that
+  start. Decided while building: where nobody approved the task, nothing adds it. An epic planned
+  earlier, a single bead, and a Revise run another verb started keep the old stop, which names
   `/codefall-equip test`. `fix` keeps it as well, because it has one bead. `implement` reads the
   declaration from the branch a bead is cut from, and `test` from the epic's branch, because the
   primary checkout says `unequipped` until the harness pull request merges. The task counts toward
-  neither the tier nor the delivery's size and needs no ADR. A Go surface takes `go test` even when it
-  serves HTTP. On a directory that already held a project, `scaffold` leaves a runner it finds as it
-  is. A Codex worker does not get a task that installs Playwright, because its sandbox has no network.
-  Seen and not taken: `implement` adding the task to an old epic, and `fix` naming `plan`. The
-  followers reference in `equip` also covered `scaffold` at skeleton depth alone, and now covers
-  project files. Tested: the skill-health and workflow-sync scripts and the Go tests. Not tested: a
-  run of `scaffold` that sets a harness up, a plan with a harness task, or `implement` on one, in any
-  harness.
+  neither the tier nor the delivery's size and needs no ADR. A Go surface takes `go test` even when
+  it serves HTTP, unless a declared runner already covers it. With no `local` block, the pull
+  request that sets Playwright up declares `start` and `update` first, because `update` installs the
+  browsers. A task that both creates the package and carries a case is split, since it and the
+  harness task would wait on each other. On a directory that already held a project, `scaffold`
+  leaves a runner it finds as it is. A Codex worker does not get a task that installs Playwright,
+  because its sandbox has no network. Seen and not taken: `implement` adding the task to an old
+  epic, and `fix` naming `plan`. The followers reference in `equip` also covered `scaffold` at
+  skeleton depth alone, and now covers project files. Tested: the skill-health and workflow-sync
+  scripts and the Go tests. Not tested: a run of `scaffold` that sets a harness up, a plan with a
+  harness task, or `implement` on one, in any harness. Tried with `bd` 1.4.2: finding a closed
+  harness task by its title, an epic that waits on a single bead, and the refusal of a cycle.
 
 ## Open
 

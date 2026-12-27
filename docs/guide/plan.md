@@ -206,9 +206,10 @@ for the part of the product a case covers, plan adds one row to the front of the
 
 The task gets its own pull request, and every task with a test case waits for it. Approving the
 table approves it, along with the runner's dependency, its configuration, its step in the `update`
-script, and its name in `.codefall/project.json`. It does not count when plan chooses the tier or
-judges the size of the delivery. React Native, Tauri, and Flutter have no runner in this version, so
-plan adds no such task for them.
+script, and its name in `.codefall/project.json`. When the project has no `start` and `update`
+scripts, the task sets those up too, and its criteria say so. It does not count when plan chooses
+the tier or judges the size of the delivery. React Native, Tauri, and Flutter have no runner in this
+version, so plan adds no such task for them.
 
 ## When does a plan write an ADR?
 

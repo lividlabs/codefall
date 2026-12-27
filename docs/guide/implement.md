@@ -221,8 +221,11 @@ up the test harness" first. The run builds it like any other task, in a pull req
 the tasks that carry a test case wait for it. They start as soon as it is done, before you merge it,
 because their branches are cut from work that already holds it.
 
-A bead with a test case and no such task ahead of it does not start. This happens with a plan made
-before plans carried that task, and with a single bead. The run says so and names
+When that task belongs to other work and has not merged, a bead that needs the runner does not
+start, and the run names the task or the pull request to finish first.
+
+A bead with a test case and no such task anywhere does not start either. This happens with a plan
+made before plans carried that task, and with a single bead. The run says so and names
 `/codefall-equip test`, because setting a runner up changes the project's settings and nobody has
 approved that yet. For a plan's bead, you can run `/codefall-plan PLAN-007` and have it add the task
 instead. Beads that need only unit tests carry on.
