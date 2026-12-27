@@ -3,7 +3,7 @@
 Why `SKILL.md` looks the way it does: what was taken from elsewhere, what was rejected, and what was
 tried and dropped. None of this is instruction — the skill is the instruction. This exists so nobody
 re-adds something that was removed on purpose. The reasoning behind the contract itself is
-ADR-005 in the repository's `docs/adrs/`, and the reasoning behind the testing track is ADR-007.
+ADR-005 in the repository's `docs/adrs/`, and the reasoning behind the testing track is ADR-007.2.
 
 ## Taken
 
@@ -27,8 +27,8 @@ follow-up.
 **demo-flights' `dev-test-backfill`, step 1** — a testing cycle does not grow its own tooling. There,
 a state no existing harness can produce is recorded as an unforceable criterion rather than
 answered by building something new mid-run. Codefall takes the same position and makes it
-structural: the harness is built by this verb, in its own pull request, and no run that is about
-cases changes what runs them.
+structural: the harness is built by this verb's procedure, in a pull request that is about setup,
+and no task that writes a case changes what runs it.
 
 ## Rejected
 
@@ -98,13 +98,28 @@ question, a different block written, a different proof, and in the user's projec
 request. A single run would put two confirmation gates and two real-service proofs in one turn, and
 would leave a user who came to revise `update` after adding a migration waiting through a runner
 interview. The argument also gives `codefall-scaffold` and `codefall-implement` a way to name the
-track they follow, which is the local one in both cases.
+track they follow, which was the local one alone until 2026-12-27.
 
 **The harness is its own pull request.** ADR-005's point-of-introduction rule makes a task's pull
 request carry the script change the task caused, and stops there. Setting a runner up is not caused
 by a task: it adds a dependency, a configuration file, an `update` step, and a settings key, none of
-which the task's reviewer asked to read. `codefall-implement` names this skill and leaves the beads
-that need a case unstarted instead.
+which the task's reviewer asked to read.
+
+**Two other verbs may set a harness up, in a pull request that is about setup.** Until 2026-12-27
+only this skill did, so a new project's first epic stopped at the first task with a case while the
+person ran `equip` and merged its pull request (#303). The reason for the rule above is the reviewer
+of a feature, and it does not reach the scaffold pull request, which is all setup, or a task of its
+own. So `codefall-scaffold` sets the harness up at either code tier, and `codefall-plan` puts a
+harness task at the front of an epic that needs one, which `codefall-implement` builds by this
+skill's testing reference. ADR-007.2 records it.
+
+**The person's approval of the plan stands in for starting this skill.** This skill carries
+`disable-model-invocation: true` because it changes settings, and a harness task writes
+`test.runners` too. The person sees that task and its criteria in the plan's table and approves
+them, so the change still has a person behind it. Where nobody approved one, no verb adds the task or
+sets the harness up: a Revise run another verb started, an epic planned before this, a single bead,
+and a fix all name `/codefall-equip test`. For the same reason the testing reference's question and
+confirmations are skipped by those two verbs and by nobody else.
 
 **Names in settings, commands in the testing root's `AGENTS.md`.** The split is by reader. Programs
 read the runner names — the check scripts decide which runner-specific rules apply, doctor decides

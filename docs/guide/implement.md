@@ -212,7 +212,17 @@ not the spec beside it, not the code it is about to write, and not its own pull 
 when the case's modality calls for one, it writes the generated test that the project's runner will
 execute.
 
-The case counts toward done, but running it belongs to [`/codefall-test`](test.md). A bead whose
-case needs a test runner the project has not set up does not start. The run says so and names
-`/codefall-equip`, because setting up a runner is its own pull request and never rides along inside
-a task's pull request. Beads that need only unit tests carry on.
+The case counts toward done, but running it belongs to [`/codefall-test`](test.md).
+
+## What if the project has no test runner?
+
+When a plan needs a test runner the project does not have, `/codefall-plan` puts a task called "Set
+up the test harness" first. The run builds it like any other task, in a pull request of its own, and
+the tasks that carry a test case wait for it. They start as soon as it is done, before you merge it,
+because their branches are cut from work that already holds it.
+
+A bead with a test case and no such task ahead of it does not start. This happens with a plan made
+before plans carried that task, and with a single bead. The run says so and names
+`/codefall-equip test`, because setting a runner up changes the project's settings and nobody has
+approved that yet. For a plan's bead, you can run `/codefall-plan PLAN-007` and have it add the task
+instead. Beads that need only unit tests carry on.

@@ -130,6 +130,23 @@ a chain and stacks, anything wider lands on an epic branch with one merge at the
 where the person comes back in. The gate shows the result as the execution plan rather than
 offering a choice.
 
+## Why the harness is read from the base
+
+Preflight reads `test.runners` in the primary checkout, which stays on `main`. When an epic carries
+its own harness task (#303), that checkout says `unequipped` until the task's pull request merges, and
+every later task would stop on a harness its own base already holds. So a bead with a case is held
+against the branch it is cut from. Preflight's value did not change: it still answers for the
+checkout it runs in.
+
+An epic with no harness task keeps the old stop, which names `/codefall-equip test`. Adding the task
+from here was seen and not taken: it changes settings, the person approved no such row, and this verb
+never re-cuts the graph. The stop is said at the gate, while the person is there, and the tasks that
+need no case are built.
+
+A Codex worker cannot build a harness task that installs Playwright, because its sandbox has the
+network off. `run-worker.sh` refuses nothing else the task needs: it writes settings, a
+configuration, and a lockfile inside the worktree, and it needs no `git push`, `gh`, or `bd`.
+
 ## Why closed means done, not merged
 
 That is beads' own semantics — "closing a beads issue means 'work is done' but the code may still

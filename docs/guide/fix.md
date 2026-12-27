@@ -25,6 +25,9 @@ A change is small enough for this skill when all four of these hold:
 the work turns out to need a plan document, an ADR, or more than one bead, this skill stops before
 writing anything and names `/codefall-plan`.
 
+A fix that needs a test case in a project with no test runner stops as well, and names
+`/codefall-equip test`. Setting the runner up is a second pull request, and a fix opens one.
+
 ## What it does
 
 The skill runs `/codefall-plan` at tier 0 to establish one bead, with the cause and the acceptance

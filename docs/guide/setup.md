@@ -147,7 +147,7 @@ identical to its source.
 The directory you named for test cases is the *testing root*. `init` creates it with a `test-cases/`
 directory and skeleton `AGENTS.md` and `README.md` files. Those files are yours as soon as they exist:
 `init` writes each one only when it is missing, and a rerun never rewrites one.
-[ADR-007](../adrs/ADR-007-test-cases.md) records what the tree is for.
+[ADR-007.2](../adrs/ADR-007.2-test-cases.md) records what the tree is for.
 
 ### Ignore and attributes entries
 

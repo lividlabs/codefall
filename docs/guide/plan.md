@@ -193,6 +193,23 @@ criterion appended to the spec. If you accept, the spec is edited on the plan's 
 GitHub issue, when the project has one, is regenerated, and the bead cites the new identifier. If you decline, the criterion
 stays `derived`.
 
+A test case needs a *test harness*, the runner that executes it. When the project declares no runner
+for the part of the product a case covers, plan adds one row to the front of the table:
+
+```
+| ID | Task                               | Depends on | Plan ref     |
+|----|------------------------------------|------------|--------------|
+| T1 | Set up the test harness            | —          | Tasks        |
+| T2 | Add the list export format         | —          | Data Models  |
+| T3 | Add the export button and download | T1, T2     | Architecture |
+```
+
+The task gets its own pull request, and every task with a test case waits for it. Approving the
+table approves it, along with the runner's dependency, its configuration, its step in the `update`
+script, and its name in `.codefall/project.json`. It does not count when plan chooses the tier or
+judges the size of the delivery. React Native, Tauri, and Flutter have no runner in this version, so
+plan adds no such task for them.
+
 ## When does a plan write an ADR?
 
 An *ADR* (architecture decision record) is a short document that records one hard-to-reverse

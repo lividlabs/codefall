@@ -54,6 +54,21 @@ authoritative, and names Revise as the reconciliation.
 own `**Vision:**` row; a plan that carries both keeps a second copy of a link nothing keeps in
 sync.
 
+## Why the test harness is a task
+
+`codefall-implement` starts no task with a test case until the project has a harness, and the person
+used to find that out after go, one stop into the epic (#303). Plan is the first verb that knows a
+case is coming, and its table is where the person approves work, so the harness is a row there. It is
+one row and not a line in the first feature task, because its reviewer reads a dependency, a
+configuration file, an `update` step, and a settings key, and a feature's reviewer did not ask to.
+Every task with a case waits on it, the ones whose own runner already exists included: the cost is one
+pull request's wait, and the edge needs no judgment.
+
+It counts toward neither the tier nor the delivery's size, so a one-task fix does not earn a plan
+document by needing a runner. The runner is the default codefall gives the surface, so no choice was
+made that an ADR would record. A Revise run that `codefall-implement` starts adds no harness task,
+since the approval that stands in for running `codefall-equip` is a person's.
+
 ## Why the Tasks table stays
 
 The table used to collapse to a line mapping each local ID to the hash `bd` had picked, on the

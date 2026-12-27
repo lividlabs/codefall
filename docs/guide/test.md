@@ -126,8 +126,16 @@ skill names the command that fixes it.
 
 ## How does a project get a test runner?
 
-`/codefall-equip` sets up the test runner, as its own pull request. It reads the testing root,
-searches for an existing runner configuration and for wherever your end-to-end tests live today, and
+A project gets its test runner in one of three ways:
+
+- **On a new project**, [`/codefall-scaffold`](architecture.md) sets it up with the project files,
+  in the same pull request.
+- **On a project that has none**, [`/codefall-plan`](plan.md) puts a task called "Set up the test
+  harness" at the front of the first plan that needs a runner. You approve it with the rest of the
+  plan, and [`/codefall-implement`](implement.md) builds it as a pull request of its own.
+- **By hand**, with `/codefall-equip test`, at any time and as its own pull request.
+
+All three do the same setup. Run by hand, equip reads the testing root, searches for an existing runner configuration and for wherever your end-to-end tests live today, and
 asks you one question with what it found. You can declare the runner you already have, or have it
 set up the default runner for each *surface*, which is a part of the product with its own code, such
 as a web front end or a Go service:
@@ -138,7 +146,7 @@ as a web front end or a Go service:
 | Go | `go test` |
 | React Native, Tauri, or Flutter | None in this version. The `spec` modality is refused for them, and agentic cases still run |
 
-Equip then writes four things:
+The setup writes four things:
 
 - the runner's configuration, pointed at `<root>/test-cases`;
 - the runner's name in `test.runners` in `.codefall/project.json`;
@@ -146,6 +154,6 @@ Equip then writes four things:
 - whatever the runner's own install needs, such as Playwright's browsers, added to the project's
   `update` script.
 
-To prove the setup works, equip runs the runner against the empty `test-cases/` directory and checks
-that it finds nothing. The runner setup never rides along inside a task's pull request.
+To prove the setup works, the skill runs the runner against the empty `test-cases/` directory and checks
+that it finds nothing. The runner setup never rides along inside a feature's pull request.
 [The local environment](local-environment.md) covers equip's other jobs.
