@@ -114,10 +114,10 @@ problem.
 
 ## How the spec lands
 
-The skill shows you the whole spec before it writes anything. It then writes the spec on its own
-branch, `spec/SPEC-003-slug`, waits for the mirror to write the issue number back into the document,
-commits, pushes, and opens a pull request without asking you. Its report gives you the pull
-request's address.
+The skill shows you the whole spec before it writes anything. Read it and ask for changes, or say
+yes. Once you confirm it, the skill writes the spec on its own branch, `spec/SPEC-003-slug`, waits
+for the mirror to write the issue number back into the document, commits, pushes, and opens a pull
+request without asking you again. Its report gives you the pull request's address.
 
 To merge it, add the `auto-merge` label or have someone approve it. Either one triggers a GitHub
 Action, installed with `/codefall-equip landing`, that merges a labelled or approved pull request
@@ -138,17 +138,22 @@ say `Mockup: pending`, its issue gets a `requires-mockup` label when the project
 `/codefall-plan` makes the mockup before it starts. The spec links to each mockup by path under
 **Design notes**.
 
-**Engineering review.** Once you have confirmed the recap, the skill hands the draft to a subagent
-that reads it the way an engineer would, with the code open, and comes back with questions: two
-criteria that cannot both hold, data the system already has under another name, something a
-criterion assumes that does not exist, a workflow that cannot deliver what it promises or goes
-against the project's architecture decisions, and, when you are specifying as a product manager, a
-criterion that describes how rather than what. Each one is put to you as a flag, in plain words,
-and your answer edits the spec. Whatever persona you specify under, the skill names what it found
-in the code the way you would see it, the screen or the action, and gives you a file path only
-when you would need to open the file. A workflow you keep after it was flagged is noted as a product
-requirement so planning builds it as written. The review runs once, and the skill tells you what it
-found, including nothing.
+**The recap.** When the interview ends, the skill prints a recap of what it heard, such as who the
+feature is for, what happens when something fails, and what is out of scope. When a line is thin,
+the skill asks you about it. Otherwise it carries on to the draft without waiting for an answer. You
+can correct a line by replying, or wait and comment on the document.
+
+**Engineering review.** After the recap, the skill hands the draft to a subagent that reads it the
+way an engineer would, with the code open, and comes back with questions: two criteria that cannot
+both hold, data the system already has under another name, something a criterion assumes that does
+not exist, a workflow that cannot deliver what it promises or goes against the project's
+architecture decisions, and, when you are specifying as a product manager, a criterion that
+describes how rather than what. Each one is put to you as a flag, in plain words, and your answer
+edits the spec. Whatever persona you specify under, the skill names what it found in the code the
+way you would see it, the screen or the action, and gives you a file path only when you would need
+to open the file. A workflow you keep after it was flagged is noted as a product requirement so
+planning builds it as written. The review runs once, and the skill tells you what it found,
+including nothing.
 
 **Visions.** If you describe a feature and a [vision](envision.md) covers it, the skill offers the
 vision as context. When you work from a vision, the skill adds the spec's identifier to the vision's `Related` line. A vision is never required. When the interview
