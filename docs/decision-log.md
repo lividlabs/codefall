@@ -2656,6 +2656,21 @@ Decided at scaffold, 2026-08-16.
   `.codefall/project.json`, which a run that failed partway can leave behind. A project set up
   before the manifest existed is still asked. Tested: the skill-health and workflow-sync scripts
   and the Go tests. Not tested: a run of `scaffold` in either kind of directory.
+- **Scaffold's depth default follows what the directory holds, 2026-12-27 (#302).** The default was
+  docs only everywhere, and on a new project no later verb wrote the project files: the first worker
+  in `implement` made the manifest and the lint configuration from the ADRs, without the profile's
+  depth notes. Decided by the project's owner: a directory with files of its own defaults to docs
+  only, one without defaults to project files with no application code, and a runnable skeleton comes
+  on request. The person can still pick any of the three. Decided while building: "files of its own"
+  means source or build files, so what `create` and `init` write does not count, and neither do
+  documents such as a vision, notes, or a licence. The list is in the skill's `reference/depth.md`.
+  The sentence from #305 that names other files before writing now uses the same test, because read
+  as written it named `create`'s own `README.md`. Seen and not taken: counting any file codefall did
+  not write, which gives docs only to a new project that holds a licence or a page of notes. A
+  surface on the project's own stack stays docs only, per `reference/unsupported.md`. Tested: the
+  skill-health and workflow-sync scripts and the Go tests. Not tested: a run of `scaffold` in either
+  kind of directory, and a docs-only scaffold followed by `implement`, whose account comes from
+  reading the skills.
 
 ## Open
 
