@@ -162,10 +162,11 @@ match `main`: say so and run `/codefall-refresh` before continuing; `refresh=und
 
 Read `reference/starting-point.md`, then start from the argument. **A vision's identifier**: read
 that vision, say you are working from it, and skip the opening question. **A description** answers
-that question. **Nothing**: read the live visions in `docs/visions/` first.
+that question. **Nothing**: read the live visions in `docs/visions/`, then, before a first spec,
+`scaffold`'s notes.
 
 **When the vision lists proposed specs**, show those with no spec document yet, in its order, and
-let the user pick one. **With no vision to work from, or none of its specs left to write**, ask:
+let the user pick one. **When none of these says what to build**, ask:
 
 > "What would you like to build? A sentence or two is enough, or I can make a suggestion."
 
