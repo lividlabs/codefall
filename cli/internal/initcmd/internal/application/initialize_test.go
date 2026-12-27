@@ -1010,12 +1010,13 @@ func TestRecordedRemoteHost(t *testing.T) {
 		name string
 		path string
 		body string
-		want string
+		want mo.Option[string]
 	}{
-		{name: "no settings", want: settings.RemoteHostGitHub},
-		{name: "settings from before the field", path: settingsFull, body: `{"tracker": "beads"}`, want: settings.RemoteHostGitHub},
-		{name: "none", path: settingsFull, body: `{"remoteHost": "none"}`, want: settings.RemoteHostNone},
-		{name: "github", path: settingsFull, body: `{"remoteHost": "github"}`, want: settings.RemoteHostGitHub},
+		{name: "no settings"},
+		{name: "settings from before the field", path: settingsFull, body: `{"tracker": "beads"}`},
+		{name: "null", path: settingsFull, body: `{"remoteHost": null}`},
+		{name: "none", path: settingsFull, body: `{"remoteHost": "none"}`, want: mo.Some(settings.RemoteHostNone)},
+		{name: "github", path: settingsFull, body: `{"remoteHost": "github"}`, want: mo.Some(settings.RemoteHostGitHub)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			files := newFakeFileSystem()
@@ -1026,7 +1027,7 @@ func TestRecordedRemoteHost(t *testing.T) {
 			got, err := NewInitialize(files, newFakeCommandRunner(), newFakeExtensionSource(), noChanges()).
 				RecordedRemoteHost(workingDir)
 			if err != nil || got != tc.want {
-				t.Errorf("RecordedRemoteHost = %q, %v, want %q", got, err, tc.want)
+				t.Errorf("RecordedRemoteHost = %v, %v, want %v", got, err, tc.want)
 			}
 		})
 	}

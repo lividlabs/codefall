@@ -2711,9 +2711,10 @@ Decided at scaffold, 2026-08-16.
   not breaking: a run with no terminal and no flag takes GitHub, as it did. Decided while building:
   the question is a form of its own, before the rest of the survey, and `gh` is checked right after
   it. When the command line settles the answer, all the tools are checked at once. `--remote`,
-  `--push`, and `--tracker github` settle it as GitHub, because the only other answer is that there is
-  no remote. Each of them is refused beside `--remote-host none`, and so is `create`'s `--remote none`
-  or `--remote github`, which git would take as a path. None fixes the tracker as `beads` and leaves
+  `--push`, `--tracker github`, `--issues-repo`, `--issues-project`, and `--review-post-to-pr` settle
+  it as GitHub, because the only other answer is that there is no remote. Each of them is refused
+  beside `--remote-host none`. `create` also refuses `--remote none` and `--remote github`, which git
+  would take as a path. None fixes the tracker as `beads` and leaves
   out the question about posting a review to a pull request. `doctor` leaves its `gh` checks out when
   the settings say `none`, and fails settings that pair `none` with the `github` tracker. Seen and not
   taken: reading the host out of the `--remote` URL, because an SSH alias names GitHub under another

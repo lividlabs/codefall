@@ -187,26 +187,30 @@ func (i *Initialize) DeclaredTestDir(dir string) (mo.Option[string], error) {
 }
 
 // RecordedRemoteHost reports which remote .codefall/project.json says the project uses, so a run over
-// settled settings requires what that remote needs rather than asking again. Settings without the
-// field, and a directory without settings, are GitHub's, which is what the format reads an absent
-// field as.
-func (i *Initialize) RecordedRemoteHost(dir string) (string, error) {
+// settled settings requires what that remote needs rather than asking again. None means there is no
+// settings file, or the file does not say, which the format reads as GitHub (ADR-GO-03).
+func (i *Initialize) RecordedRemoteHost(dir string) (mo.Option[string], error) {
 	data, from, err := i.readSettings(dir)
 
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		return settings.RemoteHostGitHub, nil
+		return mo.None[string](), nil
 	case err != nil:
-		return "", err
+		return mo.None[string](), err
 	}
 
 	var document settings.Document
 
 	if err := json.Unmarshal(data, &document); err != nil {
-		return "", fmt.Errorf("decode %s: %w", from, err)
+		return mo.None[string](), fmt.Errorf("decode %s: %w", from, err)
 	}
 
-	return settings.RemoteHost(document), nil
+	// A null and an empty string count as missing, as they do for every field of the format.
+	if recorded := document[settings.FieldRemoteHost]; recorded == nil || recorded == "" {
+		return mo.None[string](), nil
+	}
+
+	return mo.Some(settings.RemoteHost(document)), nil
 }
 
 // settings is the first step of a run: it writes .codefall/project.json, the file doctor checks.

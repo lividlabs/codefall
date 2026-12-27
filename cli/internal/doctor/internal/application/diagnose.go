@@ -113,9 +113,9 @@ func (d *Diagnose) usesGitHub(dir string) bool {
 // Prerequisites runs the checks about the machine and none about the directory: that git and bd are
 // on PATH, and, when gitHub is true, that gh is on PATH, logged in to github.com, and holding a
 // token with the scopes codefall needs. gitHub is whether the project has a GitHub remote, which the
-// caller knows and the directory may not say yet. They are the checks `codefall project init` and `codefall project create` run
-// before their first step. The other checks describe an install, and fail on a directory init has
-// not set up yet.
+// caller knows and the directory may not say yet. They are the checks `codefall project init` and
+// `codefall project create` run before their first step. The other checks describe an install, and
+// fail on a directory init has not set up yet.
 //
 // dir is where the tools are run, and nothing is read from it. The error return is for a cancelled
 // context only, as it is for Run.

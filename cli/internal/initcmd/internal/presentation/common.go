@@ -54,9 +54,10 @@ type InitializeUseCase interface {
 	// no settings or they declare none. A run over settled settings works with the root the project
 	// already declared and never moves it (ADR-007).
 	DeclaredTestDir(dir string) (mo.Option[string], error)
-	// RecordedRemoteHost reads which remote .codefall/project.json says the project uses, which is
-	// GitHub when it does not say. init requires gh by it rather than asking again.
-	RecordedRemoteHost(dir string) (string, error)
+	// RecordedRemoteHost reads which remote .codefall/project.json says the project uses, or None when
+	// there are no settings or they do not say, which means GitHub. init requires gh by it rather than
+	// asking again.
+	RecordedRemoteHost(dir string) (mo.Option[string], error)
 	// FormerHarnessNames reads the old harness spellings the settings and .codefall/manifest.json
 	// still carry. An upgrade that finds one has a rewrite to make, so it is
 	// never a no-op.

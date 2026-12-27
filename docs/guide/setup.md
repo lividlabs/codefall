@@ -85,10 +85,11 @@ except `--location`:
 | `--push` | Pushes to the remote once `init` has finished. It needs `--remote`. |
 
 `--remote` and `--remote-host` answer different questions: `--remote` gives the URL of a git remote,
-and `--remote-host` says which remote the project uses. A command line with `--remote`, `--push`, or
-`--tracker github` already says the project has a remote, so `create` takes GitHub without asking.
-Any of those three with `--remote-host none` is a contradiction, and `create` refuses it. To create a
-project with no remote:
+and `--remote-host` says which remote the project uses. These flags already say the project has a
+remote, so `create` takes GitHub without asking when it is given one: `--remote`, `--push`,
+`--tracker github`, `--issues-repo`, `--issues-project`, and `--review-post-to-pr`. Any of them with
+`--remote-host none` is a contradiction, and `create` refuses it before it makes anything. `init`
+treats its own flags the same way. To create a project with no remote:
 
 ```sh
 codefall project create todo --remote-host none

@@ -48,8 +48,9 @@ func Register(injector do.Injector) {
 // not apply to them.
 //
 // prerequisites is the check create runs before it makes anything, which the composition root takes
-// from doctor's facade. gitHub is whether the project has a GitHub remote, and so needs gh. create runs it before the directory exists, so initCommand is
-// built with a check that passes rather than one that asks the same tools a second time.
+// from doctor's facade. gitHub is whether the project has a GitHub remote, and so needs gh. create
+// runs it before the directory exists, so initCommand is built with a check that passes rather than
+// one that asks the same tools a second time.
 func Command(
 	injector do.Injector, initCommand *cobra.Command,
 	prerequisites func(ctx context.Context, w io.Writer, gitHub bool) error,

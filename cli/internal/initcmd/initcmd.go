@@ -67,8 +67,8 @@ func Register(injector do.Injector) {
 // apply to it.
 //
 // prerequisites is the check init runs before its survey, which the composition root takes
-// from doctor's facade. gitHub is whether the project has a GitHub remote, and so needs gh. Upgrade does not run it: it repairs an install, and a machine without gh can
-// still do that.
+// from doctor's facade. gitHub is whether the project has a GitHub remote, and so needs gh. Upgrade
+// does not run it: it repairs an install, and a machine without gh can still do that.
 func Commands(
 	injector do.Injector, prerequisites func(ctx context.Context, w io.Writer, gitHub bool) error,
 ) []*cobra.Command {

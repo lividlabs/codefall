@@ -96,12 +96,16 @@ func (f *createFlags) register(cmd *cobra.Command) {
 		"push to the remote once init has finished (needs a remote)")
 }
 
-// remoteHostFlag and trackerFlag are init's flags that decide which remote the project uses. Create
-// names them because what the machine needs depends on the answer, and create checks the machine
-// before it makes the directory init runs in.
+// The flags of init's that say which remote the project uses, or that only make sense for a project
+// with one. Create names them because what the machine needs depends on the answer, and create checks
+// the machine, and refuses flags that contradict each other, before it makes the directory init runs
+// in.
 const (
-	remoteHostFlag = "remote-host"
-	trackerFlag    = "tracker"
+	remoteHostFlag    = "remote-host"
+	trackerFlag       = "tracker"
+	issuesRepoFlag    = "issues-repo"
+	issuesProjectFlag = "issues-project"
+	reviewPostFlag    = "review-post-to-pr"
 )
 
 // flagValue is the value of a flag create took from init, and empty when init has no such flag.
@@ -115,9 +119,9 @@ func flagValue(cmd *cobra.Command, name string) string {
 }
 
 // knownRemoteHost is which remote the project uses, when the command line settles it, and None when
-// a person has to be asked. --remote-host settles it. So does --remote, --push, or --tracker github,
-// because the only other answer is that there is no remote and each of them needs one. A run with
-// nobody to ask means GitHub, which was the only remote there was before the flag existed.
+// a person has to be asked. --remote-host settles it. So does a flag that needs a remote, because the
+// only other answer is that there is none. A run with nobody to ask means GitHub, which was the only
+// remote there was before the flag existed.
 //
 // Flags that contradict each other are refused here, before the machine is checked and before
 // anything is made.
@@ -156,11 +160,17 @@ func knownRemoteHost(cmd *cobra.Command, flags *createFlags) (mo.Option[string],
 }
 
 // needsRemote is the first flag given that only makes sense for a project with a remote, as it is
-// typed, and None when none was.
+// typed, and None when none was. Init holds the same rule for the flags that are its own.
 func needsRemote(cmd *cobra.Command, flags *createFlags) mo.Option[string] {
 	switch {
 	case flagValue(cmd, trackerFlag) == settings.TrackerGitHub:
 		return mo.Some("--" + trackerFlag + " " + settings.TrackerGitHub)
+	case flagValue(cmd, issuesRepoFlag) != "":
+		return mo.Some("--" + issuesRepoFlag)
+	case cmd.Flags().Changed(issuesProjectFlag):
+		return mo.Some("--" + issuesProjectFlag)
+	case flagValue(cmd, reviewPostFlag) == "true":
+		return mo.Some("--" + reviewPostFlag)
 	case strings.TrimSpace(flags.remote) != "":
 		return mo.Some("--remote")
 	case flags.push:
@@ -226,15 +236,15 @@ var askRemoteHost = func(ctx context.Context) (string, error) {
 	return host, err
 }
 
-// remoteHostField is init's question about the remote, in init's words. Create asks it before the
-// directory exists, and init does not ask it again.
+// remoteHostField is init's question about the remote, in the words the settings module holds for
+// both. Create asks it before the directory exists, and init does not ask it again.
 func remoteHostField(host *string) huh.Field {
 	return huh.NewSelect[string]().
-		Title("Which remote does this project use?").
-		Description("Codefall opens pull requests on GitHub with gh. With no remote it does not need gh.").
+		Title(settings.RemoteHostQuestion).
+		Description(settings.RemoteHostExplanation).
 		Options(
-			huh.NewOption("GitHub", settings.RemoteHostGitHub),
-			huh.NewOption("None", settings.RemoteHostNone),
+			huh.NewOption(settings.RemoteHostGitHubLabel, settings.RemoteHostGitHub),
+			huh.NewOption(settings.RemoteHostNoneLabel, settings.RemoteHostNone),
 		).
 		Value(host)
 }

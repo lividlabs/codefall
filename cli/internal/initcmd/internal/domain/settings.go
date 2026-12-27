@@ -33,9 +33,9 @@ type ReviewSettings struct {
 }
 
 // Settings is a complete, valid .codefall/project.json as a value: which remote the project
-// uses, the tracker, the block that tracker selects, and the review block. Exactly one tracker block is present, which is what the
-// schema's oneOf says as well. Beads carries no fields of its own — bd keeps its configuration under
-// .beads/ — so it needs no member here.
+// uses, the tracker, the block that tracker selects, and the review block. Exactly one tracker block
+// is present, which is what the schema's oneOf says as well. Beads carries no fields of its own — bd
+// keeps its configuration under .beads/ — so it needs no member here.
 type Settings struct {
 	RemoteHost string
 	Tracker    string

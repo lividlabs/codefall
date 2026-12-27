@@ -8,7 +8,8 @@
 // pure-shared-modules rule in .golangci.yml.
 //
 // What belongs here is the format. How a component builds a settings value from a survey's answers,
-// or reports on one it read, belongs to that component.
+// or reports on one it read, belongs to that component. The one exception is the wording of the
+// question about the remote, which two components ask and neither may import from the other.
 package settings
 
 import (
@@ -84,6 +85,15 @@ const (
 	// directories happen to exist — several harnesses share one, and codefall writes those
 	// directories itself.
 	FieldHarnesses = "harnesses"
+)
+
+// The words of the question whose answer is FieldRemoteHost. `codefall project create` asks it before
+// it makes the directory, and `codefall project init` asks it everywhere else.
+const (
+	RemoteHostQuestion    = "Which remote does this project use?"
+	RemoteHostExplanation = "Codefall opens pull requests on GitHub with gh. With no remote it does not need gh."
+	RemoteHostGitHubLabel = "GitHub"
+	RemoteHostNoneLabel   = "None"
 )
 
 // FormerSchemaIDs are the schema URLs earlier releases wrote into settings files, none of which

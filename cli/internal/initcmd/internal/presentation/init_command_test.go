@@ -2,11 +2,11 @@ package presentation
 
 import (
 	"bytes"
-	"cmp"
 	"context"
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -35,7 +35,7 @@ type fakeInitialize struct {
 	installed   mo.Option[application.Installation]
 	harnesses   mo.Option[[]string]
 	testDir     mo.Option[string]
-	remoteHost  string
+	remoteHost  mo.Option[string]
 	formers     []string
 	breaking    mo.Option[[]application.BreakingRelease]
 	breakingErr error
@@ -87,10 +87,10 @@ func (f *fakeInitialize) DeclaredTestDir(string) (mo.Option[string], error) {
 	return f.testDir, nil
 }
 
-// RecordedRemoteHost reports which remote a settled project's settings record. Settings that say
-// nothing are GitHub's, which is what the fake answers unless a test says otherwise.
-func (f *fakeInitialize) RecordedRemoteHost(string) (string, error) {
-	return cmp.Or(f.remoteHost, settings.RemoteHostGitHub), nil
+// RecordedRemoteHost reports which remote a settled project's settings record. None is the answer for
+// a project with no settings, and for one whose settings predate the field.
+func (f *fakeInitialize) RecordedRemoteHost(string) (mo.Option[string], error) {
+	return f.remoteHost, nil
 }
 
 // FormerHarnessNames reports the old harness spellings a settled project's files carry. None is the
@@ -285,7 +285,17 @@ func TestInitCommandRejects(t *testing.T) {
 			name: "a repository for issues on a project without a remote",
 			args: []string{"--harness", harness.Claude, "--test-dir", "--remote-host", "none",
 				"--issues-repo", "owner/name"},
-			want: "the --issues-repo flag is only used with --tracker github",
+			want: "the --issues-repo flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "a project number on a project without a remote",
+			args: []string{"--remote-host", "none", "--issues-project", "3"},
+			want: "the --issues-project flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "posting reviews to a pull request on a project without a remote",
+			args: []string{"--remote-host", "none", "--review-post-to-pr"},
+			want: "the --review-post-to-pr flag needs a remote, and --remote-host none says the project has none",
 		},
 		{
 			name: "a harness codefall cannot set up yet",
@@ -1098,18 +1108,108 @@ func TestInitCommandAsksWhichRemoteTheProjectUses(t *testing.T) {
 	})
 }
 
-// The github tracker needs a GitHub remote, so choosing it answers the question too.
-func TestInitCommandDoesNotAskAboutTheRemoteWhenTheTrackerSettlesIt(t *testing.T) {
-	initialize := newFakeInitialize()
-	questions := answering(t, settings.RemoteHostNone)
+// A flag that needs a remote answers the question, because the only other answer is that there is
+// none. The person is not asked, and gh is checked with the other tools. Each run stops at that check,
+// so no case has to answer the rest of the survey.
+func TestInitCommandDoesNotAskAboutTheRemoteWhenAFlagSettlesIt(t *testing.T) {
+	for _, args := range [][]string{
+		{"--tracker", "github"},
+		{"--issues-repo", "owner/name"},
+		{"--issues-project", "3"},
+		{"--review-post-to-pr"},
+	} {
+		t.Run(args[0], func(t *testing.T) {
+			questions := answering(t, settings.RemoteHostNone)
 
-	if out, err := execute(t, NewInitCommand(initialize, ready), "--harness", harness.Claude, "--test-dir",
-		"--tracker", "github", "--issues-repo", "owner/name"); err != nil {
+			var asked []bool
+
+			if _, err := execute(t, NewInitCommand(newFakeInitialize(), machineWithoutGH(&asked)), args...); err == nil {
+				t.Fatal("Execute: want the run refused for want of gh, got nil")
+			}
+
+			if want := []bool{true}; *questions != 0 || !slices.Equal(asked, want) {
+				t.Errorf("asked %d times and checked %v, want no question and %v", *questions, asked, want)
+			}
+		})
+	}
+}
+
+// Turning review posting off needs no remote, so it goes with a project that has none.
+func TestInitCommandWithoutARemoteTakesReviewPostingTurnedOff(t *testing.T) {
+	if out, err := run(t, newFakeInitialize(), "--remote-host", "none", "--harness", harness.Claude,
+		"--test-dir", "--review-post-to-pr=false"); err != nil {
 		t.Fatalf("Execute: %v\n%s", err, out)
 	}
+}
 
-	if *questions != 0 || initialize.got.RemoteHost != settings.RemoteHostGitHub {
-		t.Errorf("asked %d times, RemoteHost = %q, want no question and github", *questions, initialize.got.RemoteHost)
+// A project without a remote has no pull request to post a review to, so the survey does not ask
+// about one. The form runs for real, in the screen-reader mode, with one question to answer: it reads
+// the process's own stdin and writes to its stdout, so both are files for the length of the test.
+func TestSurveyAsksAboutReviewPostingOnlyWithARemote(t *testing.T) {
+	const question = "Let codefall-review post its findings"
+
+	for _, tc := range []struct {
+		name    string
+		request application.Request
+		asked   bool
+	}{
+		{
+			name: "none",
+			request: application.Request{RemoteHost: settings.RemoteHostNone, Tracker: settings.TrackerBeads,
+				Harnesses: []string{harness.Claude}},
+		},
+		{
+			name: "github",
+			request: application.Request{RemoteHost: settings.RemoteHostGitHub, Tracker: settings.TrackerBeads,
+				Harnesses: []string{harness.Claude}, TestDir: settings.DefaultTestDir},
+			asked: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("ACCESSIBLE", "1")
+
+			// "n" is a no to the review question and a directory to the testing root's.
+			in := filepath.Join(t.TempDir(), "in")
+			if err := os.WriteFile(in, []byte("n\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			stdin, err := os.Open(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			stdout, err := os.Create(filepath.Join(t.TempDir(), "out"))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			realIn, realOut := os.Stdin, os.Stdout
+			os.Stdin, os.Stdout = stdin, stdout
+
+			t.Cleanup(func() {
+				os.Stdin, os.Stdout = realIn, realOut
+				_, _ = stdin.Close(), stdout.Close()
+			})
+
+			request, err := survey(t.Context(), tc.request, mo.None[string]())
+			if err != nil {
+				t.Fatalf("survey: %v", err)
+			}
+
+			out, err := os.ReadFile(stdout.Name())
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if got := strings.Contains(string(out), question); got != tc.asked {
+				t.Errorf("asked about review posting = %v, want %v:\n%s", got, tc.asked, out)
+			}
+
+			if request.ReviewPostToPullRequest.OrElse(true) {
+				t.Error("review posting is on, want it off")
+			}
+		})
 	}
 }
 
@@ -1119,7 +1219,7 @@ func TestInitCommandTakesTheRemoteFromSettingsThatAlreadyExist(t *testing.T) {
 	initialize := newFakeInitialize()
 	initialize.exists = true
 	initialize.harnesses = mo.Some([]string{harness.Claude})
-	initialize.remoteHost = settings.RemoteHostNone
+	initialize.remoteHost = mo.Some(settings.RemoteHostNone)
 
 	var asked []bool
 
@@ -1132,6 +1232,26 @@ func TestInitCommandTakesTheRemoteFromSettingsThatAlreadyExist(t *testing.T) {
 	_, err := runChecking(t, initialize, machineWithoutGH(&asked), "--remote-host", "github")
 	if err == nil || !strings.Contains(err.Error(), "edit remoteHost in .codefall/project.json") {
 		t.Errorf("Execute error = %v, want it to say where the answer is recorded", err)
+	}
+
+	if initialize.ran {
+		t.Error("the use case ran, want the command to stop at the flag")
+	}
+}
+
+// Settings from before the field existed say nothing about the remote, so a run that says none is told
+// what their silence means and what to add, not to edit a field that is not there.
+func TestInitCommandSaysWhatToAddToSettingsWithoutARemoteHost(t *testing.T) {
+	initialize := newFakeInitialize()
+	initialize.exists = true
+	initialize.harnesses = mo.Some([]string{harness.Claude})
+
+	_, err := run(t, initialize, "--remote-host", "none")
+
+	want := `the settings here have no remoteHost, which means github, not none; ` +
+		`to change it, add "remoteHost": "none" to the settings file in .codefall/`
+	if err == nil || err.Error() != want {
+		t.Errorf("Execute error = %v, want %q", err, want)
 	}
 
 	if initialize.ran {

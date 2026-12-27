@@ -98,14 +98,14 @@ func TestTheProjectGroupHoldsSecondMountsOfConfigAndDoctor(t *testing.T) {
 }
 
 // Create takes init's --remote-host beside its own --remote, and the two are different flags: one
-// says which remote the project uses, and the other gives a URL. Create's code names init's flag, so
-// a rename on init's side alone fails here rather than on a person's first run.
+// says which remote the project uses, and the other gives a URL. Create's code names the flags of
+// init's it reads, so a rename on init's side alone fails here rather than on a person's first run.
 func TestCreateHoldsInitsRemoteHostFlagBesideItsOwnRemote(t *testing.T) {
 	_, root := build()
 
 	for command, flags := range map[string][]string{
-		"init":   {"remote-host", "tracker"},
-		"create": {"remote-host", "tracker", "remote", "push"},
+		"init":   {"remote-host", "tracker", "issues-repo", "issues-project", "review-post-to-pr"},
+		"create": {"remote-host", "tracker", "issues-repo", "issues-project", "review-post-to-pr", "remote", "push"},
 	} {
 		for _, flag := range flags {
 			if childNamed(childNamed(root, "project"), command).Flags().Lookup(flag) == nil {

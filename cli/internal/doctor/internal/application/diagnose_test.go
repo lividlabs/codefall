@@ -1529,9 +1529,8 @@ func TestDiagnoseReturnsAnErrorForACancelledContext(t *testing.T) {
 // --- the prerequisite checks -----------------------------------------------------------------------
 
 // The checks init and create run before their first step on a project with a GitHub remote are the
-// five about the machine. The check
-// that Beads is initialised here is not one of them: a directory with no Beads database is what init
-// is run to fix, and create runs before there is a directory at all.
+// five about the machine. The check that Beads is initialised here is not one of them: a directory with
+// no Beads database is what init is run to fix, and create runs before there is a directory at all.
 func TestPrerequisites(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

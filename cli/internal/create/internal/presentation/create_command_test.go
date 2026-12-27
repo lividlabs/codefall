@@ -56,8 +56,8 @@ func (f *fakeCreate) Push(_ context.Context, dir string) (domain.StepResult, err
 	return domain.PushStep.Done("pushed to origin"), f.pushErr
 }
 
-// fakeInit stands in for init's command: three of its real flag names, two create adopts and one it
-// leaves out, and a body that records where it ran and what it was given.
+// fakeInit stands in for init's command: the flags of init's that create reads, one it leaves out,
+// and a body that records where it ran and what it was given.
 type fakeInit struct {
 	command    *cobra.Command
 	tracker    string
@@ -87,6 +87,9 @@ func newFakeInit() *fakeInit {
 	}
 	f.command.Flags().StringVar(&f.tracker, "tracker", "", "issue tracker")
 	f.command.Flags().StringVar(&f.remoteHost, remoteHostFlag, "", "which remote")
+	f.command.Flags().String(issuesRepoFlag, "", "repository for issues")
+	f.command.Flags().Int(issuesProjectFlag, 0, "project for issues")
+	f.command.Flags().Bool(reviewPostFlag, false, "post reviews")
 	f.command.Flags().StringVar(new(string), "location", "", "where to install")
 
 	return f
@@ -504,9 +507,29 @@ func TestCreateRefusesFlagsThatContradictTheRemote(t *testing.T) {
 			want: "the --tracker github flag needs a remote, and --remote-host none says the project has none",
 		},
 		{
-			name: "the answer given to --remote",
+			name: "a repository for issues and none",
+			args: []string{"--remote-host", "none", "--issues-repo", "o/r"},
+			want: "the --issues-repo flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "a project number and none",
+			args: []string{"--remote-host", "none", "--issues-project", "3"},
+			want: "the --issues-project flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "posting reviews to a pull request and none",
+			args: []string{"--remote-host", "none", "--review-post-to-pr"},
+			want: "the --review-post-to-pr flag needs a remote, and --remote-host none says the project has none",
+		},
+		{
+			name: "none given to --remote",
 			args: []string{"--remote", "none"},
 			want: "to say which remote the project uses, pass --remote-host none",
+		},
+		{
+			name: "github given to --remote",
+			args: []string{"--remote", "github"},
+			want: "to say which remote the project uses, pass --remote-host github",
 		},
 		{
 			name: "a URL given to --remote-host",
@@ -582,6 +605,9 @@ func TestCreateDoesNotAskAboutTheRemoteWhenAFlagSettlesIt(t *testing.T) {
 	for _, args := range [][]string{
 		{"--remote", "git@github.com:o/app.git", "--push"},
 		{"--remote", "git@github.com:o/app.git", "--push=false", "--tracker", "github"},
+		{"--issues-repo", "o/r", "--remote", ""},
+		{"--issues-project", "3", "--remote", ""},
+		{"--review-post-to-pr", "--remote", ""},
 	} {
 		create, init := &fakeCreate{}, newFakeInit()
 		questions := answering(t, settings.RemoteHostNone)

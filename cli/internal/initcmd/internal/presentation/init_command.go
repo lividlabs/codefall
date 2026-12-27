@@ -208,8 +208,11 @@ func buildRequest(
 		request.RemoteHost = host
 	}
 
-	if request.RemoteHost == settings.RemoteHostNone && request.Tracker == settings.TrackerGitHub {
-		return application.Request{}, false, errGitHubTrackerWithoutRemote
+	flag, needs := needsRemote(cmd, flags).Get()
+	if needs && request.RemoteHost == settings.RemoteHostNone {
+		return application.Request{}, false, fmt.Errorf(
+			"the %s flag needs a remote, and --%s %s says the project has none; pass --%s %s, or leave %s out",
+			flag, remoteHostFlag, request.RemoteHost, remoteHostFlag, settings.RemoteHostGitHub, flag)
 	}
 
 	if flags.issuesRepo != "" {
@@ -271,7 +274,7 @@ func buildRequest(
 	// Every run from here on initialises Beads, and a project with a GitHub remote has verbs that open
 	// issues and pull requests there. So this is where a missing git or bd, or a gh that is not logged
 	// in, refuses the run: after the refusals that cost nothing to check, and before the survey.
-	request.RemoteHost, err = settleRemoteHost(cmd.Context(), initialize, request, settled, ready)
+	request.RemoteHost, err = settleRemoteHost(cmd.Context(), initialize, request, settled, needs, ready)
 	if err != nil {
 		return application.Request{}, false, err
 	}
@@ -327,24 +330,35 @@ func buildRequest(
 // create has a --remote that takes a URL.
 const remoteHostFlag = "remote-host"
 
-// errGitHubTrackerWithoutRemote refuses two flags that contradict each other: the GitHub tracker
-// files issues on GitHub, and the project has said it uses no remote.
-var errGitHubTrackerWithoutRemote = fmt.Errorf(
-	"the --tracker %s flag needs a remote, and --%s %s says the project has none; pass --%s %s, or leave --tracker %s out",
-	settings.TrackerGitHub, remoteHostFlag, settings.RemoteHostNone,
-	remoteHostFlag, settings.RemoteHostGitHub, settings.TrackerGitHub)
+// needsRemote is the first flag given that only makes sense for a project with a remote, as it is
+// typed, and None when none was: the GitHub tracker and the two flags that go with it file issues on
+// GitHub, and a review is posted to a pull request there.
+func needsRemote(cmd *cobra.Command, flags *initFlags) mo.Option[string] {
+	switch {
+	case flags.tracker == settings.TrackerGitHub:
+		return mo.Some("--tracker " + settings.TrackerGitHub)
+	case flags.issuesRepo != "":
+		return mo.Some("--issues-repo")
+	case cmd.Flags().Changed("issues-project"):
+		return mo.Some("--issues-project")
+	case flags.reviewPostToPR:
+		return mo.Some("--review-post-to-pr")
+	default:
+		return mo.None[string]()
+	}
+}
 
 // settleRemoteHost finds out which remote the project uses and checks the machine for what that
 // remote needs. git and bd are needed either way, and gh only for a GitHub remote.
 //
 // When the answer is known before anyone is asked, every tool is checked at once, so the person
-// clears all of them in one pass. It is known when the settings record it, when --remote-host gives
-// it, when --tracker github needs it, and when there is nobody to ask: a script written before the
-// flag existed means GitHub, which was the only remote there was. Otherwise git and bd are checked,
-// the person is asked, and gh is checked when the answer is GitHub.
+// clears all of them in one pass. It is known when the settings are already there, when --remote-host
+// gives it, when needed says another flag needs a remote, and when there is nobody to ask: a script
+// written before the flag existed means GitHub, which was the only remote there was. Otherwise git
+// and bd are checked, the person is asked, and gh is checked when the answer is GitHub.
 func settleRemoteHost(
-	ctx context.Context, initialize InitializeUseCase, request application.Request, settled bool,
-	ready func(ctx context.Context, gitHub bool) error,
+	ctx context.Context, initialize InitializeUseCase, request application.Request,
+	settled, needed bool, ready func(ctx context.Context, gitHub bool) error,
 ) (string, error) {
 	host := request.RemoteHost
 
@@ -355,16 +369,24 @@ func settleRemoteHost(
 			return "", initKind.wrap(err)
 		}
 
-		// This run does not rewrite settings that are there, so a flag that disagrees with them is
-		// refused rather than dropped.
-		if host != "" && host != recorded {
+		// Settings that do not say are GitHub's. This run does not rewrite settings that are there, so
+		// a flag that disagrees with them is refused rather than dropped.
+		effective := recorded.OrElse(settings.RemoteHostGitHub)
+
+		if host != "" && host != effective {
+			if recorded.IsAbsent() {
+				return "", fmt.Errorf(
+					"the settings here have no %s, which means %s, not %s; to change it, add %q: %q to the settings file in .codefall/",
+					settings.FieldRemoteHost, effective, host, settings.FieldRemoteHost, host)
+			}
+
 			return "", fmt.Errorf(
 				"the settings here say the project's remote host is %s, not %s; to change it, edit %s in .codefall/project.json",
-				recorded, host, settings.FieldRemoteHost)
+				effective, host, settings.FieldRemoteHost)
 		}
 
-		host = recorded
-	case host == "" && (request.Tracker == settings.TrackerGitHub || !stdinIsTerminal()):
+		host = effective
+	case host == "" && (needed || !stdinIsTerminal()):
 		host = settings.RemoteHostGitHub
 	}
 
@@ -401,14 +423,14 @@ var askRemoteHost = func(ctx context.Context) (string, error) {
 
 // remoteHostField asks which remote the project uses. GitHub is the first option and the starting
 // value, because it is what most projects use. Create asks the same question before it makes the
-// directory, in the same words.
+// directory, in the words the settings module holds for both.
 func remoteHostField(host *string) huh.Field {
 	return huh.NewSelect[string]().
-		Title("Which remote does this project use?").
-		Description("Codefall opens pull requests on GitHub with gh. With no remote it does not need gh.").
+		Title(settings.RemoteHostQuestion).
+		Description(settings.RemoteHostExplanation).
 		Options(
-			huh.NewOption("GitHub", settings.RemoteHostGitHub),
-			huh.NewOption("None", settings.RemoteHostNone),
+			huh.NewOption(settings.RemoteHostGitHubLabel, settings.RemoteHostGitHub),
+			huh.NewOption(settings.RemoteHostNoneLabel, settings.RemoteHostNone),
 		).
 		Value(host)
 }

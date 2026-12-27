@@ -128,7 +128,8 @@ Codefall needs these tools on your `PATH`:
 `codefall project init` and `codefall project create` ask which remote the project uses, GitHub or
 none. Before they change anything, they check for `git` and `bd`, and for `gh` when the answer is
 GitHub. When a check fails, the command stops and prints the fix for each one, such as
-`gh auth login`.
+`gh auth login`. The skills do not read the answer yet, and `/codefall-implement` opens a pull
+request for every task, so building with Codefall still needs a GitHub repository.
 
 ### Install script
 

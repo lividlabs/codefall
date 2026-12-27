@@ -81,7 +81,8 @@ func build() (do.Injector, *cobra.Command) {
 		Short: "Codefall's command-line tool",
 	}
 	// project init and project create run doctor's checks on git and bd, and on gh for a project with
-	// a GitHub remote, before their first step, and refuse to start when one fails. The check is doctor's and crosses to them here.
+	// a GitHub remote, before their first step, and refuse to start when one fails. The check is
+	// doctor's and crosses to them here.
 	prerequisites := doctor.Prerequisites(injector)
 
 	root.AddCommand(doctor.Command(injector))
