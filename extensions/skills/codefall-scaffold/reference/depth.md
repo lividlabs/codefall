@@ -30,7 +30,8 @@ Decide a file this leaves out from the question, and say which way it went. When
 the target in the same batch as the depth, look in it once they answer, and take the default from
 what it holds unless they picked a depth.
 
-The default is for surfaces that match a profile. A surface on the project's own stack follows
+The default is the same for every surface, whichever of the catalog's four cases it fell in. A
+surface on the project's own stack gets its project files from the person's answers, per
 `unsupported.md`.
 
 ## The three depths
@@ -46,7 +47,8 @@ starts the app end to end with no features in it. An interview that named no com
 component folder: the first is made when its first feature is built.
 
 The concrete file list for both code tiers is the profile's business — see its **Depth notes**.
-Follow the profile rather than reaching for what you would reflexively pick for the language.
+Follow the profile rather than reaching for what you would reflexively pick for the language. A
+surface matched by its language alone adds or leaves out files per `library.md`.
 
 Both code tiers also write the project's local-environment scripts, `start` and `update`, and
 declare them under `local` in `.codefall/project.json` when that file exists. The profile's depth

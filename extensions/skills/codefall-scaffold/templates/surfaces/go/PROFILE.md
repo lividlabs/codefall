@@ -149,6 +149,47 @@ Shared ADR-BASE-01 through ADR-BASE-03 come from `templates/adrs/` and apply to 
 ADR-BASE-03 is dropped only for a surface that could never be split into services at all — a CLI,
 a desktop or mobile app, a library — not for one that merely has no current plan to split.
 
+## The language's rules, and the libraries'
+
+This profile holds rules for one language, Go, and notes for the libraries it names: `chi`, for a
+surface that serves HTTP, and `sqlc` on `pgx` with goose, for one with a relational database. A
+Go surface on any other library, or on none, takes the language's rules alone, per the skill's
+`reference/library.md`.
+
+| Part | The language's | A library's |
+| --- | --- | --- |
+| ADRs | ADR-GO-01, ADR-GO-02, ADR-GO-03 | ADR-GO-04, which is `chi`'s, and ADR-GO-05, which is `sqlc`'s and `pgx`'s |
+| This file | Visibility model, Layout, and the depth notes | In the depth notes, *On a surface that serves HTTP* and *On a surface with a database*, and the proofs for each |
+| The skeleton | Every section but two | `## HTTP` and `## Data` |
+| The interview | — | The database override |
+
+This is how the profile already reads: ADR-GO-04 and ADR-GO-05 each follow what the surface does,
+and a command-line tool or a worker takes neither. A library the code only calls, such as a
+broker's client, stays as *Whatever else a surface talks to* above has it. A library that loads
+the surface's code or requires files of its own, such as a host program a Go plugin is built for,
+is looked up.
+
+**A library that reaches no outside system drops ADR-GO-01.** It computes from its inputs alone,
+so it has nothing for an injector to bind and no root to bind it in. Leave out `samber/do` and the
+skeleton's DI section. A library that reaches a database, the network, the file system, or the
+clock keeps ADR-GO-01, and so does every app.
+
+**A library has no composition root**, so no `cmd/<app>/main.go`. Its components sit at the module
+root, as *Layout* says, each with its nested `internal/`. A library that keeps ADR-GO-01 exports
+each component's `Register` function, as that ADR says, for the root of the app that imports it.
+
+**ADR-GO-02 loses nothing.** `.golangci.yml` is generated with all five rules, and on a library
+its paths name the components at the module root.
+
+**ADR-GO-03 stays**, because absence is a question about the language. It brings `samber/mo` in
+with the first optional value. When the person has said the module takes no third-party
+dependency at all, say that this ADR adds one, drop it on their word, and put absence in the
+decision log's `Open`.
+
+Not run: no Go surface has been scaffolded by its language rules alone. The `depguard` rules the
+depth notes describe name `internal/shared/domain/`, and nobody has generated them for a library
+whose components sit at the module root.
+
 ## Depth notes
 
 The **project files** tier owes: `go.mod`, `.golangci.yml` carrying the `depguard` layer rules

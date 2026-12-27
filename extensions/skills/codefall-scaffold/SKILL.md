@@ -32,11 +32,13 @@ not the user's project.
 Read each when its step says to; none is loaded up front.
 
 - `reference/catalog.md` — the bundled ADR templates, the three ADR namespaces, the surface
-  catalog with each profile's status, and consulting before the stack question. Read at step 1,
-  before the stack question. Names `../../../.codefall/shared/running-agents.md`, `../../../.codefall/shared/run-agent.sh`,
+  catalog, the four cases a surface is matched by, and consulting before the stack question. Read
+  at step 1, before the stack question. Names `../../../.codefall/shared/running-agents.md`, `../../../.codefall/shared/run-agent.sh`,
   `../../../.codefall/shared/consult-prompt.md`, `../../../.codefall/shared/consult.schema.json`.
-- `reference/unsupported.md` — a surface with no supported profile. Read at step 1 when one does
-  not match. Names `../../../.codefall/shared/workflow.md`.
+- `reference/library.md` — a language's rules on a library its profile has no notes for, or on
+  none. Read at step 1 when the catalog sends a surface there.
+- `reference/unsupported.md` — a surface in a language no profile has. Read at step 1 when the
+  catalog sends a surface there. Names `../../../.codefall/shared/workflow.md`.
 - `reference/provenance.md` — the shape and fields of `.codefall/scaffold.json`, and the lines the
   decision log gets. Read at step 4.
 - `reference/depth.md` — the default depth, what each emits, and the boundary obligation. Read at
@@ -172,8 +174,10 @@ surface catalog, each with its one-line cover, and **None of these**.
 holds files that could answer it, consult once first, per `reference/catalog.md`, and fold the
 answer in as the proposed option; the user still picks.
 
-**"None of these" is the deliberate exit.** That surface, or one whose stack has no supported
-profile, follows `reference/unsupported.md` from here to step 7.
+**Match the language, then what the surface is built on**, by the catalog's four cases. A language
+a profile has, on a library it has no notes for or on none, follows `reference/library.md`. A
+language no profile has, which "None of these" also reaches, follows `reference/unsupported.md`.
+Either runs from here to step 7.
 
 With more than one surface, ask once per surface, each with the same options.
 
@@ -258,7 +262,8 @@ Branch first, per `../../../.codefall/shared/landing.md` — `scaffold/<project-
 
 - `docs/adrs/` — `ADR-BASE-01` through `ADR-BASE-03` plus every ADR the matched profiles supply, plus
   `TEMPLATE.md`. One flat directory. Dated and Accepted, amended per the interview. Drop ADRs that
-  do not apply: a backend-only project has no use for `ADR-TS-02`, and a surface that could never be
+  do not apply: a surface matched by its language alone takes that profile's language ADRs only, a
+  backend-only project has no use for `ADR-TS-02`, and a surface that could never be
   split into services at all — a CLI, a desktop or mobile app, a browser app with no server, a
   library — has no use for
   `ADR-BASE-03`. That gate is about the surface, not its layout; having no *current* plan to split an
@@ -307,7 +312,7 @@ link resolves.
 
 ### 7. Report
 
-- The surfaces identified and the profile matched to each.
+- The surfaces identified, and the profile and case matched to each.
 - The interview answers, as the decisions now recorded.
 - Any ADR amended, and what changed — this is what `.codefall/scaffold.json` records as `amended`,
   so the report and the file must agree.
@@ -326,8 +331,9 @@ link resolves.
   the decision log's Parking lot.
 - **Every project takes package-by-component.** Names decide folder names, and a project with none
   starts with no component folder.
-- **Never show or improvise a profile that is not supported.** A stack without one gets ADRs the
-  person decides, never ones the run writes from what it knows.
+- **Never show or improvise a profile that is not supported.** A language's rules come from its
+  profile, a library's facts from its documentation read in this run, and an unknown language's
+  decisions from the person. None comes from what the run knows.
 - **A consult proposes a profile; the user picks it.** Only when the description left it open.
 - **Recommend only what an ADR supports.** Where Codefall has no stance, present the options flat.
 - **The inherited ADRs ship Accepted.** Amend only when the interview requires it, and report every

@@ -143,7 +143,7 @@ all three — they differ only in how much step 3 must reconstruct:
 - **Scaffolded, pre-provenance** — no `scaffold.json`, but `docs/adrs/` holds codefall-lineage
   files. Read `reference/pre-provenance.md`; it covers this case from here on.
 - **Never scaffolded** — no codefall docs at all. This is **first-time adoption**: every applicable
-  template is simply missing, and the same report-then-take flow installs the stance. Detect the
+  template is missing, and the same report-then-take flow installs the stance. Detect the
   surfaces from the repo (`package.json`, `go.mod`, or `pubspec.yaml` suggests a profile) and
   confirm rather than assume — the profile catalog is `codefall-scaffold`'s. A surface with no
   profile follows `../codefall-scaffold/reference/unsupported.md`, which names
@@ -176,10 +176,11 @@ is unverifiable, and unverifiable is edited.
 First fix the **applicable set** — which templates this project should have. Profiles and
 decisions come from `scaffold.json` when present, from which profile's ADRs are on disk otherwise,
 and from step 2's detection for adoption. A surface under `ownStack` takes only the
-stack-agnostic templates. Apply `codefall-scaffold`'s gates, not your own: a surface that can never
-be split skips ADR-BASE-03, a backend-only project skips ADR-TS-02, a Go surface skips ADR-GO-04
-with no HTTP, ADR-GO-05 with no database. If a gate
-can't be answered from the project, ask — once, batched with anything else step 5 needs.
+stack-agnostic templates; one matched by language alone, which `languageRules` records, adds its
+`PROFILE.md`'s language ADRs. Apply `codefall-scaffold`'s gates, not your own: a surface that can
+never be split skips ADR-BASE-03, a backend-only project ADR-TS-02, a Go surface ADR-GO-04 with
+no HTTP and ADR-GO-05 with no database. If a gate can't be answered from the project, ask once,
+batched with step 5's question.
 
 Then classify every difference:
 
@@ -192,8 +193,8 @@ Then classify every difference:
   it as a rename, never as a deletion plus an addition.** Renames compose with revisions; report
   both facts about the one file. A rename also implies stale references wherever other docs cite
   the old identifier — find them with Grep, list them with the item.
-- **Retired** — a project doc whose template no longer ships. The decision didn't evaporate because
-  the extension moved on; report it, leave the file alone.
+- **Retired** — a project doc whose template no longer ships. The decision still stands; report
+  it, leave the file alone.
 - **Skeleton drift** — the profile's `AGENTS.md.skeleton` changed. An `AGENTS.md` is filled in per
   project at scaffold time, so it is *always* effectively amended: skeleton changes are reported as
   advisory, never applied wholesale.
@@ -229,7 +230,7 @@ a ratified ADR.** A taken revision lands as a new ADR that supersedes the old on
 the record; the only in-place edit this verb ever makes to an existing ADR is flipping its Status
 line to `Superseded by <id> — <date>`. Git history is not the record here — the documents are.
 
-- **Missing** — instantiate from the current template, exactly as `codefall-scaffold` step 4 emits it:
+- **Missing** — instantiate from the current template, as `codefall-scaffold` step 4 emits it:
   stamp today's real date (`date +%F`, not memory) on the Status line, keep the flat `docs/adrs/`
   layout.
 - **Untouched, revised** — write the current template as a **new, superseding ADR** stamped with
@@ -241,8 +242,8 @@ line to `Superseded by <id> — <date>`. Git history is not the record here — 
   this project. Cross-link the pair in Related — the successor names what it supersedes.
 - **Renamed, unrevised** — when only the identity moved and the decision didn't, a move is
   addressing, not substance: `git mv` where the tree is git-managed, update the identifiers the
-  file itself carries, and say so in the report. In practice renames almost always arrive with a
-  revision, and then the supersession above already produces the new name.
+  file itself carries, and say so in the report. Renames almost always arrive with a
+  revision, and then the supersession above produces the new name.
 - Either way a rename strands references. Fix ones in *untouched* inherited docs as part of the
   item. Stale references in amended or edited docs, in `AGENTS.md`, or in the project's own ADRs
   are theirs: list each one, offer the targeted edit, and make it only on a yes.
@@ -271,7 +272,7 @@ memory of this one.
 
 ### 7. Verify
 
-Whatever was written must actually hold together. Every link in every touched doc resolves.
+Whatever was written must hold together. Every link in every touched doc resolves.
 `scaffold.json` parses, and every hash in it matches the file on disk — recompute, don't assume.
 No doc still cites a renamed identifier except the ones the user chose to leave — Grep for the old
 IDs and check the hits against that list. Every Status line that says Superseded names an ADR that

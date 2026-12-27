@@ -113,7 +113,12 @@ else.
 
 ## Does not fit
 
-Non-Node backends and non-React frontends.
+A backend in another language.
+
+A TypeScript surface on a library this profile has no notes for, such as a front end that is not
+React or a plugin for a host program, takes the language's rules alone. So does a TypeScript
+library built on nothing. *The language's rules, and the libraries'* below says which rules those
+are.
 
 A shell or native module that carries **real domain logic** — heavy compute, native integrations with
 their own rules, security-sensitive work kept out of the JS thread — is a second surface, not wiring.
@@ -156,6 +161,47 @@ ADR-BASE-03 is dropped only for a surface that could never be split into service
 a desktop or mobile app, a browser app with no server, a library — not for one that merely has no
 current plan to split.
 
+## The language's rules, and the libraries'
+
+This profile holds rules for one language, TypeScript, and notes for the libraries it names: React
+on the DOM and on React Native, Next.js, and a Tauri or Electron shell that is only wiring. A
+surface in TypeScript on any other library, or on none, takes the language's rules alone, per the
+skill's `reference/library.md`.
+
+| Part | The language's | A library's |
+| --- | --- | --- |
+| ADRs | ADR-TS-01, ADR-TS-03 | ADR-TS-02, which is React's |
+| This file | Visibility model, and the depth notes | Render targets, App topologies, the Next.js per-request trap, and Thin-shell desktop and mobile apps; in the depth notes, `.next/` and the Next.js topology |
+| The skeleton | Structure, Layer rules, the first bullet of DI, Enforcement, Workflow | The `<frontend only>` blocks |
+| The interview | — | The topology question, and the rendering signal step 1 notes |
+
+ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a section on the
+frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
+a backend.
+
+**A library that reaches no outside system drops ADR-TS-01.** It computes from its inputs alone,
+so it has nothing for a container to bind and no root to bind it in. Leave out Inversify,
+`reflect-metadata`, `experimentalDecorators` in the `tsconfig`, `application/types.ts`, the
+skeleton's DI section, and the container smoke test. A library that reaches a database, the
+network, the file system, or the clock keeps ADR-TS-01, and so does every app.
+
+**A library has no composition root.** `src/index.ts` is the package's entry, and it exports from
+the component facades. ADR-TS-03's configuration gives it the `root` type, so it may import a
+component's `index.ts` and nothing deeper. A library that keeps ADR-TS-01 exports a
+`ContainerModule`, as that ADR says, for the root of the app that imports it.
+
+**ADR-TS-03 loses nothing.** Its `eslint.config.mjs` is taken as written on every TypeScript
+surface, with all five rules. `innerPackages` keeps its starting entries: it is the project's own
+list, and a name on it installs nothing.
+
+**What these notes do not give is looked up or asked, never written from memory**: how a library
+that ships compiled code is built and published, or a runtime other than Node.
+
+Run once without React or dependency injection, on 2026-12-27: a library with no dependencies, at
+the project files tier, with npm. The formatter and the test runner in that run were Prettier and
+Vitest, and this profile names neither. Not run: a surface on a library with no notes past the
+confirmation, and the runnable skeleton.
+
 ## Depth notes
 
 Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsconfig` with
@@ -177,6 +223,25 @@ two deliberate imports that `eslint` must report: `react` from a `domain/` file,
 `checkAllOrigins`, and the second without the resolver. Put each component's DI tokens in its
 `application/types.ts`: a layer cannot import a `types.ts` from its component's folder or from
 `src/`.
+
+**The project files tier holds no source, and each of its commands must still pass.** On a project
+with nothing under `src/`, three of them fail until the tier does these:
+
+- `tsc --noEmit` stops with `TS18003`, because `include` matches no file. Write one file directly
+  in `src/` that holds `export {};`: the package's entry on a library, the file the composition
+  root will be otherwise.
+- The test runner exits non-zero when it finds no test file. Give the test script the runner's
+  flag for that, such as Vitest's `--passWithNoTests`.
+- The formatter's check reports files codefall wrote: the ADRs under `docs/`, which are copied as
+  their templates have them, `.codefall/scaffold.json`, and `AGENTS.md`. Keep the formatter off
+  what codefall writes, in its ignore file: `docs/`, `.codefall/`, the harness directories `init`
+  installed, `.beads/`, `AGENTS.md`, and `CLAUDE.md`. Do not reformat any of them. A reformatted
+  ADR no longer matches its template, and `init` owns its sections of `AGENTS.md`.
+
+**Prove the boundary rules on a throwaway component**, since this tier writes none: two component
+folders with their layers and a shared module, each import pointing at a file that exists. The
+plugin reports nothing for an import whose path does not resolve, so a violation aimed at a
+missing file passes. Delete the throwaway files once each rule has been reported.
 
 **Add every dependency with the package manager** — `npm install -D <name>`, `pnpm add -D <name>`,
 `yarn add -D <name>` — never by writing a version into `package.json` by hand. The package manager
@@ -219,8 +284,9 @@ pnpm's and Yarn's frozen installs need no guard: each does nothing when nothing 
 Copy this file's shape. A profile is complete when it states: an **ADR prefix**, what it fits, what it
 explicitly does not, its **visibility model** (which determines how much its boundary-enforcement ADR
 has to do), its toolchain choices, the ADRs it supplies, an `AGENTS.md.skeleton`, and its depth notes.
-Until all of that exists, the surface stays `planned` in the catalog and `codefall-scaffold` refuses projects
-that need it.
+It also states which of its rules are the language's and which are a library's, and the catalog
+names the language and those libraries. Until all of that exists, the surface stays `planned` in
+the catalog, and a surface in that language follows `reference/unsupported.md`.
 
 **A profile's sample lint config is run before it ships.** Codefall's
 `extensions/scripts/profile-lint.sh` takes the config out of the boundary-enforcement ADR, writes it
