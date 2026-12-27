@@ -2590,6 +2590,17 @@ Decided at scaffold, 2026-08-16.
   untracked. `catalog.md` said its paths start from the skill's directory, and they start from its
   own. The rest were left alone: none caused a wrong result. Not run the real way in the trial:
   the install script, whose host the test machine could not reach, and `gh auth status`.
+- **Specify may suggest an answer beside a question, 2026-12-27 (#301).** The skill's rule "Ask; do
+  not propose", added on 2026-10-15, let it suggest an answer only to a question of fact. A
+  preference with an obvious answer, such as "newest first?", was asked as an open question, and the
+  person wrote out what a yes would have said. Decided by the project's owner: the rule was partly
+  on purpose, and it is removed. The skill may put a suggested answer beside a question, the person
+  confirms it or changes it, and nothing suggested is written before that. The skill
+  leaves a question open when it would be guessing, and a preference is still never sent to the
+  consult agents. Seen and left alone: the engineering review's subagent still writes its questions
+  without a proposed answer, because it writes to the session and not to the person. Tested: the
+  skill-health and workflow-sync scripts. Not tested: an interview run on the new wording, so
+  whether the skill now suggests an answer too often is not known.
 
 ## Open
 

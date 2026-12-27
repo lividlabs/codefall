@@ -129,8 +129,10 @@ holds a list.
 system behaves in some case, the skill puts it once to the project's *consult agents*: the agents
 [configured](configuration.md) to give a second opinion, or a subagent of your current coding agent
 when none are. The answer comes back as a proposal you confirm. Questions of preference are never
-sent to them, and never arrive with a suggested answer either: the skill asks what you want and
-writes down what you say.
+sent to them.
+
+**Suggested answers.** The skill may put a suggested answer beside a question, such as "Newest
+first?" for the order of a list. You confirm it or change it, and the spec records what you decided.
 
 **Your project's own questions.** A project can give the skill questions it should always ask, such
 as which of the project's roles can see it, in `.codefall/skills/codefall-specify/CUSTOMIZE.md`.
