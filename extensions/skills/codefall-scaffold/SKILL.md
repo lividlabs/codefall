@@ -1,6 +1,6 @@
 ---
 name: codefall-scaffold
-description: Start a new project on the Clean + package-by-component stance — interview for the calls a template can't make (bounded contexts, app topology, per-surface architecture), then emit ratified ADRs, scoped AGENTS.md files, and optionally the project files and boundary-lint wiring.
+description: Start a new project on the Clean + package-by-component stance — interview for the calls a template can't make (bounded contexts, app topology, per-surface architecture), then emit ratified ADRs, scoped AGENTS.md files, and, on a new project, its build files and boundary lint.
 argument-hint: "[project-name] [path]"
 allowed-tools:
   - Read
@@ -19,7 +19,7 @@ allowed-tools:
 Start a new project with the architecture decided, written down, and enforceable.
 
 Scaffold's minimum output is **documentation** — the ADRs that fix the architecture and the scoped
-`AGENTS.md` files that make them operative. Code is optional and additive on top of that.
+`AGENTS.md` files that make them operative. Code is additive.
 
 Scaffolding is not implementing. Once the decisions are recorded and the project is green and empty,
 stop.
@@ -39,8 +39,8 @@ Read each when its step says to; none is loaded up front.
   not match. Names `../../../.codefall/shared/workflow.md`.
 - `reference/provenance.md` — the shape and fields of `.codefall/scaffold.json`, and the lines the
   decision log gets. Read at step 4.
-- `reference/depth.md` — what each depth answer emits, and the boundary-enforcement obligation.
-  Read at step 5.
+- `reference/depth.md` — the default depth, what each emits, and the boundary obligation. Read at
+  steps 3 and 5.
 - `templates/adrs/` and `templates/surfaces/<name>/` — the ADRs, profile, and `AGENTS.md.skeleton`
   the skill installs. Read the ADRs before scaffolding; they are the substance of this skill.
 
@@ -240,8 +240,8 @@ opinion, and let the user choose. Never label an option "Recommended" without an
    **coarse**, per ADR-BASE-02: one, two, or three is a fine start. If the answer is "not yet",
    vague, or hesitant, take it and move on: the project starts with **no component folder**, and
    the first is made when its first feature is built. Do not push, do not suggest candidates.
-3. **Depth** — docs only, docs + project files, or a runnable skeleton? Default to **docs only**
-   unless the user wants more. See `reference/depth.md`.
+3. **Depth** — docs only, docs + project files, or a runnable skeleton? Default: **docs only**
+   when the target already holds a project, else **docs + project files**.
 
 A profile may offer **one override of its own**, asked in this batch; `reference/catalog.md` says
 which and how.
@@ -249,7 +249,8 @@ which and how.
 **Name the target.** A path given with the command wins. Without one, a working directory that
 holds `.codefall/manifest.json`, which `codefall project init` writes when it finishes, is the
 target: say so in one line and ask nothing. Otherwise ask where the project goes, in the same batch.
-When the target holds more than `init` wrote and `docs/visions/`, say so before writing.
+When the target **already holds a project** (source or build files of its own, per
+`reference/depth.md`), say so before writing.
 
 ### 4. Emit the docs — always
 
@@ -330,8 +331,8 @@ that every ADR cross-link and every `AGENTS.md` link resolves.
 - **The inherited ADRs ship Accepted.** Amend only when the interview requires it, and report every
   amendment.
 - **Provenance is written every time and never hand-edited.** Hashes are computed, never invented.
-- **Never scaffold into a directory holding more than `init` wrote without saying so, and never
-  replace what a file already holds.**
+- **Never scaffold over an existing project without saying so, nor replace what a file already
+  holds.**
 - **Boundary enforcement is owed on day one.**
 - **A code tier equips the project**, per `codefall-equip`; docs-only output names it as owed.
 - **Verify what you emitted**, including that the boundary rules fail on a deliberate violation.
