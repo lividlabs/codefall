@@ -314,7 +314,8 @@ that every ADR cross-link and every `AGENTS.md` link resolves.
 - What the user still owes the project — always including boundary enforcement if it is not wired,
   and `codefall-equip` after a docs-only run.
 - **Last, what the user does next**: merge the pull request, and nothing after it. What is owed is
-  said above; `/codefall-specify VISION-NNN` is what follows once it is merged, not a second step.
+  said above; `/codefall-specify VISION-NNN`, or `/codefall-specify` alone after a run without a
+  vision, is what follows once it is merged, not a second step.
 
 ## Rules
 
