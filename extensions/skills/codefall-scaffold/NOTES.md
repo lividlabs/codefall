@@ -112,7 +112,7 @@ surface, installs the tools the person named and no other, and is checked as a s
 is. A concern answered "Not decided" and a boundary rule the chosen tool cannot enforce are
 reported as owed, which is what the old "codefall checks none of it" left unsaid.
 
-## A language's rules serve any library, and none
+## A language's rules serve any library, and a library of the project's own
 
 A profile was matched as one thing, a language together with a library, so "a TypeScript plugin
 for NodeBB" had two bad readings. One took it for `typescript-react` and gave it React's state ADR
@@ -123,6 +123,18 @@ dependency injection and boundary enforcement from nothing. The split was alread
 database ADRs only where the surface does those things. Since 2026-12-27 (#304) the split is
 named. The catalog lists each profile's language and the libraries it has notes for, each
 `PROFILE.md` says which of its parts are which, and step 1 matches the language first.
+
+A stack that had a profile keeps what it had, and the first draft of this change did not hold
+that. It asked what a surface is "built on", called a router and a database driver things a
+surface is never built on, and so sent a Go API with PostgreSQL to the language's rules alone,
+without ADR-GO-04 and ADR-GO-05. It also listed "a framework" among what a surface is built on,
+which Express calls itself. The test is now who starts the program, which a description answers
+the same way every time. A program its own entry point starts is a service, a worker, or a
+command-line tool: it takes its profile whole, and nothing is looked up for a library it calls. A
+plugin is loaded by its host and a front end is rendered by its library, so that host or library
+is what gets matched. A library is started by nothing. Only a library the person named is looked
+up. A surface on two libraries keeps the notes of each one the catalog names, so a Remix app
+stays a React front end with ADR-TS-02, and only Remix is looked up.
 
 The rule that nothing is written from what the model knows did not change, and the new path is
 built around it. A language's rules come from its profile. A library's facts come from its own
@@ -135,6 +147,13 @@ options are listed flat. When the documentation cannot be reached, the run asks 
 does not fill the gap in. The first trial met exactly that: NodeBB's documentation site was
 refused by the session's network, and its documentation repository was not.
 
+The rule covers what it protects: a decision an ADR records, and a fact about a language or a
+library. It does not cover a tool a profile owes and does not name. `typescript-react` owes a
+formatter, a test runner, and most of the `tsconfig`, and names none, so a run has always picked
+them, and the trial picked Prettier, Vitest, and the module settings. The profile now says so:
+the run picks, reports which and why, and the person can change it. Naming a house default would
+need an ADR, and that is the owner's to decide.
+
 A library's required files do not bend the stance. A host that dictates an entry file is the same
 shape as a Tauri shell that only wraps operating-system calls, which the section above already
 covers: the file the host loads is the composition root, a function the host calls is delivery in
@@ -142,12 +161,13 @@ covers: the file the host loads is the composition root, a function the host cal
 those without an amendment. The one gap is a required file outside the tree the boundary linter
 reads, which the linter cannot check, so such a file holds one re-export and the report names it.
 
-A surface built on nothing leaves out what has nothing to act on, by two gates stated as what each
-rule needs. Dependency injection needs an outside system to bind and a root to bind it in, so a
-library that computes from its inputs alone drops that ADR. A composition root needs an app, so a
-library's entry file takes its place. Being a library is not the gate: a library that reaches a
-database keeps the ADR. Reaching nothing is not the gate either: an app keeps the ADR, so that a
-TypeScript service and a Go command-line tool get what they got before.
+A surface that is itself a library leaves out what has nothing to act on, by two gates stated as
+what each rule needs. Dependency injection needs an outside system to bind and a root to bind it
+in, so a library that computes from its inputs alone drops that ADR. A composition root needs an
+app, so a library's entry file takes its place. Being a library is not the gate: a library that
+reaches a database keeps the ADR. Reaching nothing is not the gate either: a TypeScript service
+and a Go command-line tool are not this case at all. They take their profile whole, with no
+confirmation and no new record.
 Boundary enforcement loses nothing, because the facades and the layers are there whatever the
 code reaches. The dropped ADR is recorded as declined so that `codefall-upgrade` does not offer it
 on every run, and `adopt` brings it back.
@@ -164,8 +184,11 @@ The trial that shaped this ran the TypeScript profile on a library with no depen
 configuration worked as ADR-TS-03 gives it, and all five rules reported a deliberate import. What
 failed had nothing to do with React: on a project with no source, `tsc` found no input, the test
 runner found no test, and the formatter's check reported the ADRs and `AGENTS.md`. The profile's
-depth notes now say what makes each pass. The trial also showed that the linter reports nothing
-for an import whose path does not resolve, so a violation has to name a file that exists.
+depth notes now say what makes each pass, and a React project with nothing under `src/` gets the
+same notes. The trial also showed that the linter reports nothing for an import whose path does
+not resolve, so a violation has to name a file that exists. Go has the same gap: on a module that
+holds only `go.mod`, `go vet` and `go test` find no package and `golangci-lint` finds no file,
+and one file with a package clause makes all three pass. Dart's has not been run.
 
 ## Recommend only what an ADR supports
 

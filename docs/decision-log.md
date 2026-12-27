@@ -2726,54 +2726,67 @@ Decided at scaffold, 2026-08-16.
   no remote.
 - **Scaffold uses a language's rules on any library, and writes a project for a stack with no
   profile, 2026-12-27 (#304).** A *stack* is a language plus what the project is built on: a
-  framework, a server, or a library. A profile was matched as one thing, so a TypeScript plugin for
+  framework, a host, or a library. A profile was matched as one thing, so a TypeScript plugin for
   NodeBB either got React's rules or got none, and a surface with no profile stayed docs only
   whatever depth the rest took. The person on such a stack answered the most questions and left
   with no manifest and no linter. Decided by the project's owner: `scaffold` always uses a
   language's rules when it has them, looks the library up when there is one, and writes a project.
-  A stack with a profile is handled as before. A language codefall knows on a library it has no
-  notes for takes the language's rules, and the run reads the library's own documentation, shows
-  the person how the library fits, and writes once they confirm. A language it knows with no
-  library takes the language's rules less the parts with nothing to act on. A language it does not
-  know keeps the interview, and then gets the project written from the person's answers, with only
-  the tools they named. Every case takes the depth default from #302 and is checked the same way.
-  ADR-017.2 supersedes ADR-017, which made such a surface docs only. Decided while building: the
-  catalog names each profile's language and the libraries it has notes for, and each `PROFILE.md`
-  says which of its parts are which. No profile is renamed. For `typescript-react` the language's
-  ADRs are ADR-TS-01 and ADR-TS-03, and for `go` they are ADR-GO-01 to ADR-GO-03. Dart without
-  Flutter keeps ADR-DART-03 and most of ADR-DART-01, and nothing of the toolchain, which the run
-  looks up. What a surface is built on is the library that loads its code or requires files of its
-  own. A library the code only calls, such as a router, is not looked up. The lookup covers what a
-  profile would have held and stops there: whether the library loads the code, its required files,
-  how it loads them, how code on it is tested, and what it constrains. When the documentation
-  cannot be reached the run asks the person and does not fill the gap in. A library's required
-  files are the outer ring, which ADR-BASE-01 already places: the file the library loads is the
-  composition root, a function it calls is delivery, and what the code calls in it is a gateway.
-  A library that reaches no outside system drops the dependency-injection ADR, and a library has no
-  composition root. A library that reaches one keeps the ADR, and so does every app. Boundary
-  enforcement loses nothing.
-  `.codefall/scaffold.json` records such a surface under `languageRules`, and a language ADR no
-  surface takes under `declined`, so that `upgrade` does not offer it until it is run with
-  `adopt`. A plugin and a library get no test harness, because equip's table lists neither, except
-  a Go library, which takes `go test`. `upgrade` reads `languageRules` for which ADRs apply, and
-  does not look a library up when a project adopts the stance. Seen and not taken: a `typescript`
-  profile beside `typescript-react`, which would be a rename for `upgrade`'s lineage; looking up
-  every library the code calls; and a request on codefall's tracker for notes on a library. Tried
-  by hand, in TypeScript: a library with no dependencies at the project files tier, with npm.
-  Install, lint, the format check, the type-check, and the tests each passed, and ADR-TS-03's
-  configuration reported a deliberate import for each of the five rules. Three commands failed
-  first on a project with no source, with or without React: `tsc` found no input, the test runner
-  found no test, and the formatter's check reported the ADRs, `scaffold.json`, and `AGENTS.md`. The
-  profile's depth notes now say what makes each pass. The linter also reported nothing for an
-  import whose path did not resolve, so a violation has to name a file that exists. Tried as far as
-  the confirmation: a NodeBB plugin. NodeBB's documentation site was refused by the session's
-  network and its documentation repository was read in its place. The pages did not say which
-  module format NodeBB loads, whether TypeScript needs a build, or how a plugin is tested without a
-  running forum, and the confirmation lists each as a question. Tested: the skill-health and
-  workflow-sync scripts and the Go tests. Not tested: a run of `scaffold` in a harness on any of the
-  four cases; a library with no notes past the confirmation; the runnable skeleton on a library;
-  the unknown-language path at a code tier; any Go or Dart surface on its language rules alone; and
-  `upgrade` on a project with `languageRules`.
+  A stack with a profile gets the same ADRs and the same questions as before. A language codefall
+  knows on a library it has no notes for takes the language's rules, and the run reads the
+  library's own documentation, shows the person how the library fits, and writes once they
+  confirm. A library of the project's own takes the language's rules less the parts with nothing
+  to act on. A language it does not know keeps the interview, and then gets the project written
+  from the person's answers, with only the tools they named. Every case takes the depth default
+  from #302 and is checked the same way. ADR-017.2 supersedes ADR-017, which made such a surface
+  docs only. Decided while building: the catalog names each profile's language and the libraries
+  it has notes for, and each `PROFILE.md` says which of its parts are which. No profile is
+  renamed. For `typescript-react` the language's ADRs are ADR-TS-01 and ADR-TS-03, and for `go`
+  they are ADR-GO-01 to ADR-GO-03. Dart without Flutter keeps ADR-DART-03 and most of ADR-DART-01,
+  and nothing of the toolchain, which the run looks up. What decides the case is who starts the
+  program. A program its own entry point starts is a service, a worker, or a command-line tool:
+  it takes its profile whole, and nothing is looked up for a library it calls, Express and an ORM
+  included. A plugin is loaded by its host and a front end is rendered by its library, so that is
+  what is matched. A surface on two libraries keeps the notes of each one the catalog names: a
+  Remix app is still a React front end, and only Remix is looked up. An answer of "None of these"
+  leads to the language and a second match, and only a language no profile has reaches the
+  interview. The lookup covers what a profile would have held and stops there: what the library
+  is, its required files, how it loads them, how code on it is tested, and what it constrains.
+  When the documentation cannot be reached the run asks the person and does not fill the gap in.
+  A library's required files are the outer ring, which ADR-BASE-01 already places: the file the
+  library loads is the composition root, a function it calls is delivery, and what the code calls
+  in it is a gateway. A surface that is itself a library drops the dependency-injection ADR when
+  it reaches no outside system, and has no composition root. Boundary enforcement loses nothing.
+  `.codefall/scaffold.json` records a surface matched by its language alone under `languageRules`,
+  and a language ADR no surface takes under `declined`, so that `upgrade` does not offer it until
+  it is run with `adopt`. A plugin and a library get no test harness, because equip's table lists
+  neither, except a Go library, which takes `go test`. A surface in a language with no profile
+  gets a harness only when the person named its runner. `upgrade` reads `languageRules` for which
+  ADRs apply and writes it when a project adopts the stance, and does not look a library up. The
+  rule that nothing comes from what the run knows covers a decision an ADR records and a fact
+  about a language or a library. A tool a profile owes and does not name, such as the TypeScript
+  formatter and test runner, is still the run's to pick and report, and no default was named for
+  one. Seen and not taken: a `typescript` profile beside `typescript-react`, which would be a
+  rename for `upgrade`'s lineage; looking up a library a program calls; and a request on
+  codefall's tracker for notes on a library. A first draft sent a Go API with PostgreSQL and a
+  Node service on Express away from their profiles, and a review caught it before it merged.
+  Tried by hand, in TypeScript: a library with no dependencies at the project files tier, with
+  npm. Install, lint, the format check, the type-check, and the tests each passed, and
+  ADR-TS-03's configuration reported a deliberate import for each of the five rules. Three
+  commands failed first on a project with no source, with or without React: `tsc` found no input,
+  the test runner found no test, and the formatter's check reported the ADRs, `scaffold.json`,
+  and `AGENTS.md`. The profile's depth notes now say what makes each pass, for a React project
+  too. The linter also reported nothing for an import whose path did not resolve, so a violation
+  has to name a file that exists. Tried in Go: on a module holding only `go.mod`, `go vet` and
+  `go test` exited 1 and `golangci-lint run` exited 5, and one file holding a package clause made
+  all three exit 0. Tried as far as the confirmation: a NodeBB plugin. NodeBB's documentation site
+  was refused by the session's network and its documentation repository was read in its place.
+  The pages did not say which module format NodeBB loads, whether TypeScript needs a build, or how
+  a plugin is tested without a running forum, and the confirmation lists each as a question.
+  Tested: the skill-health and workflow-sync scripts and the Go tests. Not tested: a run of
+  `scaffold` in a harness on any of the four cases; a library with no notes past the
+  confirmation; the runnable skeleton on a library; the unknown-language path at a code tier; any
+  Go or Dart surface on its language rules alone; the project files tier of the Dart profile on a
+  package with no source; and `upgrade` on a project with `languageRules`.
 
 ## Open
 

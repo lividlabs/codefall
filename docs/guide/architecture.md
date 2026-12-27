@@ -213,16 +213,28 @@ surfaces. It then matches each surface to a profile:
   scaffold asks you to pick from the supported profiles or "none of these". It never offers a planned
   profile.
 
-A *stack* is a language plus what the surface is built on: a framework, a server that hosts it, or
-a library. Scaffold matches the language first, then what the surface is built on, and one of four
-things follows:
+A *stack* is a language plus what the surface is built on: a framework, a host that loads it, or
+a library. Scaffold matches the language first, then what the surface is, and one of four things
+follows:
 
 | What you are building | What scaffold does |
 | --- | --- |
-| A language and a library a profile names, such as TypeScript with React | Applies the profile, as it always has |
-| A language a profile has, on a library it has no notes for, such as a TypeScript plugin for NodeBB | Uses the language's rules and looks the library up |
-| A language a profile has, with no library, such as a TypeScript odds calculator | Uses the language's rules and leaves out the parts with nothing to act on |
+| Something a profile covers: a service, an API, a worker, or a command-line tool in Go or TypeScript, a React front end, a Flutter app | Applies the profile, as it always has, with the same ADRs and the same questions |
+| A language a profile has, loaded by a host or rendered by a library it has no notes for, such as a TypeScript plugin for NodeBB or a front end in Vue | Uses the language's rules and looks that library up |
+| A library of your own in a language a profile has, such as a TypeScript odds calculator | Uses the language's rules and leaves out the parts with nothing to act on |
 | A language no profile has, such as PHP | Asks you to describe your stack, then writes the project from your answers |
+
+What decides between the first two is who starts the program. A program that its own entry point
+starts is a service, a worker, or a command-line tool, and scaffold looks nothing up for a library
+it calls: Express, a router, an ORM, and a database driver are all called from the project's own
+code. A plugin is loaded by its host, and a front end is rendered by its library, so that host or
+library is what scaffold matches. React and Flutter have notes. A library without notes is looked
+up, and only a library you named.
+
+A surface on two libraries takes the notes of each one a profile names. A Remix app is a React
+front end, so it gets the profile whole, front-end state ADR included, and scaffold looks up only
+Remix. If you answer "none of these" to the list of profiles, scaffold asks which language the
+surface is written in and matches again.
 
 Every case takes the same depth: project files in a new directory, docs only where a project
 already exists, and a runnable skeleton when you ask. When scaffold writes project files it checks
@@ -242,17 +254,16 @@ composition root, a function the library calls is a thin handler in `presentatio
 code calls in the library is a gateway. The project's logic stays in components.
 
 Scaffold writes none of this from what it knows about the library. When the documentation does not
-answer a point, or scaffold cannot reach it, it tells you and asks. A library your code only
-calls, such as a router or a database driver, is not looked up: it is a gateway or a detail of
-delivery, and the project records its choice when it makes one.
+answer a point, or scaffold cannot reach it, it tells you and asks.
 
-### No library
+### A library of your own
 
-A library that is the project itself, such as an odds calculator, takes the language's rules with
+A project that is itself a library, such as an odds calculator, takes the language's rules with
 two parts left out. It has no dependency-injection ADR when it reaches no outside system, because
 there is nothing to bind. It has no composition root, because it has no app: its entry file
 exports from the components. Boundary enforcement is never left out. The day the library reaches
-a database or the network, `/codefall-upgrade adopt` offers the ADR it left out.
+a database or the network, `/codefall-upgrade adopt` offers the ADR it left out. A service or a
+command-line tool is not this case, however little it reaches: it keeps its profile whole.
 
 ### A language scaffold has no rules for
 
@@ -270,8 +281,9 @@ knows about the language. It does two things instead:
    errors, tests, and client state. Scaffold can search the stack's documentation for how Clean
    Architecture fits it, and you decide each point. Your decisions become the project's own ADRs,
    numbered from `ADR-001`. Scaffold then writes the project from your answers: it installs the
-   tools you named and no other. Its report lists what you still owe, which is each point you
-   answered "not decided" and each boundary rule your tool could not enforce.
+   tools you named and no other, a test harness included. Its report lists what you still owe,
+   which is each point you answered "not decided" and each boundary rule your tool could not
+   enforce.
 
 If you decline both, scaffold stops, and it can still emit the stack-agnostic core when you ask
 for it.

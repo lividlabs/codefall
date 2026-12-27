@@ -465,9 +465,9 @@ Scaffold uses a language's rules whenever it has them, whatever the project is b
 
 | What you are building | What scaffold does |
 | --- | --- |
-| A language and a library in the table, such as TypeScript with React | Applies the profile |
-| A language in the table on a library that is not, such as a TypeScript plugin for NodeBB | Uses the language's rules, reads the library's own documentation, shows you how the library fits, and writes the project once you confirm |
-| A language in the table with no library, such as a TypeScript odds calculator | Uses the language's rules and leaves out the parts with nothing to act on |
+| Something a profile covers, such as a React app, a Node service, or a Go API or command-line tool | Applies the profile, as it always has, whatever libraries the program calls |
+| A language in the table, hosted or rendered by a library that is not, such as a TypeScript plugin for NodeBB or a front end in Vue | Uses the language's rules, reads the library's own documentation, shows you how the library fits, and writes the project once you confirm |
+| A library of your own in a language in the table, such as a TypeScript odds calculator | Uses the language's rules and leaves out the parts with nothing to act on |
 | A language that is not in the table, such as PHP | Asks you to describe the architecture and the tools your stack uses, then writes the project from your answers |
 
 Scaffold does not guess in any of these. A language's rules come from its profile, a library's
