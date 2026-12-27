@@ -19,6 +19,20 @@ which holds detail `scaffold` heard and did not act on; it did act on the descri
 `scaffold.json`, which is for tools that compare files. Writing it down gives `scaffold` no new
 question and no new decision.
 
+## The target is where `init` ran
+
+Step 3 once asked where the project goes in every run, because the working directory alone does not
+show that the person chose it. The question keeps `scaffold` from writing into the wrong place. A
+person who ran `codefall project create` and opened a session in the new directory had already
+chosen, and was asked again. Since 2026-12-27 (#305) a directory `init` set up is the target.
+`scaffold` still names it, so a person in the wrong directory sees that before anything is written.
+
+The sign is `.codefall/manifest.json`. `init` writes it last, once every step has succeeded, and
+`init` and `upgrade` read the same file to tell whether a project is set up (ADR-010).
+`.codefall/project.json` is weaker evidence: it holds the person's answers, and a run that failed
+partway can leave it behind. A project set up before the manifest existed has none, so `scaffold`
+asks there, as it does in any other directory.
+
 ## One layout for every project
 
 Step 1 once judged a project's shape, one cohesive domain or several separable

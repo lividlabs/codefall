@@ -13,6 +13,12 @@ describe the project in a sentence or two. It copies that description, in your w
 `docs/decision-log.md`, and [`/codefall-specify`](specify.md) offers it back to you as the start of
 the project's first spec.
 
+Scaffold writes into the directory you give it, as in `/codefall-scaffold todo ../todo`. Without a
+path, it uses the directory you are in when `codefall project init` or `codefall project create` set
+that directory up, and it says so. Anywhere else, it asks where the project goes. When the directory
+holds other files, scaffold tells you before it writes anything, and it never replaces what a file
+already holds.
+
 From that description, scaffold writes the project's architecture decisions into `docs/adrs/`, an
 `AGENTS.md` for each part of the project, and, if you ask for them, the project files and the lint
 rules that enforce the architecture. Each decision is an *ADR* (architecture decision record): a
