@@ -258,12 +258,15 @@ answer a point, or scaffold cannot reach it, it tells you and asks.
 
 ### A library of your own
 
-A project that is itself a library, such as an odds calculator, takes the language's rules with
-two parts left out. It has no dependency-injection ADR when it reaches no outside system, because
-there is nothing to bind. It has no composition root, because it has no app: its entry file
-exports from the components. Boundary enforcement is never left out. The day the library reaches
-a database or the network, `/codefall-upgrade adopt` offers the ADR it left out. A service or a
-command-line tool is not this case, however little it reaches: it keeps its profile whole.
+A project that is itself a library, such as an odds calculator, takes the language's rules. It has
+no composition root, because it has no app: its entry file exports from the components. Boundary
+enforcement is never left out.
+
+It keeps the dependency-injection ADR, so the decision is on record from the first day, and it
+wires nothing until something needs it. A library with nothing to inject yet has no container
+installed. The first class that depends on an interface, or that a test has to hand a replacement
+to, brings the container in the way the ADR says. A service or a command-line tool is not this
+case: it keeps its profile whole.
 
 ### A language scaffold has no rules for
 

@@ -2754,11 +2754,18 @@ Decided at scaffold, 2026-08-16.
   When the documentation cannot be reached the run asks the person and does not fill the gap in.
   A library's required files are the outer ring, which ADR-BASE-01 already places: the file the
   library loads is the composition root, a function it calls is delivery, and what the code calls
-  in it is a gateway. A surface that is itself a library drops the dependency-injection ADR when
-  it reaches no outside system, and has no composition root. Boundary enforcement loses nothing.
-  `.codefall/scaffold.json` records a surface matched by its language alone under `languageRules`,
-  and a language ADR no surface takes under `declined`, so that `upgrade` does not offer it until
-  it is run with `adopt`. A plugin and a library get no test harness, because equip's table lists
+  in it is a gateway. A surface that is itself a library has no composition root. Boundary
+  enforcement loses nothing. Two drafts dropped the dependency-injection ADR for a library that
+  reaches no outside system. The project's owner rejected that: dependency injection is not only
+  for binding outside systems, it keeps layers, components, and classes less dependent on each
+  other and lets a test inject what it needs, and both hold for such a library. The owner's
+  caveat: "we don't use it if we don't need it. Just like anything." Decided by the project's
+  owner, by need and not by kind of project: the dependency-injection ADR stays in every project,
+  nothing is wired until something needs it, and the first class that needs an injected dependency
+  brings it in the way the ADR says. The rule is applied to a surface that is itself a library.
+  What a tier writes for an app is unchanged, and whether the rule reaches apps is open.
+  `.codefall/scaffold.json` records a surface matched by its language alone under `languageRules`.
+  `scaffold` writes nothing under `declined`. A plugin and a library get no test harness, because equip's table lists
   neither, except a Go library, which takes `go test`. A surface in a language with no profile
   gets a harness only when the person named its runner. `upgrade` reads `languageRules` for which
   ADRs apply and writes it when a project adopts the stance, and does not look a library up. The
@@ -2778,7 +2785,12 @@ Decided at scaffold, 2026-08-16.
   too. The linter also reported nothing for an import whose path did not resolve, so a violation
   has to name a file that exists. Tried in Go: on a module holding only `go.mod`, `go vet` and
   `go test` exited 1 and `golangci-lint run` exited 5, and one file holding a package clause made
-  all three exit 0. Tried as far as the confirmation: a NodeBB plugin. NodeBB's documentation site
+  all three exit 0. Tried again in TypeScript under the by-need rule: the library passed its four
+  commands with ADR-TS-01 kept and no container, and passed them again after a first use case
+  that depends on an interface brought Inversify 8 in, with the boundary rules still reporting a
+  deliberate import. ADR-TS-01 does not say where a library's `ContainerModule` sits, a test in
+  `application/` cannot load it, and the container becomes a dependency of the package. Tried as
+  far as the confirmation: a NodeBB plugin. NodeBB's documentation site
   was refused by the session's network and its documentation repository was read in its place.
   The pages did not say which module format NodeBB loads, whether TypeScript needs a build, or how
   a plugin is tested without a running forum, and the confirmation lists each as a question.

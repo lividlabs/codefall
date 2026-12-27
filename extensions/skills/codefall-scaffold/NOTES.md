@@ -161,16 +161,36 @@ covers: the file the host loads is the composition root, a function the host cal
 those without an amendment. The one gap is a required file outside the tree the boundary linter
 reads, which the linter cannot check, so such a file holds one re-export and the report names it.
 
-A surface that is itself a library leaves out what has nothing to act on, by two gates stated as
-what each rule needs. Dependency injection needs an outside system to bind and a root to bind it
-in, so a library that computes from its inputs alone drops that ADR. A composition root needs an
-app, so a library's entry file takes its place. Being a library is not the gate: a library that
-reaches a database keeps the ADR. Reaching nothing is not the gate either: a TypeScript service
-and a Go command-line tool are not this case at all. They take their profile whole, with no
-confirmation and no new record.
-Boundary enforcement loses nothing, because the facades and the layers are there whatever the
-code reaches. The dropped ADR is recorded as declined so that `codefall-upgrade` does not offer it
-on every run, and `adopt` brings it back.
+A surface that is itself a library leaves out what needs an app. It has no composition root, so
+its entry file takes that place. It is not a service that reaches little: a TypeScript service and
+a Go command-line tool take their profile whole, with no confirmation and no new record. Boundary
+enforcement loses nothing, because the facades and the layers are there whatever the code
+reaches.
+
+It keeps the dependency-injection ADR. The first two drafts of this change dropped it for a
+library that reaches no outside system, on the reasoning that dependency injection binds outside
+systems and such a library has none. The project's owner rejected that, and the reasoning was
+incomplete. Dependency injection is not only for binding a database or a clock. At root it keeps
+layers, components, and classes less dependent on each other, and it lets a test inject what it
+needs, and both hold for a library that computes from its inputs alone. The owner's caveat was
+"we don't use it if we don't need it. Just like anything." So the rule goes by need and not by
+kind of project. The ADR is in every project from the first day. Nothing is wired until
+something needs it. The first class that needs an injected dependency brings the container in,
+the way the ADR says. Scaffold therefore writes no `declined` entry, which the drafts had it do
+for the dropped ADR, and `declined` is `codefall-upgrade`'s alone again.
+
+The rule was agreed for a surface that is itself a library. What each tier writes for an app did
+not change: the runnable skeleton still writes a composition root with a container and nothing
+bound. Whether the by-need rule should reach apps is the owner's to decide.
+
+A second trial ran the rule in TypeScript. The library passed its four commands with ADR-TS-01
+kept and no container. A first use case that depends on an interface then brought Inversify in.
+Three things came out of it. ADR-TS-01 does not say where a library's `ContainerModule` sits, and
+`infrastructure/` is where ADR-BASE-01 lists DI wiring and where the lint configuration passes
+it. A test in `application/` cannot load the module, because a layer imports inward only, so the
+container test sits beside the module and the use case's own test hands the fake to the
+constructor. And the container becomes a dependency of the package, which matters to a person who
+asked for a library with none.
 
 Considered and not taken: a `typescript` profile beside `typescript-react`, with the React parts
 moved out. A rename is a breaking change for `codefall-upgrade`'s lineage, and the split can be
