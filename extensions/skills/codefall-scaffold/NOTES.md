@@ -161,36 +161,54 @@ covers: the file the host loads is the composition root, a function the host cal
 those without an amendment. The one gap is a required file outside the tree the boundary linter
 reads, which the linter cannot check, so such a file holds one re-export and the report names it.
 
-A surface that is itself a library leaves out what needs an app. It has no composition root, so
-its entry file takes that place. It is not a service that reaches little: a TypeScript service and
+A surface that is itself a library is not a service that reaches little: a TypeScript service and
 a Go command-line tool take their profile whole, with no confirmation and no new record. Boundary
 enforcement loses nothing, because the facades and the layers are there whatever the code
 reaches.
 
-It keeps the dependency-injection ADR. The first two drafts of this change dropped it for a
-library that reaches no outside system, on the reasoning that dependency injection binds outside
-systems and such a library has none. The project's owner rejected that, and the reasoning was
-incomplete. Dependency injection is not only for binding a database or a clock. At root it keeps
-layers, components, and classes less dependent on each other, and it lets a test inject what it
-needs, and both hold for a library that computes from its inputs alone. The owner's caveat was
-"we don't use it if we don't need it. Just like anything." So the rule goes by need and not by
-kind of project. The ADR is in every project from the first day. Nothing is wired until
-something needs it. The first class that needs an injected dependency brings the container in,
-the way the ADR says. Scaffold therefore writes no `declined` entry, which the drafts had it do
-for the dropped ADR, and `declined` is `codefall-upgrade`'s alone again.
+Dependency injection on such a surface took three drafts, and the project's owner settled it.
+The first two dropped the dependency-injection ADR for a library that reaches no outside system,
+on the reasoning that dependency injection binds outside systems. The owner rejected that: at
+root it keeps layers, components, and classes less dependent on each other, and lets a test
+inject what it needs, and both hold for a library that computes from its inputs alone. The third
+draft kept the ADR and brought the container in with the first class that needed an injected
+dependency. That still handed the container to whoever imported the library.
 
-The rule was agreed for a surface that is itself a library. What each tier writes for an app did
-not change: the runnable skeleton still writes a composition root with a container and nothing
-bound. Whether the by-need rule should reach apps is the owner's to decide.
+The rule that stands separates two things that share the name. The pattern is that a class
+receives its collaborators through its constructor, as interfaces, and creates only plain values
+itself. It is required in every project, a library included, because without it a class cannot be
+isolated for a unit test. The container is the library that does the wiring. A surface that is
+not a library keeps it, exactly as before. A library starts with a factory written by hand: one
+function behind the facade that builds the objects and is the library's composition root. The
+container is recommended once the wiring outgrows that function, and then it is built inside the
+library and hidden behind the facade. The owner's words for the last part were "Wouldn't we just
+hide the container behind an interface/factory?", and for the whole rule "the pragmatic
+approach".
 
-A second trial ran the rule in TypeScript. The library passed its four commands with ADR-TS-01
-kept and no container. A first use case that depends on an interface then brought Inversify in.
-Three things came out of it. ADR-TS-01 does not say where a library's `ContainerModule` sits, and
-`infrastructure/` is where ADR-BASE-01 lists DI wiring and where the lint configuration passes
-it. A test in `application/` cannot load the module, because a layer imports inward only, so the
-container test sits beside the module and the use case's own test hands the fake to the
-constructor. And the container becomes a dependency of the package, which matters to a person who
-asked for a library with none.
+The owner's reasons: requiring a container in a library makes it a dependency of every project
+that imports the library, forces its wiring on the importing app, and makes simple use harder.
+Hiding it behind the facade removes the last two. A small library's wiring fits one function.
+No number says when the wiring has outgrown the function, on purpose: a number would be applied
+as a gate.
+
+Scaffold writes no `declined` entry, which the first drafts had it do for the dropped ADR, and
+`declined` is `codefall-upgrade`'s alone again. The profile ADRs were not edited. ADR-TS-01,
+ADR-GO-01, and ADR-DART-01 were each written for an app, and some sentences in each do not fit a
+library under this rule, such as "library packages export `ContainerModule`s the app's root
+loads" for a project that is itself the library. Whether they get a new edition is the owner's
+to decide, so the profiles say what holds for a library and the ADRs stay as they are.
+
+The mechanics came from a trial in TypeScript. A factory that constructs classes from inside a
+component cannot sit in `src/index.ts`: ADR-TS-03 gives that file the `root` type, which imports
+a component's `index.ts` and nothing deeper. It passes in the component's `infrastructure/`,
+where ADR-BASE-01 lists DI wiring. The library ran with one use case, an interface, a
+hand-written factory, and no container. Inversify was then taken inside the same factory, and
+the facade, the package's entry, and both tests did not change. A consumer script that calls the
+factory imported nothing of Inversify. What hiding does not do is keep Inversify out of the
+library's own inner ring, where `@inject` sits on the use case's constructor, or out of the
+importing project's dependencies. Go and Dart are written from their ADRs and were not run.
+ADR-DART-01's locator is `GetIt.I`, one instance for the whole process, and how a package keeps a
+container of its own is left to `get_it`'s documentation.
 
 Considered and not taken: a `typescript` profile beside `typescript-react`, with the React parts
 moved out. A rename is a breaking change for `codefall-upgrade`'s lineage, and the split can be

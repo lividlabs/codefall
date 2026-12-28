@@ -258,15 +258,25 @@ answer a point, or scaffold cannot reach it, it tells you and asks.
 
 ### A library of your own
 
-A project that is itself a library, such as an odds calculator, takes the language's rules. It has
-no composition root, because it has no app: its entry file exports from the components. Boundary
-enforcement is never left out.
+A project that is itself a library, such as an odds calculator, takes the language's rules.
+Boundary enforcement is never left out.
 
-It keeps the dependency-injection ADR, so the decision is on record from the first day, and it
-wires nothing until something needs it. A library with nothing to inject yet has no container
-installed. The first class that depends on an interface, or that a test has to hand a replacement
-to, brings the container in the way the ADR says. A service or a command-line tool is not this
-case: it keeps its profile whole.
+Dependency injection is two things, and a library treats them apart. The pattern is required, as
+in every project: a class does not create its collaborators, it receives them through its
+constructor as interfaces, and a test builds it with fakes. The container, such as Inversify, is
+the library that does the wiring, and a library starts without it. One factory function, written
+by hand behind the library's facade, builds the objects and hands each what it needs. The project
+that imports your library calls that function and wires nothing.
+
+Scaffold recommends the container once the wiring grows past what one function holds
+comfortably. The library then builds the container inside the factory and keeps it behind the
+facade, so the factory's signature does not change and the importing project never sees it. The
+dependency-injection ADR is in the project from the first day, on record for that day. A
+container in a library becomes a dependency of every project that imports it, which is why a
+library does not start with one.
+
+A service or a command-line tool is not this case: it keeps its profile whole, container
+included.
 
 ### A language scaffold has no rules for
 
