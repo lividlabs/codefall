@@ -173,35 +173,27 @@ ADR is for.
 | The skeleton | Every section but two | `## HTTP` and `## Data` |
 | The interview | — | The database override |
 
-**A surface that is itself a library keeps the pattern and starts without the container.** The
-pattern is required: a type receives its collaborators through its constructor, typed as
-interfaces its consumer declares in `application/`, and creates only plain values itself. The
-skill's `reference/library.md` has the rule and its reasons. In Go it comes to this:
+**A surface that is itself a library has no `cmd/<app>/main.go`.** Its components sit at the module
+root, as *Layout* says, each with its nested `internal/`.
 
-- **The layout.** There is no `cmd/<app>/main.go`. The components sit at the module root, as
-  *Layout* says, each with its nested `internal/`.
+**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
+a surface that is itself a library is wired with `samber/do` like the rest of the project, as
+ADR-GO-01 says. In a project with no app, it starts with factories written by hand:
+
 - **The factory.** Each component has one exported constructor function in its root package,
-  which is its facade. ADR-GO-01 puts a component's registration function in that package, as
-  the place that imports both `application/` and `infrastructure/`, and the factory sits there
-  for the same reason. It builds the component's values and passes each what it needs through
-  its constructor, and it is the only place that names a concrete type.
+  which is its facade. ADR-GO-01 names that package as the place that imports both
+  `application/` and `infrastructure/`. The function builds the component's values and passes
+  each what it needs through its constructor, and it is the only place that names a concrete
+  type.
 - **The facade.** It exports that function and the types its callers name. A module with more
   than one component adds one function, in a package at the module root, that calls each
   component's and passes one's result to another that needs it.
 - **Tests** pass hand-written fakes to the same constructors, as ADR-GO-01 has every Go surface
   do.
-- **At the start** the surface has ADR-GO-01 in `docs/adrs/`, no `samber/do` in `go.mod`, and no
-  `Register` function.
+- **At the start** the project has ADR-GO-01 in `docs/adrs/` and no `samber/do` in `go.mod`.
 
-**When the wiring outgrows one function, take `samber/do` inside it.** ADR-GO-01 gives what that
-adds: `go get github.com/samber/do/v2`, an injector, and providers that each return the
-interface. The exported function builds the injector, registers the providers, and returns what
-it returned before. Its signature does not change, and no exported signature names
-`do.Injector`. From that day `samber/do` is a dependency of every module that imports this one,
-which is the reason not to take it sooner.
-
-**A component of an app is a different case**, and it is the one ADR-GO-01 describes: each
-component exports `Register(injector do.Injector)`, and the app's root calls it.
+When such a project starts using `samber/do`, the container ADR-GO-01 names, it is built inside
+and kept behind the facade.
 
 **In the skeleton**, a surface that is itself a library changes these lines:
 
@@ -210,18 +202,18 @@ component exports `Register(injector do.Injector)`, and the app's root calls it.
 | Structure | Components "under `internal/<component>/`" | Rewritten: components are directories at the module root |
 | Structure | "One composition root per app at `cmd/<app>/main.go`" | Deleted |
 | Layer rules | "Handlers and commands are thin" | Deleted: it has neither |
-| DI | The bullets that name `samber/do`, the injector, `do.Provide`, and `do.Invoke` | Replaced by the three bullets below. The bullets on interfaces, naming, and tests stay |
+| DI | In a project with no app, the bullets that name `samber/do`, the injector, `do.Provide`, and `do.Invoke` | Replaced by the three bullets below. The bullets on interfaces, naming, and tests stay |
 | Extraction readiness | The whole section, and the ADR-BASE-03 link | Deleted, as for a plugin: neither can ever be split into services |
-| Gotchas | The `do.Provide` warning | Deleted until the surface takes `samber/do` |
+| Gotchas | In a project with no app, the `do.Provide` warning | Deleted until the project starts using `samber/do` |
 
 ```markdown
 - A type never creates its collaborators. It receives them through its constructor, typed as
   interfaces. It may create a plain value itself: a time, an amount, an error.
 - Each component is wired by one exported constructor function in its root package. Nothing else
   names a concrete type, and callers get that function, never a concrete type.
-- No injector yet. Take `samber/do`, as ADR-GO-01 gives it, once the wiring outgrows one
-  function. Build it inside that function and keep it behind the facade: the function's
-  signature stays, and no exported signature names `do.Injector`.
+- No injector yet. The project may start using `samber/do`, the container ADR-GO-01 names, when
+  its wiring grows past what one function holds comfortably. It is then built inside and kept
+  behind the facade, and everything in the project follows.
 ```
 
 None of this was run in Go. It is written from ADR-GO-01 and *Layout*.

@@ -26,9 +26,8 @@ Such a surface takes:
 - The stack-agnostic templates, by `codefall-scaffold`'s gates. A plugin, and a surface that is
   itself a library, can never be split into services, so each skips ADR-BASE-03.
 - The ADRs its `PROFILE.md` calls the language's, in the section *The language's rules, and the
-  libraries'*, every one of them. The dependency-injection ADR is among them for every surface.
-  A surface that is itself a library starts with a hand-written factory and no container, and
-  the ADR is on record for the day it takes one.
+  libraries'*, every one of them. The dependency-injection ADR is among them for every surface,
+  whichever way the project is wired.
 - The ADR of a library the profile names, only where the surface uses that library, by the
   profile's own gate: ADR-GO-04 where it answers HTTP. ADR-TS-02 is React's, and no surface here
   is rendered by React, so it is never offered for one.

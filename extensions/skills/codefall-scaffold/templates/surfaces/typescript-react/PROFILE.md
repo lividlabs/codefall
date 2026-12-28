@@ -187,10 +187,9 @@ ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a sec
 frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
 a backend.
 
-**A surface that is itself a library keeps the pattern and starts without the container.** The
-pattern is required: a class receives its collaborators through its constructor, typed as
-interfaces, and creates only plain values itself. The skill's `reference/library.md` has the rule
-and its reasons. In TypeScript it comes to this:
+**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app, a
+surface that is itself a library is wired with Inversify like the rest of the project, as
+ADR-TS-01 says. In a project with no app, it starts with factories written by hand:
 
 - **The factory.** Each component has one factory function in its `infrastructure/`, where
   ADR-BASE-01 lists DI wiring. It builds the component's objects and passes each what it needs
@@ -202,27 +201,15 @@ and its reasons. In TypeScript it comes to this:
   and no concrete class. `src/index.ts` is the package's entry and exports from the component
   facades. With more than one component, the entry holds the function that calls each
   component's factory and passes one's result to another that needs it.
-- **Tests.** A use case's test builds it with a fake through its constructor. It needs no
-  container.
-- **At the start** the surface has ADR-TS-01 in `docs/adrs/` and none of what that ADR installs:
+- **Tests.** A use case's test builds it with a fake through its constructor.
+- **At the start** the project has ADR-TS-01 in `docs/adrs/` and none of what that ADR installs:
   no Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no
   `application/types.ts`, and no container smoke test.
 
-**When the wiring outgrows one function, take Inversify inside the factory.** ADR-TS-01 gives
-what that adds: `inversify` and `reflect-metadata`, added with the package manager;
-`experimentalDecorators`; the component's tokens in `application/types.ts`;
-`@inject(TYPES.Thing)` on each constructor parameter; and a `ContainerModule` in
-`infrastructure/` that names the concrete classes. The factory then builds a `Container`, loads
-the module, and returns what it returned before. Its signature does not change, the facade
-exports nothing new, and neither the module nor the tokens leave the component. From that day
-`inversify` is a dependency of the package and of every project that imports it, which is the
-reason not to take it sooner.
+When such a project starts using Inversify, the container ADR-TS-01 names, it is built inside and
+kept behind the facade.
 
-**A library package inside a project that has an app is a different case**, and it is the one
-ADR-TS-01 describes: the package exports a `ContainerModule`, and the app's root loads it into
-the app's one container.
-
-**In the skeleton**, a surface that is itself a library rewrites the DI section to read:
+**In the skeleton**, in a project with no app, the DI section is rewritten to read:
 
 ```markdown
 ## DI
@@ -232,14 +219,14 @@ the app's one container.
   date, an amount, an error. A test builds the class with fakes.
 - Each component is wired by one hand-written factory in its `infrastructure/`, exported through
   `index.ts`. Nothing else names a concrete class, and callers get the factory, never a class.
-- No container yet. Take Inversify, as ADR-TS-01 gives it, once the wiring outgrows one function.
-  Build it inside the factory and keep it behind the facade: the factory's signature stays, and
-  nothing of Inversify is exported.
+- No container yet. The project may start using Inversify, the container ADR-TS-01 names, when
+  its wiring grows past what one function holds comfortably. It is then built inside and kept
+  behind the facade, and everything in the project follows.
 ```
 
-It also deletes the Layer rules line about controllers and handlers, which it has none of. It
-drops ADR-BASE-03 and the Extraction readiness section, as a plugin does: neither can ever be
-split into services.
+A surface that is itself a library also deletes the Layer rules line about controllers and
+handlers, which it has none of. It drops ADR-BASE-03 and the Extraction readiness section, as a
+plugin does: neither can ever be split into services.
 
 **ADR-TS-03 loses nothing.** Its `eslint.config.mjs` is taken as written on every TypeScript
 surface, with all five rules. `innerPackages` keeps its starting entries: it is the project's own
@@ -249,14 +236,14 @@ list, and a name on it installs nothing.
 requires, or how a runtime other than Node runs the code. A tool they owe and do not name is the
 run's to pick, as *Depth notes* says.
 
-Run on 2026-12-28, with npm, on a surface that is itself a library, in two stages. First, one use
-case that depends on an interface, wired by a hand-written factory, with no container installed.
-Then Inversify 8 taken inside the same factory, with the facade, the entry, and both tests
-unchanged, and a consumer script that calls the factory and imports nothing of Inversify. Lint,
-the format check, the type-check, and the tests passed at both stages, and the boundary rules
-reported a deliberate import for each of the five rules. Not run: a library with more than one
-component, a packed and installed build of the library, a surface on a library with no notes past
-the confirmation, and the runnable skeleton.
+Run on 2026-12-28, with npm, on a project that is one library, in two stages. First, one use case
+that depends on an interface, wired by a hand-written factory, with no container installed. Then
+the project started using Inversify 8 inside the same factory, with the facade, the entry, and
+both tests unchanged, and a consumer script that calls the factory and imports nothing of
+Inversify. Lint, the format check, the type-check, and the tests passed at both stages, and the
+boundary rules reported a deliberate import for each of the five rules. Not run: a project with
+no app and more than one component or library, a packed and installed build of the library, a
+surface on a library with no notes past the confirmation, and the runnable skeleton.
 
 ## Depth notes
 

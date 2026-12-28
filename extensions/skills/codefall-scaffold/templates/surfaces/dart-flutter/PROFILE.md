@@ -143,13 +143,13 @@ a library's facts are looked up, and confirm them with the person.
 forbidden package the project depends on, so the rules for `package:flutter`, `flutter_riverpod`,
 `riverpod_annotation`, and `go_router` are left out with nothing to forbid.
 
-**A surface that is itself a library keeps the pattern and starts without the container.** The
-pattern is required: a class receives its collaborators through its constructor, typed as an
-`abstract interface class` declared in `application/`, and creates only plain values itself. The
-skill's `reference/library.md` has the rule and its reasons. In Dart it comes to this:
+**A surface that is itself a library has no `lib/main.dart` and no `lib/app/`.** Its entry is the
+library file under `lib/` that exports from the component facades.
 
-- **The layout.** There is no `lib/main.dart` and no `lib/app/`. The package's entry is the
-  library file under `lib/` that exports from the component facades.
+**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
+a surface that is itself a library is wired with `get_it` and `injectable` like the rest of the
+project, as ADR-DART-01 says. In a project with no app, it starts with factories written by hand:
+
 - **The factory.** Each component has one top-level factory function under its
   `src/infrastructure/`, where ADR-BASE-01 lists DI wiring. ADR-DART-03's rules let
   `infrastructure/` import `application/` and `domain/`, and no rule lets `application/` import
@@ -158,15 +158,11 @@ skill's `reference/library.md` has the rule and its reasons. In Dart it comes to
 - **The facade.** The component's facade file exports the factory and the types its callers
   name, with `show`, and no concrete class.
 - **Tests** pass hand-written fakes to the same constructors, as ADR-DART-01's test seam has it.
-- **At the start** the surface has ADR-DART-01 in `docs/adrs/`, and no `get_it`, no `injectable`,
+- **At the start** the project has ADR-DART-01 in `docs/adrs/`, and no `get_it`, no `injectable`,
   and no generated registration.
 
-**When the wiring outgrows one function, take `get_it` with `injectable` inside it.** ADR-DART-01
-gives the annotations and the generator. It does not give what a library needs to keep the
-container hidden. Its locator is `GetIt.I`, one instance for the whole process, which the app
-that imports the library may be using too. Look up in `get_it`'s own documentation how a package
-keeps an instance of its own, or ask the person, before taking the container. The factory's
-signature does not change, and the facade exports nothing of `get_it`.
+When such a project starts using `get_it` with `injectable`, the container ADR-DART-01 names, it
+is built inside and kept behind the facade.
 
 **In the skeleton**, a surface with no Flutter dependency changes these lines:
 
@@ -177,18 +173,19 @@ signature does not change, and the facade exports nothing of `get_it`.
 | Layer rules | The packages `domain/` and `application/` may not import | Rewritten to name only the forbidden packages the project depends on |
 | Layer rules | "Widgets and notifiers are thin" | Deleted |
 | DI | The bridge provider, and the line about notifier and widget tests | Deleted: both are Flutter's |
-| DI | On a surface that is itself a library, the bullets that name `get_it`, `injectable`, and `GetIt.I` | Replaced by the three bullets below. The bullets on constructor injection, naming, and tests with fakes stay |
+| DI | In a project with no app, the bullets that name `get_it`, `injectable`, and `GetIt.I` | Replaced by the three bullets below. The bullets on constructor injection, naming, and tests with fakes stay |
 | State; Network and models | Both sections | Deleted |
 | Enforcement; Workflow | Each `flutter` command | Rewritten with the command that was looked up |
-| Gotchas | On a surface that is itself a library, the `GetIt.I` note | Deleted until the surface takes `get_it` |
+| Gotchas | In a project with no app, the note on a class nobody annotated | Deleted until the project starts using `get_it` |
 
 ```markdown
 - A class never creates its collaborators. It receives them through its constructor, typed as
   interfaces. It may create a plain value itself: a date, an amount, an error.
 - Each component is wired by one hand-written factory function under its `src/infrastructure/`,
   exported by its facade. Nothing else names a concrete class.
-- No container yet. Take `get_it` with `injectable`, as ADR-DART-01 gives them, once the wiring
-  outgrows one function. Build it inside the factory and keep it behind the facade.
+- No container yet. The project may start using `get_it` with `injectable`, the container
+  ADR-DART-01 names, when its wiring grows past what one function holds comfortably. It is then
+  built inside and kept behind the facade, and everything in the project follows.
 ```
 
 None of this was run in Dart. It is written from ADR-DART-01 and ADR-DART-03.

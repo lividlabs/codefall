@@ -134,34 +134,31 @@ the person replaces a finding, and the ADR says it came from them.
 A surface that is itself a library has nothing to look up: nothing starts it, and other code
 imports it. Use the profile's language rules, with every language ADR. A program that its own
 entry point starts is not this case, whatever it reaches: a service and a command-line tool take
-their profile whole, container included.
+their profile whole.
 
-Two things are called dependency injection, and this case treats them apart.
+**How classes are written is the same everywhere.** A class receives its collaborators through
+its constructor, typed as interfaces, and does not create them. A plain value is the exception: a
+class may create a date, an amount, or an error itself.
 
-**The pattern is required, as in every project.** A class does not create its collaborators. It
-receives them through its constructor, typed as interfaces, so that a test can build the class
-with fakes in their place. A plain value is the exception: a class may create a date, an amount,
-or an error itself.
+**Wiring is decided once for the whole project, and everything in the project follows it.** What
+decides it is whether the project has an app. A project has an app when something starts one of
+its surfaces: its own entry point, a browser or a device, or a host that loads it.
 
-**The composition root is a factory written by hand.** One function, behind the library's facade,
-builds the objects and passes each what it needs through its constructor. Every `new` of a
-collaborator gathers there. The project that imports the library calls the factory, or plain
-functions, and wires nothing. Each `PROFILE.md` says where the factory sits so that the boundary
-configuration passes, and what the facade exports.
+- **A project with an app wires with the container, as its profile's dependency-injection ADR
+  says.** The *container* is the library that ADR names for the wiring. Nothing an app gets
+  changes. A surface that is itself a library does what its project does, so in such a project
+  it is wired with the container like the rest.
+- **A project with no app starts with factories written by hand, behind the facade.** A factory
+  is a function that builds the objects and passes each what it needs through its constructor,
+  so every `new` of a collaborator gathers there. The project may move to the container its
+  profile's ADR names when its wiring grows past what one function holds comfortably. No number
+  marks that point. The container is then built inside and kept behind the facade, and
+  everything in the project follows. A library that is the whole project is this case with one
+  member.
 
-**The container comes later, and stays inside.** The *container* is the library that does the
-wiring: Inversify, `samber/do`, `get_it` with `injectable`. It is not installed at the start. It
-is recommended once the wiring grows past what one function holds comfortably. No number marks
-that point. Judge it by the purpose: a small library's wiring fits one function, and a container
-in a library becomes a dependency of every project that imports it. When the library does take
-the container, build it inside the library and keep it behind the facade. The factory's signature
-does not change, and the importing project never sees the container, its tokens, or its modules.
-The profile's dependency-injection ADR is emitted from the first day, so the decision is on
-record for that day. Each `PROFILE.md` says what taking the container adds.
-
-**A library package inside a project that has an app is a different case.** It shares the app's
-one container and hands its bindings to the app's root, the way the profile's ADR says:
-ADR-TS-01 has it export a `ContainerModule`. Nothing here changes that.
+The profile's dependency-injection ADR is emitted either way. Each `PROFILE.md` says where a
+factory sits so that the boundary configuration passes, what the facade exports, and how the
+`AGENTS.md` section reads in a project with no app.
 
 Boundary enforcement loses nothing. The profile's configuration is written as its ADR gives it,
 with all five rules.
