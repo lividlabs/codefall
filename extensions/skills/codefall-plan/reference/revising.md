@@ -33,7 +33,7 @@ Then, row by row:
 | Case | What happens |
 | --- | --- |
 | The row changed | Edited or replaced, decided by whether anyone is holding the bead — below |
-| The row is new | A new local ID, the next after the highest ever used, and a new bead named `<prefix>-PLAN-NNN-Tn` |
+| The row is new | A new local ID, the next after the highest ever used, and a new bead named `<prefix>-PLAN-NNN-Tn`. A row that carries a test case may need the harness task as well, per *The harness task* in `beads.md` |
 | An edge changed | `bd dep add` or `bd dep remove`, then re-verify with `bd ready` and `bd dep cycles` |
 | The row is gone | Its local ID goes on the `Retired:` line under the table. **Report the bead and let the user choose** — close it, or leave it open because work already happened against it |
 

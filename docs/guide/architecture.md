@@ -29,7 +29,7 @@ what the directory holds:
 | Depth | What it adds to the documents | When it is the default |
 | --- | --- | --- |
 | Docs only | Nothing | The directory already has source or build files of its own |
-| Docs and project files | The package manifest, a linter with the rules that enforce the architecture, a formatter, a test runner, CI, and the `start` and `update` scripts, with no application code | The directory has none, as after `codefall project create` |
+| Docs and project files | The package manifest, a linter with the rules that enforce the architecture, a formatter, a unit test runner, CI, the `start` and `update` scripts, and the [runner for test cases](test.md#how-does-a-project-get-a-test-runner) where one exists for that part of the project, with no application code | The directory has none, as after `codefall project create` |
 | Runnable skeleton | The project files, a folder for each component you named, and an app that starts with no features in it | Never; you ask for it |
 
 The files `create` and `init` write do not count as the project's own, and neither do documents such

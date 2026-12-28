@@ -42,7 +42,9 @@ agents your settings list for that purpose, and its answer appears as the propos
 to accept or change.
 
 You run `/codefall-equip` yourself. An agent never starts it on its own, because it changes the
-project's setup.
+project's setup. Two other skills do part of its work where you have already approved it.
+`/codefall-scaffold` sets up the scripts and the test runner on a new project, and
+[`/codefall-plan`](plan.md) adds a task that sets the test runner up when a plan needs one.
 
 ## What are the start and update scripts?
 

@@ -9,9 +9,10 @@ writing and changing a skill; the extension-wide rules, ADR immutability, prose,
 - Named as **verbs** (`codefall-scaffold`, `codefall-upgrade`), one directory each:
   `<verb>/SKILL.md`.
 - `codefall-upgrade` and `codefall-equip` carry `disable-model-invocation: true`; a user invokes
-  each deliberately, because each changes the install or the settings. Every other skill carries no
-  such line, so an agent may run it. Each still reports, offers, and applies only what the user
-  takes; no skill merges to the default branch.
+  each deliberately, because each changes the install or the settings. `codefall-scaffold` and
+  `codefall-plan`'s harness task follow `codefall-equip`'s testing track under an approval the
+  person gave there. Every other skill carries no such line, so an agent may run it. Each still
+  reports, offers, and applies only what the user takes; no skill merges to the default branch.
 - **A verb runs the verb upstream of it** when the work needs that verb's judgment, in the same run
   and on the same branch, under the confirmation it already holds: `specify` runs `mock-up` for a
   requirement that needs one, `plan` runs `specify` on a `Draft` spec and `mock-up` on a

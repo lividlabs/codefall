@@ -23,22 +23,23 @@ prompt.
 `effort` set to its Effort cell, prompted from `../worker-prompt.md`, rendered by substituting
 `{{BEAD_ID}}`, `{{TITLE}}`, `{{BODY}}`, `{{ACCEPTANCE}}`, `{{PLAN_REF}}`, `{{BRANCH}}`,
 `{{BASE_REF}}`, `{{PR_TARGET}}`, `{{VERIFY_COMMANDS}}`, `{{RELATES_LINE}}`, `{{REPO}}`,
-`{{TESTING_ROOT}}`, `{{CASE_FILE_FORMAT}}`, `{{RUNNER}}`, which is `subagent` here, and
-`{{WORKTREE}}`, which is `own` here. A link of a serial stack is launched without `isolation`,
-into the worktree the root made, per [The stack's worktree](#the-stacks-worktree). A bead the gate
-gave to another harness is launched per [Workers in another harness](#workers-in-another-harness)
-instead.
+`{{TESTING_ROOT}}`, `{{CASE_FILE_FORMAT}}`, `{{EQUIP_REFERENCE}}`, `{{RUNNER}}`, which is
+`subagent` here, and `{{WORKTREE}}`, which is `own` here. A link of a serial stack is launched
+without `isolation`, into the worktree the root made, per
+[The stack's worktree](#the-stacks-worktree). A bead the gate gave to another harness is launched
+per [Workers in another harness](#workers-in-another-harness) instead.
 
-**The two testing placeholders are resolved by the root, not the worker.**
+**The three testing placeholders are resolved by the root, not the worker.**
 
 | Placeholder | What the root renders |
 | --- | --- |
 | `{{TESTING_ROOT}}` | `test.dir` from `.codefall/project.json`, as the worker sees it from the repository root — `testing` |
 | `{{CASE_FILE_FORMAT}}` | the absolute path of `codefall-test`'s `reference/case-file.md` in the skills directory this run was invoked from — `<repo>/.claude/skills/codefall-test/reference/case-file.md`, or `.agents/skills/…` under a harness that mirrors the tree |
+| `{{EQUIP_REFERENCE}}` | the absolute path of `codefall-equip`'s `reference` directory in the same skills directory — `<repo>/.claude/skills/codefall-equip/reference` |
 
-A worker reads the format by that absolute path because it cannot resolve a skill-relative one: it
-runs in the project, not in the skills directory. Render both on every prompt; a bead whose criteria
-name no case simply never reads them.
+A worker reads both by absolute path because it cannot resolve a skill-relative one: it runs in the
+project, not in the skills directory. Render all three on every prompt; a bead whose criteria name
+no case, and that is not the harness task, never reads them.
 
 - **Single-bead scope also gets a worktree.** The primary checkout stays free for the user.
 - **The worker is strategy-blind.** Stacked versus epic is fully encoded in `BASE_REF` and
@@ -122,10 +123,13 @@ hooks directories outside the worktree, which the diff never shows; nothing chec
    [The stack's worktree](#the-stacks-worktree), which covers this step and the next.
 2. **The dependencies.** Install them in the worktree with the command the project's `AGENTS.md`
    gives, or its declared `update` script. A worker may have no network, so it cannot fetch them.
+   **A harness task that sets Playwright up does not go to Codex**, whose sandbox has the network
+   off: it could neither add the dependency nor fetch the browsers its proof needs. A Claude Code
+   or OpenCode worker can do both.
 3. **The prompt.** Render `../worker-prompt.md` with `{{RUNNER}}` as `run-worker.sh`,
-   `{{WORKTREE}}` as the worktree's absolute path, and `{{CASE_FILE_FORMAT}}` as the copy of
-   `case-file.md` inside the worktree, since a worker may not read outside it. Write the prompt and
-   the out-file outside the worktree, so the worker cannot commit them.
+   `{{WORKTREE}}` as the worktree's absolute path, and `{{CASE_FILE_FORMAT}}` and
+   `{{EQUIP_REFERENCE}}` as the copies inside the worktree, since a worker may not read outside it.
+   Write the prompt and the out-file outside the worktree, so the worker cannot commit them.
 4. **The run.** From the primary checkout, in the background, since a run can take most of an hour:
 
    ```

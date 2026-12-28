@@ -1,6 +1,6 @@
 ---
 name: codefall-equip
-description: Equip a project with the four things it has to have before the other verbs work. The local environment — start and update, declared under local in .codefall/project.json and run by codefall-refresh. The test harness — a spec runner per surface, pointed at the testing root, declared in test.runners, its commands recorded in the testing root's AGENTS.md, which codefall-test runs cases through. The agents — how another harness is called, under harnessConfig, and who reviews, consults, and builds, in the agents lists — set up from any harness. The document landing — the GitHub Action that merges a document pull request once a person adds the auto-merge label to it or approves it. Each finds what the project already has, or drafts it from what the repository or the session shows, confirms, writes, and declares. Builds and rebuilds; codefall-scaffold and codefall-implement follow the local-scripts procedure.
+description: Equip a project with the four things it has to have before the other verbs work. The local environment — start and update, declared under local in .codefall/project.json and run by codefall-refresh. The test harness — a spec runner per surface, pointed at the testing root, declared in test.runners, its commands recorded in the testing root's AGENTS.md, which codefall-test runs cases through. The agents — how another harness is called, under harnessConfig, and who reviews, consults, and builds, in the agents lists — set up from any harness. The document landing — the GitHub Action that merges a document pull request once a person adds the auto-merge label to it or approves it. Each finds what the project already has, or drafts it from what the repository or the session shows, confirms, writes, and declares. Builds and rebuilds; codefall-scaffold and codefall-implement follow the local and test procedures.
 argument-hint: "[local | test | agents | landing] [path]"
 disable-model-invocation: true
 allowed-tools:
@@ -68,7 +68,7 @@ Read each when its track says to; none is loaded up front.
   subcommands. Read at step 3 of the local track.
 - `templates/codefall-land-documents.yml` — the workflow the landing track installs.
 - `reference/followers.md` — what `codefall-scaffold` and `codefall-implement` do when they follow
-  the local track. Read by those verbs, not by a run of this one.
+  the local track or the testing track. Read by those verbs, not by a run of this one.
 - `../../../.codefall/shared/landing.md` — the shared procedure for the branch, the commit, the
   push, and the pull request. Read before the first write on any track.
 
@@ -115,9 +115,10 @@ answer becomes the proposed option; the user picks it. A consult never declares 
 
 ## When another verb follows this skill
 
-`codefall-scaffold` and `codefall-implement` follow the local track as a procedure, never through
-the harness, and never the other tracks. What each does, and what it skips, is in
-`reference/followers.md`.
+`codefall-scaffold` and `codefall-implement` follow the local track and the testing track as
+procedures, never through the harness, and never the other two. `codefall-implement` follows the
+testing track only for the harness task `codefall-plan` put in the graph. What each does, and what
+it skips, is in `reference/followers.md`.
 
 ## Project customizations and persona
 

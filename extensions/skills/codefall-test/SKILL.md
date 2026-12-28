@@ -184,7 +184,9 @@ nothing.
 <branch>`, when the tree is clean. **A dirty tree stops the run** before anything is checked out;
 say so and leave the tree as it is. Then run the preflight again on the branch: `refresh=stale`
 there means the environment matches `main` and not this branch, so run the declared `local.update`
-once and proceed; `behind` on the branch is reported and carries on, as the table says.
+once and proceed; `behind` on the branch is reported and carries on, as the table says. The `test=`
+line that counts is this second one: a harness the epic itself set up is on the branch before it is
+on `main`.
 
 The report names the branch left checked out. `/codefall-refresh` is the way back to the default
 branch once the run is over.

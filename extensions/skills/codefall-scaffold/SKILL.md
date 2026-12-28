@@ -290,19 +290,20 @@ config, it enforces all five rules.
 Docs-only output leaves the boundary-enforcement obligation unmet. Say so plainly in the report and
 name it as the first task the user owes the project.
 
-**Either code tier also equips the project**, per `../codefall-equip/reference/followers.md` and
-the profile's depth notes: draft from what this run emitted,
-`start` exits `0` unless the profile gives it something to bring up, and declare both under `local` in
-`.codefall/project.json` when it exists — otherwise report the declaration as owed once
-`codefall project init` has run. Docs-only output writes no scripts and names `codefall-equip` as
-owed.
+**Either code tier also equips the project**, per `../codefall-equip/reference/followers.md` and the
+profile's depth notes: the two local scripts, and the test harness for each surface that has a
+runner. Draft the scripts from what this run emitted. `start` exits `0` unless the profile gives it
+something to bring up. Declare the scripts under `local` in `.codefall/project.json` when it exists
+— otherwise report what is owed once `codefall project init` has run. Docs-only output writes
+neither and names `codefall-equip` as owed.
 
 ### 6. Verify
 
 Whatever you emitted must actually work. If there are project files, run install, lint, and test —
 and confirm the boundary rules **fail on a deliberate violation**. Do not assume; run it. Prove the
-local scripts too: `update` twice, the second exiting `0` and quickly. If there are only docs, check
-that every ADR cross-link and every `AGENTS.md` link resolves.
+local scripts too: `update` twice, the second exiting `0` and quickly. Then prove the harness, per
+the same reference. If there are only docs, check that every ADR cross-link and every `AGENTS.md`
+link resolves.
 
 ### 7. Report
 
@@ -310,6 +311,7 @@ that every ADR cross-link and every `AGENTS.md` link resolves.
 - The interview answers, as the decisions now recorded.
 - Any ADR amended, and what changed — this is what `.codefall/scaffold.json` records as `amended`,
   so the report and the file must agree.
+- The test harness set up, or why a surface has none.
 - Files created, landed per `../../../.codefall/shared/landing.md`: committed, pushed, and the
   pull request opened, a person's to merge.
 - What the user still owes the project — always including boundary enforcement if it is not wired,

@@ -4,7 +4,7 @@ Why `SKILL.md` and its reference files look the way they do: what was taken from
 rejected, and what was decided on the way. None of this is instruction — the skill is the
 instruction. This exists so nobody re-adds something that was removed on purpose.
 
-The decisions themselves are [ADR-007](../../../docs/adrs/ADR-007-test-cases.md), *Test Cases*, and
+The decisions themselves are [ADR-007.2](../../../docs/adrs/ADR-007.2-test-cases.md), *Test Cases*, and
 the alternatives are in the decision log entry it names.
 
 ## Taken

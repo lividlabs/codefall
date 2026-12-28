@@ -139,7 +139,7 @@
         },
         "runners": {
           "type": "array",
-          "description": "The spec runners the project has installed, written by codefall-equip rather than by hand.",
+          "description": "The spec runners the project has installed, written by the skill that sets a runner up, codefall-equip's testing track or a verb that follows it, rather than by hand.",
           "uniqueItems": true,
           "items": { "type": "string", "enum": ["go-test", "playwright"] }
         }

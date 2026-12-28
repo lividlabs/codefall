@@ -52,6 +52,17 @@ and a `.gitignore`, `init` writes several more, and `codefall-envision` adds a v
 for any other file would find one in every new project. Step 3 uses the one test twice: for the
 default, and for telling the person what is there before anything is written.
 
+## The test harness comes with the project files
+
+Scaffold set up the local scripts and left the harness to `codefall-equip`, so a new project's first
+epic stopped at the first task with a test case (#303). Since 2026-12-27 both code tiers set the
+harness up as well. The rule that a harness has a pull request of its own protects the reviewer of a
+feature, and the scaffold pull request holds no feature. It costs no question: the surface decides
+the runner, and the person already chose the depth. The proof runs on a project with no application
+and no cases, so nothing has to be written to show the harness works. A Go surface that serves HTTP
+matches two rows of equip's table, and takes `go test`, because Playwright would bring a
+`package.json` into a Go project.
+
 ## One layout for every project
 
 Step 1 once judged a project's shape, one cohesive domain or several separable
