@@ -187,30 +187,59 @@ ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a sec
 frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
 a backend.
 
-**A surface that is itself a library has no composition root.** `src/index.ts` is the package's
-entry, and it exports from the component facades. ADR-TS-03's configuration gives it the `root`
-type, so it may import a component's `index.ts` and nothing deeper.
+**A surface that is itself a library keeps the pattern and starts without the container.** The
+pattern is required: a class receives its collaborators through its constructor, typed as
+interfaces, and creates only plain values itself. The skill's `reference/library.md` has the rule
+and its reasons. In TypeScript it comes to this:
 
-**It keeps ADR-TS-01, and wires nothing until a class needs it.** Dependency injection keeps
-classes and layers from depending on each other, and lets a test put in what it needs. Both hold
-for a library, so the decision is on record from the first day. What the surface carries follows
-the need:
+- **The factory.** Each component has one factory function in its `infrastructure/`, where
+  ADR-BASE-01 lists DI wiring. It builds the component's objects and passes each what it needs
+  through its constructor, and it is the only place that names a concrete class. ADR-TS-03's
+  configuration passes it there and in the component's own folder. It reports it in
+  `application/`, and in a file directly in `src/`, whose `root` type may import a component's
+  `index.ts` and nothing deeper.
+- **The facade.** The component's `index.ts` exports the factory and the types its callers name,
+  and no concrete class. `src/index.ts` is the package's entry and exports from the component
+  facades. With more than one component, the entry holds the function that calls each
+  component's factory and passes one's result to another that needs it.
+- **Tests.** A use case's test builds it with a fake through its constructor. It needs no
+  container.
+- **At the start** the surface has ADR-TS-01 in `docs/adrs/` and none of what that ADR installs:
+  no Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no
+  `application/types.ts`, and no container smoke test.
 
-| When | What the surface has |
-| --- | --- |
-| At the start, with no class that takes an injected dependency | ADR-TS-01 in `docs/adrs/`, and the DI section in `AGENTS.md`. No Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no `application/types.ts`, and no container smoke test |
-| When the first class depends on an interface, or a test has to replace something | What ADR-TS-01 gives: `inversify` and `reflect-metadata`, added with the package manager; `experimentalDecorators`; the component's tokens in `application/types.ts`; `@inject(TYPES.Thing)` on each constructor parameter; and the component's `ContainerModule`, which names the concrete classes and is exported through the facade for the root of the app that imports it |
+**When the wiring outgrows one function, take Inversify inside the factory.** ADR-TS-01 gives
+what that adds: `inversify` and `reflect-metadata`, added with the package manager;
+`experimentalDecorators`; the component's tokens in `application/types.ts`;
+`@inject(TYPES.Thing)` on each constructor parameter; and a `ContainerModule` in
+`infrastructure/` that names the concrete classes. The factory then builds a `Container`, loads
+the module, and returns what it returned before. Its signature does not change, the facade
+exports nothing new, and neither the module nor the tokens leave the component. From that day
+`inversify` is a dependency of the package and of every project that imports it, which is the
+reason not to take it sooner.
 
-ADR-TS-01 says a library package exports a `ContainerModule` and does not say where that file
-sits. ADR-BASE-01 lists DI wiring under `infrastructure/`, and ADR-TS-03's configuration passes it
-there. A test of the use case hands the fake to the constructor. A test that loads the module
-into a container sits beside the module, because a test in `application/` cannot import outward.
-From that day `inversify` is a dependency of the package, and of every project that imports it.
+**A library package inside a project that has an app is a different case**, and it is the one
+ADR-TS-01 describes: the package exports a `ContainerModule`, and the app's root loads it into
+the app's one container.
 
-**In the skeleton**, such a surface keeps the DI section and adds one line to it: nothing is wired
-until a class takes an injected dependency. It deletes the Layer rules line about controllers and
-handlers, which it has none of. It drops ADR-BASE-03 and the Extraction readiness section, as a
-plugin does: neither can ever be split into services.
+**In the skeleton**, a surface that is itself a library rewrites the DI section to read:
+
+```markdown
+## DI
+
+- A class never creates its collaborators. It receives them through its constructor, typed as
+  interfaces, with `Thing` / `<Qualifier>Thing` naming. It may create a plain value itself: a
+  date, an amount, an error. A test builds the class with fakes.
+- Each component is wired by one hand-written factory in its `infrastructure/`, exported through
+  `index.ts`. Nothing else names a concrete class, and callers get the factory, never a class.
+- No container yet. Take Inversify, as ADR-TS-01 gives it, once the wiring outgrows one function.
+  Build it inside the factory and keep it behind the facade: the factory's signature stays, and
+  nothing of Inversify is exported.
+```
+
+It also deletes the Layer rules line about controllers and handlers, which it has none of. It
+drops ADR-BASE-03 and the Extraction readiness section, as a plugin does: neither can ever be
+split into services.
 
 **ADR-TS-03 loses nothing.** Its `eslint.config.mjs` is taken as written on every TypeScript
 surface, with all five rules. `innerPackages` keeps its starting entries: it is the project's own
@@ -220,12 +249,14 @@ list, and a name on it installs nothing.
 requires, or how a runtime other than Node runs the code. A tool they owe and do not name is the
 run's to pick, as *Depth notes* says.
 
-Run on 2026-12-27, with npm, on a surface that is itself a library: once at the project files
-tier with no container, and once more after a first use case that depends on an interface, with
-Inversify 8 brought in as the table says. Lint, the format check, the type-check, and the tests
-passed both times, and the boundary rules still reported a deliberate import. Without
-`experimentalDecorators`, `tsc` stopped at the `@inject` parameter with `TS1206`. Not run: a
-surface on a library with no notes past the confirmation, and the runnable skeleton.
+Run on 2026-12-28, with npm, on a surface that is itself a library, in two stages. First, one use
+case that depends on an interface, wired by a hand-written factory, with no container installed.
+Then Inversify 8 taken inside the same factory, with the facade, the entry, and both tests
+unchanged, and a consumer script that calls the factory and imports nothing of Inversify. Lint,
+the format check, the type-check, and the tests passed at both stages, and the boundary rules
+reported a deliberate import for each of the five rules. Not run: a library with more than one
+component, a packed and installed build of the library, a surface on a library with no notes past
+the confirmation, and the runnable skeleton.
 
 ## Depth notes
 

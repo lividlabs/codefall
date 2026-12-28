@@ -134,27 +134,40 @@ the person replaces a finding, and the ADR says it came from them.
 A surface that is itself a library has nothing to look up: nothing starts it, and other code
 imports it. Use the profile's language rules, with every language ADR. A program that its own
 entry point starts is not this case, whatever it reaches: a service and a command-line tool take
-their profile whole.
+their profile whole, container included.
 
-**It has no composition root**, because a composition root needs an app. Its entry file takes that
-place in the layout and exports from the component facades. When it has bindings, it hands them
-to the root of the app that imports it, the way its `PROFILE.md` says.
+Two things are called dependency injection, and this case treats them apart.
 
-**Dependency injection is decided from the first day and wired when a class needs it.** The
-profile's dependency-injection ADR is emitted, and the `AGENTS.md` keeps its section for it, so
-the decision is on record. While no class takes an injected dependency, the surface has no
-container installed and no bindings. The first class that needs one brings the wiring in, the
-way the ADR says. The need is an interface the class depends on, or something a test has to
-replace. Each `PROFILE.md` says what the surface has at the start and what the first need adds.
+**The pattern is required, as in every project.** A class does not create its collaborators. It
+receives them through its constructor, typed as interfaces, so that a test can build the class
+with fakes in their place. A plain value is the exception: a class may create a date, an amount,
+or an error itself.
 
-The purpose is that a project carries no wiring it does not use, and has the decision ready when
-it does. Decide a case this does not name from that purpose, and say what you decided.
+**The composition root is a factory written by hand.** One function, behind the library's facade,
+builds the objects and passes each what it needs through its constructor. Every `new` of a
+collaborator gathers there. The project that imports the library calls the factory, or plain
+functions, and wires nothing. Each `PROFILE.md` says where the factory sits so that the boundary
+configuration passes, and what the facade exports.
+
+**The container comes later, and stays inside.** The *container* is the library that does the
+wiring: Inversify, `samber/do`, `get_it` with `injectable`. It is not installed at the start. It
+is recommended once the wiring grows past what one function holds comfortably. No number marks
+that point. Judge it by the purpose: a small library's wiring fits one function, and a container
+in a library becomes a dependency of every project that imports it. When the library does take
+the container, build it inside the library and keep it behind the facade. The factory's signature
+does not change, and the importing project never sees the container, its tokens, or its modules.
+The profile's dependency-injection ADR is emitted from the first day, so the decision is on
+record for that day. Each `PROFILE.md` says what taking the container adds.
+
+**A library package inside a project that has an app is a different case.** It shares the app's
+one container and hands its bindings to the app's root, the way the profile's ADR says:
+ADR-TS-01 has it export a `ContainerModule`. Nothing here changes that.
 
 Boundary enforcement loses nothing. The profile's configuration is written as its ADR gives it,
 with all five rules.
 
-Say what the surface has and has not got when you confirm the match, in a line. It needs no
-question of its own.
+Say what the surface starts with when you confirm the match, in a line. It needs no question of
+its own.
 
 ## What gets written
 
