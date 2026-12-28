@@ -16,13 +16,24 @@ the project's first spec.
 Scaffold writes into the directory you give it, as in `/codefall-scaffold todo ../todo`. Without a
 path, it uses the directory you are in when `codefall project init` or `codefall project create` set
 that directory up, and it says so. Anywhere else, it asks where the project goes. When the directory
-holds other files, scaffold tells you before it writes anything, and it never replaces what a file
-already holds.
+already holds a project, with source or build files of its own, scaffold tells you before it writes
+anything. It never replaces what a file already holds.
 
-From that description, scaffold writes the project's architecture decisions into `docs/adrs/`, an
-`AGENTS.md` for each part of the project, and, if you ask for them, the project files and the lint
-rules that enforce the architecture. Each decision is an *ADR* (architecture decision record): a
+From that description, scaffold writes the project's architecture decisions into `docs/adrs/` and an
+`AGENTS.md` for each part of the project. Each decision is an *ADR* (architecture decision record): a
 short document that records one hard-to-reverse choice and the reasons for it.
+
+How much more scaffold writes is the *depth*, which it asks you to choose. The default depends on
+what the directory holds:
+
+| Depth | What it adds to the documents | When it is the default |
+| --- | --- | --- |
+| Docs only | Nothing | The directory already has source or build files of its own |
+| Docs and project files | The package manifest, a linter with the rules that enforce the architecture, a formatter, a test runner, CI, and the `start` and `update` scripts, with no application code | The directory has none, as after `codefall project create` |
+| Runnable skeleton | The project files, a folder for each component you named, and an app that starts with no features in it | Never; you ask for it |
+
+The files `create` and `init` write do not count as the project's own, and neither do documents such
+as a vision. After a docs-only run, wiring the lint rules is the first task you owe the project.
 
 ## The architecture
 

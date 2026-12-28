@@ -33,6 +33,25 @@ The sign is `.codefall/manifest.json`. `init` writes it last, once every step ha
 partway can leave it behind. A project set up before the manifest existed has none, so `scaffold`
 asks there, as it does in any other directory.
 
+## The depth default follows the target
+
+Docs only was once the default in every directory. It was written for adopting the stance on a
+project that exists, where the manifest and the linter are already the project's own. On a new
+project it left the next step to nobody. No verb but `scaffold` reads a profile's depth notes, and
+`scaffold` has no path for a second run that adds the project files. `codefall-upgrade` does not
+touch source, build config, or lint rules, and `codefall-equip` drafts `start` and `update` from
+what the repository holds, which was nothing. So the first worker in `codefall-implement` wrote the
+manifest and the lint configuration from the ADRs alone. Every profile's boundary-enforcement ADR
+also says enforcement is wired at the scaffold, on day one, and docs only cannot meet that.
+
+Since 2026-12-27 (#302) a target with no project in it defaults to project files. The project's
+owner kept application code out of the default, so the skeleton stays a request.
+
+The test is whether a project is there, and not whether any file is. `create` commits a `README.md`
+and a `.gitignore`, `init` writes several more, and `codefall-envision` adds a vision, so a test
+for any other file would find one in every new project. Step 3 uses the one test twice: for the
+default, and for telling the person what is there before anything is written.
+
 ## One layout for every project
 
 Step 1 once judged a project's shape, one cohesive domain or several separable

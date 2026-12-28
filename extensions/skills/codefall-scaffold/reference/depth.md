@@ -1,12 +1,41 @@
 # Depth, and the boundary-enforcement obligation
 
-What each depth answer emits. Read at step 5.
+Which depth is the default, and what each one emits. Read at step 3 for the default and at step 5
+for the rest.
+
+## The default follows the target
+
+One question decides it: **is there a project here already, with source or build files of its own?**
+
+- **No**: docs + project files. An empty directory, or one that does not exist yet, is this case.
+- **Yes**: docs only. The person is adopting the stance on a project that exists. Name the project
+  you found, by a file or two that shows it, before writing.
+
+A runnable skeleton is never the default. The person asks for it, or picks it when the depth
+question is asked. They may pick any of the three, whatever the target holds.
+
+**Source or build files** are code, a package manifest or lockfile, a build, lint, or test
+configuration, a compose file, and a CI workflow for the project's code.
+
+These are not, and a directory that holds nothing else holds no project:
+
+- What `codefall project create` commits: `README.md` and a `.gitignore` that names no stack.
+- What `codefall project init` writes: `.codefall/`, the harness directories with their skills and
+  hook definitions (`.claude/`, `.agents/`, `.codex/`, `.opencode/`), `AGENTS.md`, `CLAUDE.md`,
+  `.ignore`, `.gitattributes`, `.beads/`, and the testing root, `test.dir` in
+  `.codefall/project.json`, while it holds no test code.
+- Documents: `docs/visions/` from `codefall-envision`, mockups, notes, and a licence.
+
+Decide a file this leaves out from the question, and say which way it went. When the person names
+the target in the same batch as the depth, look in it once they answer, and take the default from
+what it holds unless they picked a depth.
+
+The default is for surfaces that match a profile. A surface on the project's own stack follows
+`unsupported.md`.
 
 ## The three depths
 
-**Docs only** (default). The decision layer, nothing else. Correct when dropping the stance into an
-existing project, or when the project's shape is not settled enough for code to be anything but
-guesswork.
+**Docs only.** The decision layer, nothing else.
 
 **Docs + project files.** The root scaffolding a project needs before any real code: manifest, build
 config, linter **including the boundary rules**, formatter, test runner, and CI that runs all of it.

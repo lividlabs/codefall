@@ -212,13 +212,15 @@ Last, set up the architecture:
 Scaffold reads the vision to find the project's parts, such as a React web app and a Go API, and
 asks you to confirm them and choose a stack for each. It then records the project's architecture
 decisions in `docs/adrs/` and writes an `AGENTS.md` for each part. You choose how much more it
-writes:
+writes. The default for a new project is docs and project files:
 
 | Depth | What scaffold writes |
 | --- | --- |
-| Docs only (the default) | The architecture decisions and `AGENTS.md` files |
+| Docs only | The architecture decisions and `AGENTS.md` files |
 | Docs and project files | Also the build configuration, a linter with rules that enforce the architecture, a formatter, a test runner, and CI |
 | Runnable skeleton | Also a folder for each component and an app that starts with no features in it |
+
+In a directory that already has source or build files of its own, the default is docs only.
 
 Scaffold stops once the project is set up and empty. The first feature starts with
 `/codefall-specify`, as [Using Codefall](#using-codefall) shows. [Design
