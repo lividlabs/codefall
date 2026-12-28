@@ -166,49 +166,49 @@ a Go command-line tool take their profile whole, with no confirmation and no new
 enforcement loses nothing, because the facades and the layers are there whatever the code
 reaches.
 
-Dependency injection on such a surface took three drafts, and the project's owner settled it.
-The first two dropped the dependency-injection ADR for a library that reaches no outside system,
-on the reasoning that dependency injection binds outside systems. The owner rejected that: at
-root it keeps layers, components, and classes less dependent on each other, and lets a test
-inject what it needs, and both hold for a library that computes from its inputs alone. The third
-draft kept the ADR and brought the container in with the first class that needed an injected
-dependency. That still handed the container to whoever imported the library.
+Wiring took four drafts, and the project's owner settled it. The first two dropped the
+dependency-injection ADR for a library that reaches no outside system, on the reasoning that
+dependency injection binds outside systems. The owner rejected that: at root it keeps layers,
+components, and classes less dependent on each other, and lets a test inject what it needs, and
+both hold for a library that computes from its inputs alone. The third brought the container in
+with the first class that needed an injected dependency, and handed it to whoever imported the
+library. The fourth gave two rules, one for a library that is a project and one for a library
+inside a project that has an app, as if the two were unrelated. The owner's objection was that
+they are neighbours, and a fixed rule for "a library in a project does x" breaks the day the
+project around it does y.
 
-The rule that stands separates two things that share the name. The pattern is that a class
-receives its collaborators through its constructor, as interfaces, and creates only plain values
-itself. It is required in every project, a library included, because without it a class cannot be
-isolated for a unit test. The container is the library that does the wiring. A surface that is
-not a library keeps it, exactly as before. A library starts with a factory written by hand: one
-function behind the facade that builds the objects and is the library's composition root. The
-container is recommended once the wiring outgrows that function, and then it is built inside the
-library and hidden behind the facade. The owner's words for the last part were "Wouldn't we just
-hide the container behind an interface/factory?", and for the whole rule "the pragmatic
-approach".
+The rule that stands is one rule, stated for the project. How classes are written is the same
+everywhere: a class receives its collaborators through its constructor, as interfaces, and
+creates only plain values itself, because otherwise it cannot be isolated for a unit test. Wiring
+is decided once for the whole project, and everything in the project follows it. A project with
+an app wires with the container, as its profile's ADR says, and nothing an app gets changed. A
+project with no app starts with factories written by hand, behind the facade, and may move to the
+container when its wiring grows past what one function holds comfortably, kept behind the facade.
+A library in a project with an app is not a case of its own: it does what its project does. A
+library that is the whole project is a project with one member.
 
-The owner's reasons: requiring a container in a library makes it a dependency of every project
-that imports the library, forces its wiring on the importing app, and makes simple use harder.
-Hiding it behind the facade removes the last two. A small library's wiring fits one function.
-No number says when the wiring has outgrown the function, on purpose: a number would be applied
-as a gate.
+The owner's reasons: a container in a library that other projects import becomes a dependency of
+each of them, forces its wiring on them, and makes simple use harder. Keeping it behind the
+facade removes the last two, in the owner's words "Wouldn't we just hide the container behind an
+interface/factory?". A small project's wiring fits one function. The owner called starting from
+factories "the pragmatic approach". No number says when the wiring has outgrown one function, on
+purpose: a number would be applied as a gate.
 
 Scaffold writes no `declined` entry, which the first drafts had it do for the dropped ADR, and
-`declined` is `codefall-upgrade`'s alone again. The profile ADRs were not edited. ADR-TS-01,
-ADR-GO-01, and ADR-DART-01 were each written for an app, and some sentences in each do not fit a
-library under this rule, such as "library packages export `ContainerModule`s the app's root
-loads" for a project that is itself the library. Whether they get a new edition is the owner's
-to decide, so the profiles say what holds for a library and the ADRs stay as they are.
+`declined` is `codefall-upgrade`'s alone again. The profile ADRs, ADR-TS-01, ADR-GO-01, and
+ADR-DART-01, were not edited here. Each states one decision, the container. #319, which follows
+this change, revises them to state the rule above.
 
-The mechanics came from a trial in TypeScript. A factory that constructs classes from inside a
-component cannot sit in `src/index.ts`: ADR-TS-03 gives that file the `root` type, which imports
-a component's `index.ts` and nothing deeper. It passes in the component's `infrastructure/`,
-where ADR-BASE-01 lists DI wiring. The library ran with one use case, an interface, a
-hand-written factory, and no container. Inversify was then taken inside the same factory, and
-the facade, the package's entry, and both tests did not change. A consumer script that calls the
-factory imported nothing of Inversify. What hiding does not do is keep Inversify out of the
-library's own inner ring, where `@inject` sits on the use case's constructor, or out of the
-importing project's dependencies. Go and Dart are written from their ADRs and were not run.
-ADR-DART-01's locator is `GetIt.I`, one instance for the whole process, and how a package keeps a
-container of its own is left to `get_it`'s documentation.
+The mechanics came from a trial in TypeScript, on a project that is one library. A factory that
+constructs classes from inside a component cannot sit in `src/index.ts`: ADR-TS-03 gives that
+file the `root` type, which imports a component's `index.ts` and nothing deeper. It passes in the
+component's `infrastructure/`, where ADR-BASE-01 lists DI wiring. The library ran with one use
+case, an interface, a hand-written factory, and no container. The project then started using
+Inversify inside the same factory, and the facade, the package's entry, and both tests did not
+change. A consumer script that calls the factory imported nothing of Inversify. What keeping it
+behind the facade does not do is keep Inversify out of the library's own inner ring, where
+`@inject` sits on the use case's constructor, or out of the importing project's dependencies. Go
+and Dart are written from their ADRs and were not run.
 
 Considered and not taken: a `typescript` profile beside `typescript-react`, with the React parts
 moved out. A rename is a breaking change for `codefall-upgrade`'s lineage, and the split can be

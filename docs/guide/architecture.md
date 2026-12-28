@@ -261,22 +261,18 @@ answer a point, or scaffold cannot reach it, it tells you and asks.
 A project that is itself a library, such as an odds calculator, takes the language's rules.
 Boundary enforcement is never left out.
 
-Dependency injection is two things, and a library treats them apart. The pattern is required, as
-in every project: a class does not create its collaborators, it receives them through its
-constructor as interfaces, and a test builds it with fakes. The container, such as Inversify, is
-the library that does the wiring, and a library starts without it. One factory function, written
-by hand behind the library's facade, builds the objects and hands each what it needs. The project
-that imports your library calls that function and wires nothing.
+How its classes are written is the same as everywhere: a class receives its collaborators through
+its constructor, as interfaces, and does not create them, so a test can build it with fakes.
 
-Scaffold recommends the container once the wiring grows past what one function holds
-comfortably. The library then builds the container inside the factory and keeps it behind the
-facade, so the factory's signature does not change and the importing project never sees it. The
-dependency-injection ADR is in the project from the first day, on record for that day. A
-container in a library becomes a dependency of every project that imports it, which is why a
-library does not start with one.
+How it is wired follows the project, because wiring is decided once for the whole project. A
+project with an app wires with the container its profile's ADR names, such as Inversify, and a
+library in that project does the same. A project with no app, such as one that is a single
+library, starts with factories written by hand behind the facade: a function builds the objects
+and hands each what it needs. Such a project may move to the container when its wiring grows past
+what one function holds comfortably. The container then stays behind the facade, and everything
+in the project follows.
 
-A service or a command-line tool is not this case: it keeps its profile whole, container
-included.
+A service or a command-line tool is not this case: it keeps its profile whole.
 
 ### A language scaffold has no rules for
 
