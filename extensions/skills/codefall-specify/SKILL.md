@@ -1,7 +1,7 @@
 ---
 name: codefall-specify
 description: Turn a feature idea into a specification another session can implement — interview for what the user will observe, push back on vague answers, draw the mockup while the questions are still open, audit what already exists, have a subagent review the draft as an engineer, then write requirements with EARS acceptance criteria into a spec document in the repository, mirrored to the issue tracker.
-argument-hint: "[what you want to build]"
+argument-hint: "[VISION-NNN, or what you want to build]"
 allowed-tools:
   - Read
   - Glob
@@ -33,6 +33,7 @@ own `.codefall/`.
 
 Read each at the step named; none is loaded up front.
 
+- `reference/starting-point.md` — the argument, a vision's unwritten specs, amending it. Step 2.
 - `reference/interview.md` — when to suggest an answer, vague answers, design concerns to flag,
   the mockup as an interview instrument, the lookup offer, cohesion and splitting. Steps 5 and 7.
 - `reference/audit.md` — the surfaces to audit and what to ask about each. Step 6.
@@ -157,26 +158,21 @@ Then read the checkout lines. `behind` above `0` or `refresh=stale` means the en
 match `main`: say so and run `/codefall-refresh` before continuing; `refresh=undeclared` names
 `/codefall-equip` instead. **Never run the other remedies.** They are the user's.
 
-### 2. Ask what they want to build
+### 2. Settle what they want to build
 
-One open question:
+Read `reference/starting-point.md`, then start from the argument. **A vision's identifier**: read
+that vision, say you are working from it, and skip the opening question. **A description** answers
+that question. **Nothing**: read the live visions in `docs/visions/` first.
 
-> "What would you like to build? A sentence or two is enough to start."
+**When the vision lists proposed specs**, show those with no spec document yet, in its order, and
+let the user pick one. **With no vision to work from, or none of its specs left to write**, ask:
 
-**Then look for a vision.** If `docs/visions/` exists, read the live visions there — not
-`archive/` — and offer the relevant one as context:
+> "What would you like to build? A sentence or two is enough, or I can make a suggestion."
 
-> VISION-002 covers the auditing rework and looks like the frame for this. Want me to work from it?
-
-A vision is **never required**; it carries the *why* for the Context section, not acceptance
-criteria: its **Proposed shape** is a rough direction, and step 5 still interviews
-for everything. Do not lift criteria out of it or treat its **Open questions** as settled.
-
-Do not change the vision's `Status`; work starting is `codefall-implement`'s to record. A `Draft`
-or `Ready` vision the interview shows wrong is amended on this run's branch, shown at step 11 and
-committed at step 14; a change bigger than text runs `codefall-envision` here, on this branch, under
-the step 11 confirmation. An `Active` vision is frozen; say so.
-`../../../.codefall/shared/workflow.md` has the rule.
+A vision is **never required**; it carries the *why*, and step 5 still interviews for everything.
+Do not lift criteria out of it or treat its **Open questions** as settled. Never change its
+`Status`; one the interview shows wrong is amended as the reference and
+`../../../.codefall/shared/workflow.md` say.
 
 ### 3. Check whether it already exists
 

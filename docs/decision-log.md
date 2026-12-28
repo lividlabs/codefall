@@ -2601,6 +2601,20 @@ Decided at scaffold, 2026-08-16.
   without a proposed answer, because it writes to the session and not to the person. Tested: the
   skill-health and workflow-sync scripts. Not tested: an interview run on the new wording, so
   whether the skill now suggests an answer too often is not known.
+- **Specify starts from a vision when it is given one, 2026-12-27 (#217).** `envision` and
+  `scaffold` both end by naming `/codefall-specify VISION-NNN`, and `specify` had no instruction for
+  that argument. In a project whose vision listed six specs in order, it asked "What would you like
+  to build?" and the person had to point at the list. Decided by the project's owner: `specify`
+  reads the vision it is given, says so, and skips the opening question. When the vision lists
+  proposed specs, it shows the ones with no document under `docs/specs/`, in the vision's order, and
+  the person picks one. With no vision to work from, it keeps the open question and adds that a
+  suggestion is available. A description given as the argument is the answer to that question. The
+  interview is unchanged, because a vision carries the why and not the acceptance criteria. Decided
+  while building: a named vision that lists no specs is itself the answer when it describes one
+  feature, and when it describes several the skill asks which part to specify first. Seen and not
+  taken: a **Proposed specs** section in the vision template, which has none, so the skill reads the
+  list under whatever heading the vision gives it. Tested: the skill-health and workflow-sync
+  scripts. Not tested: a run of `specify` on a vision, with or without a list.
 
 ## Open
 
