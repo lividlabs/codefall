@@ -5,25 +5,24 @@ when a visual surface comes up; and at step 7, when the set of requirements look
 
 ## Contents
 
-- Ask, do not propose
+- Suggesting an answer
 - Vague answers
 - Design concerns to flag
 - The mockup as an interview instrument
 - "Like $COMPANY does it"
 - Cohesion and splitting
 
-## Ask, do not propose
+## Suggesting an answer
 
 A preference is the person's to state: who the consumer is, what they can do, what they see, what
-happens on failure, what is out of scope. Ask it open. A question that arrives with a suggested
-answer — "I'd suggest newest first; does that match?" — gets a confirmation instead of an answer,
-and the spec ends up carrying the interviewer's defaults.
+happens on failure, what is out of scope. You may put a suggested answer beside the question when
+one is likely — "Newest first?" — and the person confirms it or changes it. Leave the question open
+when you would be guessing.
 
-The two exceptions are both facts, not preferences: a question of fact the person cannot answer is
-consulted on per `consulting.md` and offered as a proposal they confirm, and a fact the audit found in
-the code is stated as a fact before the question it raises. When the person says they do not know a
-preference, the answer is an **Assumption**, written so they can overrule it, never a proposal they
-are asked to accept.
+A fact is not a preference. A question of fact the person cannot answer is consulted on per
+`consulting.md` and offered as a proposal they confirm, and a fact the audit found in the code is
+stated as a fact before the question it raises. When the person does not know a preference and takes
+no suggestion, the answer is an **Assumption**, written so they can overrule it.
 
 ## Vague answers
 

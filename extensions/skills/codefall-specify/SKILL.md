@@ -33,7 +33,7 @@ own `.codefall/`.
 
 Read each at the step named; none is loaded up front.
 
-- `reference/interview.md` — asking rather than proposing, vague answers, design concerns to flag,
+- `reference/interview.md` — when to suggest an answer, vague answers, design concerns to flag,
   the mockup as an interview instrument, the lookup offer, cohesion and splitting. Steps 5 and 7.
 - `reference/audit.md` — the surfaces to audit and what to ask about each. Step 6.
 - `reference/engineering-review.md` — the subagent that reads the draft as an engineer: what it
@@ -204,8 +204,8 @@ If existing work covers it, **stop**.
 Read `reference/interview.md`.
 
 **Style.** One or two questions at a time, never a wall. Start broad and narrow. Use the user's own
-vocabulary. **Ask; do not propose.** A question that arrives with a suggested answer gets a
-confirmation instead of an answer. A proposal is for a question of fact only.
+vocabulary. **You may suggest an answer beside a question**, and the user confirms or changes it.
+Suggest one when an answer is likely; leave the question open when you would be guessing.
 
 **Cover what is still unclear** — skip anything the description already settled:
 
@@ -240,8 +240,8 @@ which ones are thin and ask. **Insist for at most two rounds.** If the user over
 and record every unresolved item under **Open questions** — never quietly dropped.
 
 **A question of fact the user cannot answer is consulted on once**, per `reference/consulting.md`,
-and the answer offered as a proposal they confirm. Never a preference. "Like $COMPANY does it" is
-looked up once on offer.
+and the answer offered as a proposal they confirm. Never consult on a preference. "Like $COMPANY
+does it" is looked up once on offer.
 
 ### 6. Audit what already exists
 
@@ -380,8 +380,7 @@ Every one is the user's decision: report the state and offer. Each lands per
 - **The code raises questions and never answers them**; what should happen is the user's.
 - **Surfaces are named as the user sees them**, under every persona; a file, component, or route
   is named beside that only where the user must open it, never instead.
-- **A preference is asked, never proposed.** A proposal is for a question of fact, and the user
-  confirms it.
+- **A suggested answer is the user's to confirm or change**, and is written only once they have.
 - **Mockups are keyed by surface**, not by spec.
 - **A mockup a requirement needs is made in this run**, through `codefall-mock-up`, during the
   interview when the surface comes up there; never drawn here, never left for the person to start.

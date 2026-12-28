@@ -49,8 +49,13 @@ concerns to flag, which had been cut to one example; UI preferences as a topic i
 and the mockup drawn during the interview and iterated with the person, each pass asking a design
 question, which is where most of the missing questions had been. The eval transcript also showed
 the interviewer leading with a suggested answer on five questions out of six, which a scripted
-product manager accepts and a real one experiences as being asked to agree; the rule that a
+product manager accepts and a real one experiences as being asked to agree; a rule that a
 preference is asked and never proposed came from that.
+
+That rule was removed on 2026-12-27 (#301). It cost the person a written answer where a yes would
+have done: "newest first?" had to be asked as an open question. The skill may now put a suggested
+answer beside a question, and the person confirms it or changes it. An interview made of leading
+questions is still a fault, so the skill leaves a question open when it would be guessing.
 
 Not taken, on purpose: the schema-placement check and the build-boundary splitting rule, which
 decide where data lives and how tickets are cut and so belong to `codefall-plan`; a priority
