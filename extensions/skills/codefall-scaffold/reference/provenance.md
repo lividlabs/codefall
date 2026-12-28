@@ -52,8 +52,19 @@ the interview*, and *edited since*; only the first is safe for a later tool to u
 
 **Never invent a hash.** Compute it with `shasum -a 256 <file>` after the file is written.
 
-## The decision log line
+## The decision log lines
 
 `docs/decision-log.md` opens `Locked` with one line — "scaffolded with codefall `<version>` on
 `<date>`" — so provenance is visible to someone reading docs. `scaffold.json` stays authoritative;
 that line is for humans.
+
+After a run without a vision, `Open` gets one more entry, which holds the person's description:
+
+```markdown
+- Scaffolded without a vision on 2026-08-18. Surfaces taken from this description: "a todo app my
+  family can share, in React, with a Go API"
+```
+
+Quote what they typed, whole and unedited, however long it is. When they described the project
+before being asked, quote that. `codefall-specify` offers this description as the start of the
+project's first spec, so a summary would lose what the person said. Do not ask for more to fill it.

@@ -30,12 +30,18 @@ What you type after the command decides the first question:
 | --- | --- |
 | A description of the feature | Takes it as the answer to "What would you like to build?" and does not ask again |
 | A vision's identifier, `VISION-001` | Reads the vision, says it is working from it, and does not ask what you want to build when the vision answers that |
-| Nothing | Looks for a vision that lists specs nobody has written, and asks what you would like to build when there is none |
+| Nothing | Looks for a vision that lists specs nobody has written. When there is none, asks what you would like to build, or, in a project with no spec yet, offers what you told `/codefall-scaffold` |
 
 When the vision lists the specs it expects, the skill compares that list with `docs/specs/` and
 shows you the ones nobody has written yet, in the vision's order. You pick one, or name something
 else. When the vision describes several features without listing specs, the skill asks which one to
 specify first.
+
+When you run the skill with nothing after it and the project has no spec yet, the skill reads
+`docs/decision-log.md`, where `/codefall-scaffold` writes the description you gave it when there was
+no vision and any product detail you mentioned. It shows you both and asks whether to start from
+them. You confirm, correct them, or name something else. Once the project has a spec, the skill no
+longer offers them.
 
 Whenever the skill asks what you would like to build, you can ask it for a suggestion instead. The
 interview runs in full however you start, because a vision says why the work matters and not what

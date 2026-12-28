@@ -11,6 +11,14 @@ answered before the session starts, so there are fewer of them and the answers a
 can still decline; the override is recorded in the decision log because it is a decision made
 without enough information, which is exactly what `Open` is for.
 
+Since 2026-12-27 (#300) that entry quotes the person's description. `scaffold` had used the sentence
+to match a profile and dropped it, so `codefall-specify`, usually run in a new session, asked for it
+again. The quotation sits in `Open` because the entry there already says what the surfaces were
+taken from, and one entry now holds both the fact and the source. It is not in the Parking lot,
+which holds detail `scaffold` heard and did not act on; it did act on the description. It is not in
+`scaffold.json`, which is for tools that compare files. Writing it down gives `scaffold` no new
+question and no new decision.
+
 ## One layout for every project
 
 Step 1 once judged a project's shape, one cohesive domain or several separable

@@ -37,7 +37,8 @@ Read each when its step says to; none is loaded up front.
   `../../../.codefall/shared/consult-prompt.md`, `../../../.codefall/shared/consult.schema.json`.
 - `reference/unsupported.md` — a surface with no supported profile. Read at step 1 when one does
   not match. Names `../../../.codefall/shared/workflow.md`.
-- `reference/provenance.md` — the shape and fields of `.codefall/scaffold.json`. Read at step 4.
+- `reference/provenance.md` — the shape and fields of `.codefall/scaffold.json`, and the lines the
+  decision log gets. Read at step 4.
 - `reference/depth.md` — what each depth answer emits, and the boundary-enforcement obligation.
   Read at step 5.
 - `templates/adrs/` and `templates/surfaces/<name>/` — the ADRs, profile, and `AGENTS.md.skeleton`
@@ -116,12 +117,13 @@ it for the surfaces and nothing else: product detail read here goes in the decis
 > minutes, and without one I end up picking architecture defaults from a one-sentence description,
 > which is where scaffolds go wrong. Want to run `/envision` first?
 
-On yes, **stop scaffolding** and hand off. On no, continue, and record the override in
-`docs/decision-log.md` under `Open` at step 4.
+On yes, **stop scaffolding** and hand off. On no, continue, and record the override, with their
+description, in `docs/decision-log.md` under `Open` at step 4.
 
 #### Describe
 
-Ask **one question**: what are you building, and what does it run on? A sentence or two.
+Ask **one question**: what are you building, and what does it run on? A sentence or two. Without a
+vision, keep the answer in their own words; step 4 writes it down for `codefall-specify`.
 
 That answer yields **the surfaces**, so each can be matched to a profile, and nothing else learned
 here changes what gets emitted. Every project takes package-by-component (ADR-BASE-02), with one
@@ -264,9 +266,9 @@ Branch first, per `../../../.codefall/shared/landing.md` — `scaffold/<project-
   every depth. Compute every hash with `shasum -a 256 <file>` after the file is written; never
   invent one.
 - `docs/decision-log.md` — `Locked` / `Open` / `Parking lot`. Open `Locked` with the scaffold line.
-  Seed `Open` with anything the interview surfaced but did not settle, and with a scaffold run
-  without a vision: "scaffolded without a vision on `<date>`; surfaces taken from a one-sentence
-  description." Seed `Parking lot` with the product detail step 1 heard but did not act on.
+  Seed `Open` with anything the interview surfaced but did not settle, and, after a run without a
+  vision, with the person's description, quoted as `reference/provenance.md` shows. Seed
+  `Parking lot` with the product detail step 1 heard but did not act on.
 - A scoped `AGENTS.md` per app/package, from the profile's skeleton: fill the name and the one-line
   description, fix the ADR links to the right relative path, delete the `<frontend only>` blocks on
   backend surfaces, delete the `<never-splittable>` block and its ADR-BASE-03 link on a surface that
@@ -312,7 +314,8 @@ that every ADR cross-link and every `AGENTS.md` link resolves.
 - What the user still owes the project — always including boundary enforcement if it is not wired,
   and `codefall-equip` after a docs-only run.
 - **Last, what the user does next**: merge the pull request, and nothing after it. What is owed is
-  said above; `/codefall-specify VISION-NNN` is what follows once it is merged, not a second step.
+  said above; `/codefall-specify VISION-NNN`, or `/codefall-specify` alone after a run without a
+  vision, is what follows once it is merged, not a second step.
 
 ## Rules
 

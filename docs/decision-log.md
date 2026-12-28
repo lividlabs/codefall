@@ -2615,6 +2615,21 @@ Decided at scaffold, 2026-08-16.
   taken: a **Proposed specs** section in the vision template, which has none, so the skill reads the
   list under whatever heading the vision gives it. Tested: the skill-health and workflow-sync
   scripts. Not tested: a run of `specify` on a vision, with or without a list.
+- **Scaffold writes the person's description down, and specify offers it for the first spec,
+  2026-12-27 (#300).** Without a vision, `scaffold` asked what the person was building, matched a
+  profile from the answer, and dropped the sentence. `specify` then asked for it again, and no verb
+  read the Parking lot. Decided by the project's owner: `scaffold` writes the description into the
+  project's `docs/decision-log.md`, and while the project has no spec, `specify` offers it and the
+  Parking lot as the start, for the person to confirm or correct. In every other run `specify` opens
+  as before. `scaffold` asks and decides nothing new. Decided while building: the description is
+  quoted whole in the `Open` entry that records the missing vision, because that entry already said
+  the surfaces came from a description. A vision or a description given as the argument, or a vision
+  that lists unwritten specs, comes before what `scaffold` wrote, and an archived spec counts as a
+  spec. Seen and not taken: the Parking lot as the place, which holds what `scaffold` heard and did
+  not act on, and `.codefall/scaffold.json`, which people do not read. A project scaffolded earlier
+  has no quotation, so `specify` offers its Parking lot alone. Tested: the skill-health and
+  workflow-sync scripts and the Go tests. Not tested: a run of `scaffold` without a vision followed
+  by a run of `specify`.
 
 ## Open
 

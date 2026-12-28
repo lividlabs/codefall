@@ -78,6 +78,12 @@ The interview did not get shorter. A vision says why the work matters and carrie
 criteria, so the picked entry counts as a one-sentence description and no more. The detail is in
 `reference/starting-point.md` because `SKILL.md` was at its length guideline.
 
+A project scaffolded without a vision has no such list, and the person had already told `scaffold`
+what they were building. Since 2026-12-27 (#300) `scaffold` quotes that description in the decision
+log, and `specify` offers it, with the Parking lot, instead of the opening question. It does so only
+until the project has a spec. After that the description is old and most runs are for something else,
+so offering it again would make the person turn it down every time.
+
 ## The engineering review is a step, and the engineer is a subagent
 
 The schema-placement question, and the others an engineer asks when a product manager runs a draft
