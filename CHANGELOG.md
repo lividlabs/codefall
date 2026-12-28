@@ -6,6 +6,27 @@ below were written by hand, before that was wired up.
 Tags are bare version numbers (`0.1.2`), not `v`-prefixed, so they match the `ref` the marketplace
 pins. A `v0.1.1` tag also exists from before that convention was settled.
 
+## [0.44.0](https://github.com/lividlabs/codefall/compare/v0.43.0...v0.44.0) (2026-12-28)
+
+
+### Features
+
+* **cli:** ask which remote a project uses, and require gh only for GitHub ([#317](https://github.com/lividlabs/codefall/issues/317)) ([e45c912](https://github.com/lividlabs/codefall/commit/e45c9123cd45a316e90e5827279c52a31764bb16))
+* **scaffold,plan:** set the test harness up without a separate equip run ([#316](https://github.com/lividlabs/codefall/issues/316)) ([54b3c06](https://github.com/lividlabs/codefall/commit/54b3c0617bd215ac4082d5bc84e8642f0710d119))
+* **scaffold,specify:** carry the person's description to the first spec ([#312](https://github.com/lividlabs/codefall/issues/312)) ([b538221](https://github.com/lividlabs/codefall/commit/b538221c3efbba31e1673f38ca6d47a4f40f4838))
+* **scaffold:** offer an SPA alone, and give each profile its .gitignore entries ([#298](https://github.com/lividlabs/codefall/issues/298)) ([e9976a1](https://github.com/lividlabs/codefall/commit/e9976a1dcc12541cb8c02de880346ad8300218ae))
+* **scaffold:** state the wiring rule in the dependency-injection ADRs ([#320](https://github.com/lividlabs/codefall/issues/320)) ([8ec9a4a](https://github.com/lividlabs/codefall/commit/8ec9a4a5595519ca66874b3c86ed7231ca877f77))
+* **scaffold:** take the depth default from what the directory holds ([#315](https://github.com/lividlabs/codefall/issues/315)) ([b3dbdb9](https://github.com/lividlabs/codefall/commit/b3dbdb90b4f5b3342cd31025985535b656194e36))
+* **scaffold:** use a language's rules on any library ([#318](https://github.com/lividlabs/codefall/issues/318)) ([cdd7c98](https://github.com/lividlabs/codefall/commit/cdd7c9809aed311230121405b4da4276732bd926))
+* **specify:** confirm the spec once, on the document ([#313](https://github.com/lividlabs/codefall/issues/313)) ([99a209f](https://github.com/lividlabs/codefall/commit/99a209fa3eab4e3a45a022d918740e5f8a366f4c))
+* **specify:** let the interview suggest an answer beside a question ([#310](https://github.com/lividlabs/codefall/issues/310)) ([e0aa31e](https://github.com/lividlabs/codefall/commit/e0aa31e81af6b7e99a23fe2ea16f1b6584958f57))
+* **specify:** start from the vision it is given and list its unwritten specs ([#311](https://github.com/lividlabs/codefall/issues/311)) ([ba88d16](https://github.com/lividlabs/codefall/commit/ba88d163399b2ccb5201f502790173525a7710dc))
+
+
+### Bug Fixes
+
+* **scaffold:** use the directory init set up instead of asking for one ([#314](https://github.com/lividlabs/codefall/issues/314)) ([49c3268](https://github.com/lividlabs/codefall/commit/49c326876aa54b2c9baeed1d75dd591d339f09aa))
+
 ## [0.43.0](https://github.com/lividlabs/codefall/compare/v0.42.0...v0.43.0) (2026-12-21)
 
 
