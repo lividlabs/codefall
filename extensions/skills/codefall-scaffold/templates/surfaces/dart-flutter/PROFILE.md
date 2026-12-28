@@ -147,8 +147,9 @@ forbidden package the project depends on, so the rules for `package:flutter`, `f
 library file under `lib/` that exports from the component facades.
 
 **Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
-a surface that is itself a library is wired with `get_it` and `injectable` like the rest of the
-project, as ADR-DART-01 says. In a project with no app, it starts with factories written by hand:
+a library or a plugin is wired with `get_it` and `injectable` like the rest of the project, as
+ADR-DART-01 says. A project with no app, which a plugin's is too, starts with factories written
+by hand:
 
 - **The factory.** Each component has one top-level factory function under its
   `src/infrastructure/`, where ADR-BASE-01 lists DI wiring. ADR-DART-03's rules let

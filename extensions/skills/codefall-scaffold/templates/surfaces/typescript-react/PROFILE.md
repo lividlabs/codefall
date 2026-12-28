@@ -188,8 +188,8 @@ frontend boundary. They have nothing to act on without React, and the ADR is emi
 a backend.
 
 **Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app, a
-surface that is itself a library is wired with Inversify like the rest of the project, as
-ADR-TS-01 says. In a project with no app, it starts with factories written by hand:
+library or a plugin is wired with Inversify like the rest of the project, as ADR-TS-01 says. A
+project with no app, which a plugin's is too, starts with factories written by hand:
 
 - **The factory.** Each component has one factory function in its `infrastructure/`, where
   ADR-BASE-01 lists DI wiring. It builds the component's objects and passes each what it needs
@@ -200,7 +200,8 @@ ADR-TS-01 says. In a project with no app, it starts with factories written by ha
 - **The facade.** The component's `index.ts` exports the factory and the types its callers name,
   and no concrete class. `src/index.ts` is the package's entry and exports from the component
   facades. With more than one component, the entry holds the function that calls each
-  component's factory and passes one's result to another that needs it.
+  component's factory and passes one's result to another that needs it. In a plugin the entry is
+  the file its host loads.
 - **Tests.** A use case's test builds it with a fake through its constructor.
 - **At the start** the project has ADR-TS-01 in `docs/adrs/` and none of what that ADR installs:
   no Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no

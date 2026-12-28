@@ -177,8 +177,8 @@ ADR is for.
 root, as *Layout* says, each with its nested `internal/`.
 
 **Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
-a surface that is itself a library is wired with `samber/do` like the rest of the project, as
-ADR-GO-01 says. In a project with no app, it starts with factories written by hand:
+a library or a plugin is wired with `samber/do` like the rest of the project, as ADR-GO-01 says.
+A project with no app, which a plugin's is too, starts with factories written by hand:
 
 - **The factory.** Each component has one exported constructor function in its root package,
   which is its facade. ADR-GO-01 names that package as the place that imports both

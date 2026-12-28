@@ -24,6 +24,7 @@ Dart surface has been run on it.
 - [Where the library's files sit](#where-the-librarys-files-sit)
 - [Show how it fits, and confirm](#show-how-it-fits-and-confirm)
 - [A surface that is itself a library](#a-surface-that-is-itself-a-library)
+- [Wiring follows the project](#wiring-follows-the-project)
 - [What gets written](#what-gets-written)
 - [Verify](#verify)
 
@@ -94,9 +95,10 @@ each kind of file:
 
 - **A file the library requires at a fixed path stays at that path.** A manifest holds settings
   and no logic.
-- **The file the library loads is the composition root, or re-exports it.** It binds
-  implementations and passes each call from the library to a component through its facade. Where
-  the library lets a manifest name the file, name the composition root.
+- **The file the library loads is the project's entry.** It calls what wires the project, per
+  [Wiring follows the project](#wiring-follows-the-project), and passes each call from the
+  library to a component through its facade. It holds no logic. Where the library lets a manifest
+  name the file, name the entry.
 - **A function the library calls is delivery.** It is a handler in the `presentation/` ring of the
   component that owns the capability. It turns the library's arguments into a use-case call and
   holds no logic. The library's types never reach `application/` or `domain/`.
@@ -136,35 +138,42 @@ imports it. Use the profile's language rules, with every language ADR. A program
 entry point starts is not this case, whatever it reaches: a service and a command-line tool take
 their profile whole.
 
+Boundary enforcement loses nothing. The profile's configuration is written as its ADR gives it,
+with all five rules.
+
+Say what the surface starts with when you confirm the match, in a line. It needs no question of
+its own. How it is wired is in the next section.
+
+## Wiring follows the project
+
+This holds for every surface that comes to this file.
+
 **How classes are written is the same everywhere.** A class receives its collaborators through
 its constructor, typed as interfaces, and does not create them. A plain value is the exception: a
 class may create a date, an amount, or an error itself.
 
 **Wiring is decided once for the whole project, and everything in the project follows it.** What
-decides it is whether the project has an app. A project has an app when something starts one of
-its surfaces: its own entry point, a browser or a device, or a host that loads it.
+decides it is whether the project has an app. A project has an app when one of its surfaces is a
+program that starts by its own entry point, such as a service, an API, a worker, a daemon, or a
+command-line tool, or is a front end that a browser or a device renders. An app on a framework
+that owns the entry point, such as Next.js, is still an app. A project whose code a host program
+loads has no app: a plugin, an extension, a theme, or a module for that host is a library.
 
 - **A project with an app wires with the container, as its profile's dependency-injection ADR
   says.** The *container* is the library that ADR names for the wiring. Nothing an app gets
-  changes. A surface that is itself a library does what its project does, so in such a project
-  it is wired with the container like the rest.
+  changes. A library or a plugin does what its project does, so in such a project it is wired
+  with the container like the rest.
 - **A project with no app starts with factories written by hand, behind the facade.** A factory
   is a function that builds the objects and passes each what it needs through its constructor,
   so every `new` of a collaborator gathers there. The project may move to the container its
   profile's ADR names when its wiring grows past what one function holds comfortably. No number
   marks that point. The container is then built inside and kept behind the facade, and
   everything in the project follows. A library that is the whole project is this case with one
-  member.
+  member, and so is a plugin: the file its host loads calls the project's factories.
 
 The profile's dependency-injection ADR is emitted either way. Each `PROFILE.md` says where a
 factory sits so that the boundary configuration passes, what the facade exports, and how the
 `AGENTS.md` section reads in a project with no app.
-
-Boundary enforcement loses nothing. The profile's configuration is written as its ADR gives it,
-with all five rules.
-
-Say what the surface starts with when you confirm the match, in a line. It needs no question of
-its own.
 
 ## What gets written
 

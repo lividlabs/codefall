@@ -144,8 +144,8 @@ it calls looked up.
 | Who starts it | The kinds of surface | The case |
 | --- | --- | --- |
 | The project's own entry point | A service, an API, a worker, a daemon, a command-line tool | The first, in Go and in TypeScript, whose profiles cover these kinds. A server that answers requests is a service, whatever the library it uses calls itself |
-| A browser or a device, which renders it | A front end, a mobile or desktop app | The first when the catalog names the library that renders it: React, or Flutter. The second when it names none: Vue, Svelte |
-| A host program, which loads the project's code | A plugin, an extension, a theme, or a module for that host; an app on a framework that owns the entry point and loads the project's files by its own layout | The second when the profile has no notes for the host. The first when it has, as for Next.js |
+| A browser or a device, which renders it | A front end, a mobile or desktop app, whether or not a framework such as Next.js or Remix owns its entry point | The first when the catalog names the library that renders it: React, or Flutter. The second when it names none: Vue, Svelte |
+| A host program, which loads the project's code | A plugin, an extension, a theme, or a module for that host | The second. It is a library that its host loads, and no profile has notes for such a host |
 | Nothing | A library that other code imports | The third |
 
 **A service, a worker, or a command-line tool in a profile's language is never looked up for a
