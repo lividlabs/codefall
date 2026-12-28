@@ -31,8 +31,20 @@ directory.
 ## The recap is substantive on purpose
 
 A recap line that collapses to a fragment or a dash means that topic was not interviewed. The recap
-checks the interviewer's work as much as the user's, which is why every line must be at least a
-sentence before the skill advances.
+checks the interviewer's work, which is why every line must be at least a sentence before the skill
+advances.
+
+## The document is confirmed, and the recap is not
+
+Until 2026-12-27 (#306) the recap ended with "Does that match what you have in mind?", and the skill
+waited for a yes. Step 11 then showed the whole document and waited for a second yes to the same
+content. A person finds it easier to open a document, read it, and comment on changes than to
+confirm a recap in the conversation, so the document is now the one confirmation.
+
+The recap stayed because it is how the skill finds a topic it did not interview. The skill prints it
+and drafts the criteria without waiting, and the person can still correct a line by replying. The
+cost is an engineering review spent on a recap the person would have corrected. The recap's lines are
+in `reference/interview.md` because `SKILL.md` was at its length guideline.
 
 ## Silent omission is not a deletion
 

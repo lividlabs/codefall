@@ -1,7 +1,8 @@
 # The interview's harder moments
 
 Read at step 5, before the first question, when an answer is vague or names another product, and
-when a visual surface comes up; and at step 7, when the set of requirements looks like two specs.
+when a visual surface comes up; at step 7, when the set of requirements looks like two specs; and at
+step 9, for the recap.
 
 ## Contents
 
@@ -11,6 +12,7 @@ when a visual surface comes up; and at step 7, when the set of requirements look
 - The mockup as an interview instrument
 - "Like $COMPANY does it"
 - Cohesion and splitting
+- The recap
 
 ## Suggesting an answer
 
@@ -97,3 +99,22 @@ that share nothing but the session they were written in are two specs.
   rather than writing a thin document in passing.
 - Record the concern in the spec **only** when the user did not engage with it, phrased as an
   observation for `codefall-plan` to weigh. If they considered it and disagreed, nothing goes in.
+
+## The recap
+
+Printed at step 9, with every line at least a sentence:
+
+> Here is what I have. I am drafting the spec from it, and you will review the document itself.
+>
+> **Consumer**: …
+> **Requirements I would write**: …
+> **What starts each one**: …
+> **What they observe**: …
+> **Failure behavior**: …
+> **Boundary conditions being left alone**: …
+> **Already exists and must keep working**: …
+> **UI direction and mockup path**: …
+> **Concerns I flagged, your call**: …
+> **Assuming without asking**: …
+> **Out of scope**: …
+> **Unresolved**: …

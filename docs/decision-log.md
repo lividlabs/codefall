@@ -2630,6 +2630,21 @@ Decided at scaffold, 2026-08-16.
   has no quotation, so `specify` offers its Parking lot alone. Tested: the skill-health and
   workflow-sync scripts and the Go tests. Not tested: a run of `scaffold` without a vision followed
   by a run of `specify`.
+- **Specify confirms the spec once, on the document, 2026-12-27 (#306).** Step 9 printed a recap of
+  twelve lines and waited for a yes, and step 11 showed the whole document and waited for another
+  yes to the same content. Decided by the project's owner: the review is of the document itself,
+  because a person finds it easier to open a document, read it, and comment on changes than to
+  confirm a recap in the conversation. The recap is printed and is no longer a question. `specify`
+  still asks about a line the interview left thin, and a person can still correct a line by
+  replying. The cost is an engineering review spent on a recap the person would have corrected.
+  Decided while building: a correction goes into the draft whenever it arrives, and the engineering
+  review still runs once. Seen and not taken: removing the recap, which is how the skill finds a
+  topic it did not interview. Left for later: committing the first draft before the person reads it
+  and their changes second, so that the difference can improve the skill. `decisions.md` does not
+  allow that today, because it says a document an interview produces is shown before its first
+  write. The simulated person in `evals/twisted-todo` no longer confirms the recap. Tested: the
+  skill-health and workflow-sync scripts and the Go tests. Not tested: a run of `specify` on the new
+  wording, and the eval.
 
 ## Open
 

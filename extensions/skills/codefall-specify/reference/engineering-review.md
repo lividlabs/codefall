@@ -1,6 +1,6 @@
 # The engineering review
 
-Read at step 10, once the recap is confirmed and the criteria are drafted, before the document is
+Read at step 10, once the recap is printed and the criteria are drafted, before the document is
 composed. The only human in the run is the person who wants the feature; the engineer who would
 read their spec and ask questions is a subagent. This file is what the subagent gets, what it looks
 for, and what the session does with each thing it finds.
