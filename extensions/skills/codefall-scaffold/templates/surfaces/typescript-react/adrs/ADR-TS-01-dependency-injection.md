@@ -13,11 +13,27 @@ a container. For TypeScript, **Inversify** is the mature IoC container and handl
 
 ## Decision
 
+### Wiring follows the project
+
+- **How classes are written is the same everywhere.** A class receives its collaborators through
+  its constructor, typed as interfaces, and does not create them. A plain value, such as a date,
+  an amount, or an error, is the exception.
+- **Wiring is decided once for the whole project, and everything in the project follows it.** A
+  project has an app when it holds a program that starts by its own entry point, such as a
+  service, an API, a worker, a daemon, or a command-line tool, or a front end that a browser or a
+  device renders. An app on a framework that owns the entry point is still an app. A project
+  whose code a host program loads has no app: a plugin, an extension, a theme, or a module for
+  that host is a library.
+- **A project with an app wires with Inversify**, as the rest of this ADR says.
+- **A project with no app starts with factories written by hand, behind the facade.** It may
+  move to Inversify when its wiring grows past what one function holds comfortably, kept
+  behind the facade.
+
 ### Container
 
-- **Inversify** across all TypeScript packages. **One composition root per app**; library packages
-  export `ContainerModule`s the app's root loads. Concrete classes are named in each package's
-  `ContainerModule`; the app's root only loads modules.
+- In a project with an app, **Inversify** across all TypeScript packages. **One composition root
+  per app**; library packages export `ContainerModule`s the app's root loads. Concrete classes
+  are named in each package's `ContainerModule`; the app's root only loads modules.
 - On the **Next.js topology** the root is a module, not an entry point, because every route handler
   is its own entry. Build the container once at module load and cache it on `globalThis`, so dev
   hot-reload does not rebuild it per request:
@@ -60,7 +76,8 @@ a container. For TypeScript, **Inversify** is the mature IoC container and handl
 ### Tokens
 
 - DI tokens live in a **`types.ts`** exporting `TYPES = { X: Symbol.for("X") }` (Inversify's
-  convention). Tests **rebind** a token to a mock — the standard test seam.
+  convention). In a project with an app, tests **rebind** a token to a mock — the standard test
+  seam.
 
 ### Frontend boundary (important)
 

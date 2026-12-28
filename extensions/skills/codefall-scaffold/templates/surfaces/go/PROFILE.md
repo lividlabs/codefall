@@ -176,9 +176,8 @@ ADR is for.
 **A surface that is itself a library has no `cmd/<app>/main.go`.** Its components sit at the module
 root, as *Layout* says, each with its nested `internal/`.
 
-**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
-a library or a plugin is wired with `samber/do` like the rest of the project, as ADR-GO-01 says.
-A project with no app, which a plugin's is too, starts with factories written by hand:
+**Wiring follows the project, as ADR-GO-01 says.** A project with no app, which a plugin's is too,
+starts with factories written by hand. The ADR leaves where they sit to this profile:
 
 - **The factory.** Each component has one exported constructor function in its root package,
   which is its facade. ADR-GO-01 names that package as the place that imports both
@@ -192,10 +191,8 @@ A project with no app, which a plugin's is too, starts with factories written by
   do.
 - **At the start** the project has ADR-GO-01 in `docs/adrs/` and no `samber/do` in `go.mod`.
 
-When such a project starts using `samber/do`, the container ADR-GO-01 names, it is built inside
-and kept behind the facade.
-
-**In the skeleton**, a surface that is itself a library changes these lines:
+**In the skeleton**, a surface that is itself a library changes these lines, and a plugin in a
+project with no app changes the DI and Gotchas lines:
 
 | Section | Line | What happens to it |
 | --- | --- | --- |

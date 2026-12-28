@@ -23,12 +23,28 @@ Consequences section names how it is contained.
 
 ## Decision
 
+### Wiring follows the project
+
+- **How types are written is the same everywhere.** A type receives its collaborators through
+  its constructor, typed as interfaces, and does not create them. A plain value, such as a date,
+  an amount, or an error, is the exception.
+- **Wiring is decided once for the whole project, and everything in the project follows it.** A
+  project has an app when it holds a program that starts by its own entry point, such as a
+  service, an API, a worker, a daemon, or a command-line tool, or a front end that a browser or a
+  device renders. An app on a framework that owns the entry point is still an app. A project
+  whose code a host program loads has no app: a plugin, an extension, a theme, or a module for
+  that host is a library.
+- **A project with an app wires with `samber/do`**, as the rest of this ADR says.
+- **A project with no app starts with factories written by hand, behind the facade.** It may
+  move to `samber/do` when its wiring grows past what one function holds comfortably, kept
+  behind the facade.
+
 ### Container
 
-- **`samber/do` v2**, one **injector per app**, built in the composition root at `cmd/<app>/main.go`.
-  Concrete implementations are named only in the owning component's registration function — the
-  root cannot name them, because `internal/<component>/internal/*` is unimportable from `cmd/`.
-  The root assembles components by facade.
+- In a project with an app, **`samber/do` v2**, one **injector per app**, built in the composition
+  root at `cmd/<app>/main.go`. Concrete implementations are named only in the owning component's
+  registration function — the root cannot name them, because `internal/<component>/internal/*`
+  is unimportable from `cmd/`. The root assembles components by facade.
 - Components export a registration function that the root calls, `Register(injector do.Injector)`.
   A component registers its own services; it never reaches into another component's registrations.
 
