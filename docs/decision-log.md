@@ -2645,6 +2645,17 @@ Decided at scaffold, 2026-08-16.
   write. The simulated person in `evals/twisted-todo` no longer confirms the recap. Tested: the
   skill-health and workflow-sync scripts and the Go tests. Not tested: a run of `specify` on the new
   wording, and the eval.
+- **Scaffold uses the directory `init` set up, 2026-12-27 (#305).** `scaffold` asked where the
+  project goes in every run, so a person who ran `codefall project create` and opened a session in
+  the new directory was asked for a place they had already chosen. Decided by the project's owner: a
+  directory `codefall project init` set up is the target, and `scaffold` says so in one line and
+  asks nothing. In any other directory it asks, as before. A path given with the command wins in
+  both cases, and a directory that holds other files is still named before anything is written.
+  Decided while building: the sign that `init` ran is `.codefall/manifest.json` in the working
+  directory, because `init` writes it only when every step has succeeded. Seen and not taken:
+  `.codefall/project.json`, which a run that failed partway can leave behind. A project set up
+  before the manifest existed is still asked. Tested: the skill-health and workflow-sync scripts
+  and the Go tests. Not tested: a run of `scaffold` in either kind of directory.
 
 ## Open
 
