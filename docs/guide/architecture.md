@@ -276,7 +276,7 @@ single library or a single plugin, starts with factories written by hand behind 
 function builds the objects and hands each what it needs. In a plugin, the file its host loads
 calls those factories. Such a project may move to the container when its wiring grows past what
 one function holds comfortably. The container then stays behind the facade, and everything in
-the project follows.
+the project follows. Each profile's dependency-injection ADR states this rule.
 
 A service or a command-line tool is not this case: it keeps its profile whole.
 
