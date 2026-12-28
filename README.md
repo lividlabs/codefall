@@ -120,14 +120,16 @@ Codefall needs these tools on your `PATH`:
 - [Beads](https://github.com/gastownhall/beads), a task tracker that stores its data in your git
   repository. Codefall keeps its task graph there. The command is `bd`; on macOS, install it with
   `brew install beads`.
-- The [GitHub CLI](https://cli.github.com/), `gh`, logged in to github.com. Codefall opens pull
-  requests and issues with it, so your project needs a GitHub repository.
+- The [GitHub CLI](https://cli.github.com/), `gh`, logged in to github.com, when your project has a
+  GitHub remote. Codefall opens pull requests and issues with it.
 - At least one supported coding agent: Claude Code, Codex, OpenCode (version 2 or later), Antigravity,
   or Muse.
 
-`codefall project init` and `codefall project create` check for `git`, `bd`, and `gh` before they
-change anything. When a check fails, the command stops and prints the fix for each one, such as
-`gh auth login`.
+`codefall project init` and `codefall project create` ask which remote the project uses, GitHub or
+none. Before they change anything, they check for `git` and `bd`, and for `gh` when the answer is
+GitHub. When a check fails, the command stops and prints the fix for each one, such as
+`gh auth login`. The skills do not read the answer yet, and `/codefall-implement` opens a pull
+request for every task, so building with Codefall still needs a GitHub repository.
 
 ### Install script
 
@@ -173,10 +175,10 @@ In the repository, run:
 codefall project init
 ```
 
-`init` asks which coding agents the project uses, where its tests should live, and whether to copy
-specs and bug reports to GitHub Issues. It then installs
-the skills for each agent, saves Codefall's settings in `.codefall/project.json`, sets up Beads,
-and adds a Codefall section to `AGENTS.md`, the file coding agents read for project instructions.
+`init` asks which remote the project uses, which coding agents it uses, where its tests should live,
+and whether to copy specs and bug reports to GitHub Issues. It then installs the skills for each
+agent, saves Codefall's settings in `.codefall/project.json`, sets up Beads, and adds a Codefall
+section to `AGENTS.md`, the file coding agents read for project instructions.
 The settings are meant to be checked in, so everyone on the team works from the same ones.
 
 The skills work on your project's existing architecture. To adopt Codefall's architecture as well,

@@ -47,11 +47,13 @@ func Register(injector do.Injector) {
 // be the instance mounted on the group. Both are delivery types, not domain entities, so ADR-001 does
 // not apply to them.
 //
-// prerequisites is the check create runs before it asks or makes anything, which the composition
-// root takes from doctor's facade. create runs it before the directory exists, so initCommand is
-// built with a check that passes rather than one that asks git, bd, and gh a second time.
+// prerequisites is the check create runs before it makes anything, which the composition root takes
+// from doctor's facade. gitHub is whether the project has a GitHub remote, and so needs gh. create
+// runs it before the directory exists, so initCommand is built with a check that passes rather than
+// one that asks the same tools a second time.
 func Command(
-	injector do.Injector, initCommand *cobra.Command, prerequisites func(context.Context, io.Writer) error,
+	injector do.Injector, initCommand *cobra.Command,
+	prerequisites func(ctx context.Context, w io.Writer, gitHub bool) error,
 ) *cobra.Command {
 	return presentation.NewCreateCommand(
 		do.MustInvoke[presentation.CreateUseCase](injector), initCommand, prerequisites)

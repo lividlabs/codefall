@@ -2699,6 +2699,31 @@ Decided at scaffold, 2026-08-16.
   scripts and the Go tests. Not tested: a run of `scaffold` that sets a harness up, a plan with a
   harness task, or `implement` on one, in any harness. Tried with `bd` 1.4.2: finding a closed
   harness task by its title, an epic that waits on a single bead, and the refusal of a cycle.
+- **Init asks which remote a project uses, 2026-12-27 (#307).** `codefall project create` and
+  `codefall project init` refused to start without `gh`, a login, and its scopes, even for a project
+  that would never touch GitHub, because no setting said which remote a project uses. Decided by the
+  project's owner: `gh` is needed for pull requests if and only if the project has a GitHub remote,
+  and `init` asks. The answers are GitHub and None. With None both commands start without `gh`; `git`
+  and `bd` are required either way. This replaces the part of the 2026-11-12 entry that required `gh`
+  of every project. The answer is `remoteHost` in `.codefall/project.json`, `github` or `none`, and
+  absent means `github`, so an existing project changes nothing and `upgrade` has nothing to do. The
+  flag is `--remote-host`, because `create` already has a `--remote` that takes a URL. The change is
+  not breaking: a run with no terminal and no flag takes GitHub, as it did. Decided while building:
+  the question is a form of its own, before the rest of the survey, and `gh` is checked right after
+  it. When the command line settles the answer, all the tools are checked at once. `--remote`,
+  `--push`, `--tracker github`, `--issues-repo`, `--issues-project`, and `--review-post-to-pr` settle
+  it as GitHub, because the only other answer is that there is no remote. Each of them is refused
+  beside `--remote-host none`. `create` also refuses `--remote none` and `--remote github`, which git
+  would take as a path. None fixes the tracker as `beads` and leaves
+  out the question about posting a review to a pull request. `doctor` leaves its `gh` checks out when
+  the settings say `none`, and fails settings that pair `none` with the `github` tracker. Seen and not
+  taken: reading the host out of the `--remote` URL, because an SSH alias names GitHub under another
+  host; and a `codefall config` command for the field, because `config` changes neither the tracker,
+  the harnesses, nor the testing root. A remote on another host has no answer of its own and is
+  treated as GitHub, as before. What the skills do when the answer is None is #309. Tested: the Go
+  tests, and the built binary by hand with `gh` off the PATH, where None finished and GitHub was
+  refused before the directory existed. Not tested: a real `gh` login, and any skill in a project with
+  no remote.
 
 ## Open
 

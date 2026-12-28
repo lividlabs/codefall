@@ -12,7 +12,9 @@ Codefall keeps these settings in two files:
 | `.codefall/user.json` | you, the person at the keyboard | no |
 
 You can edit either file by hand, but the `codefall config` command does it for you and refuses a
-value the settings would not accept.
+value the settings would not accept. `init` records other answers in `project.json` that `config` does
+not change, such as `tracker` and `remoteHost`, which says which remote the project uses. Edit the
+file to change those.
 
 ## An example
 

@@ -31,8 +31,9 @@ var errCancelled = errors.New("doctor cancelled")
 // declared by their consumer.
 type DiagnoseUseCase interface {
 	Run(ctx context.Context, dir string) (domain.Report, error)
-	// Prerequisites runs the checks about the machine alone: git, bd, and gh with its login and scopes.
-	Prerequisites(ctx context.Context, dir string) (domain.Report, error)
+	// Prerequisites runs the checks about the machine alone: git and bd, and gh with its login and
+	// scopes when gitHub says the project has a GitHub remote.
+	Prerequisites(ctx context.Context, dir string, gitHub bool) (domain.Report, error)
 }
 
 // NewDoctorCommand builds `codefall doctor`.
@@ -42,7 +43,8 @@ func NewDoctorCommand(diagnose DiagnoseUseCase) *cobra.Command {
 		Short: "Check that this directory and your tools are ready for codefall",
 		Long: "Reports on .codefall/project.json and .codefall/user.json, whether codefall is installed for each harness it " +
 			"records and still installed for any it no longer names, whether the local start and " +
-			"update commands are declared and can be run, git, Beads, and gh. It never changes anything.",
+			"update commands are declared and can be run, git, Beads, and, unless the settings say the " +
+			"project uses no remote, gh. It never changes anything.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			// The working directory is the one piece of environment the command reads; the use case

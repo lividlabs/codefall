@@ -18,9 +18,10 @@ import (
 const headingLines = " DOCTOR SUMMARY \n\n"
 
 type fakeDiagnose struct {
-	report domain.Report
-	err    error
-	gotDir string
+	report    domain.Report
+	err       error
+	gotDir    string
+	gotGitHub bool
 }
 
 func (f *fakeDiagnose) Run(_ context.Context, dir string) (domain.Report, error) {
@@ -31,8 +32,8 @@ func (f *fakeDiagnose) Run(_ context.Context, dir string) (domain.Report, error)
 
 // Prerequisites answers with the same report and error: a test seeds what the checks it is about
 // would have found.
-func (f *fakeDiagnose) Prerequisites(_ context.Context, dir string) (domain.Report, error) {
-	f.gotDir = dir
+func (f *fakeDiagnose) Prerequisites(_ context.Context, dir string, gitHub bool) (domain.Report, error) {
+	f.gotDir, f.gotGitHub = dir, gitHub
 
 	return f.report, f.err
 }

@@ -13,7 +13,8 @@ installs, by `extensions/scripts/workflow-sync.sh --write`, and CI fails when th
 
 ## What `init` puts in place
 
-`codefall project init` (or `codefall project create` for a new directory) asks which harnesses the
+`codefall project init` (or `codefall project create` for a new directory) asks which remote the
+project uses, GitHub or none, and requires `gh` only for GitHub. It then asks which harnesses the
 project uses and installs for each:
 
 - the skills, into the harness's own skills directory (`.claude/skills/`, `.agents/skills/`), because

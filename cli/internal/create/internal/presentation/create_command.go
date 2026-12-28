@@ -22,6 +22,7 @@ import (
 
 	"github.com/lividlabs/codefall/cli/internal/create/internal/application"
 	"github.com/lividlabs/codefall/cli/internal/create/internal/domain"
+	"github.com/lividlabs/codefall/cli/internal/shared/settings"
 	"github.com/lividlabs/codefall/cli/internal/shared/ui"
 )
 
@@ -31,12 +32,12 @@ type CreateUseCase interface {
 	Push(ctx context.Context, dir string) (domain.StepResult, error)
 }
 
-// Prerequisites is the check create runs before it asks or makes anything: whether the tools init
-// and every verb after it reach for are on this machine and ready. It is doctor's, built by the
-// composition root and passed in. It writes the failing checks and their remedies to w itself and
-// returns an error counting them, nil when there are none, and context.Canceled for a run that was
-// stopped.
-type Prerequisites func(ctx context.Context, w io.Writer) error
+// Prerequisites is the check create runs before it makes anything: whether the tools init and every
+// verb after it reach for are on this machine and ready. gitHub is whether the project has a GitHub
+// remote: gh is one of those tools only when it does. It is doctor's, built by the composition root
+// and passed in. It writes the failing checks and their remedies to w itself and returns an error
+// counting them, nil when there are none, and context.Canceled for a run that was stopped.
+type Prerequisites func(ctx context.Context, w io.Writer, gitHub bool) error
 
 // errCancelled is what every place a run can be interrupted reports, returned as it is so Fang
 // renders that sentence and not a prefix in front of it.
@@ -50,8 +51,8 @@ var skippedInitFlags = []string{"location"}
 // composition root; create runs it in the new directory and takes its flags as its own, so a
 // scripted run answers init's questions on the same command line.
 //
-// prerequisites runs before the first question and before the directory exists, so a run it refuses
-// leaves nothing behind. initCommand is built without a check of its own for that reason.
+// prerequisites runs before the directory exists, so a run it refuses leaves nothing behind.
+// initCommand is built without a check of its own for that reason.
 func NewCreateCommand(
 	create CreateUseCase, initCommand *cobra.Command, prerequisites Prerequisites,
 ) *cobra.Command {
@@ -63,9 +64,9 @@ func NewCreateCommand(
 		Long: "Creates the directory, initializes a git repository, adds the remote when there is one, " +
 			"and commits a README.md and a stack-agnostic .gitignore. Then it runs codefall project init " +
 			"in the new directory, and offers to push to the remote. Every question is also a flag, " +
-			"including init's, so a scripted run passes them and is never prompted. Before it asks or " +
-			"makes anything, create runs doctor's checks on git, bd, and gh and refuses to start when " +
-			"one fails, listing each with its fix.",
+			"including init's, so a scripted run passes them and is never prompted. Before it makes " +
+			"anything, create runs doctor's checks on git and bd, and on gh for a project whose remote " +
+			"is on GitHub, and refuses to start when one fails, listing each with its fix.",
 		Args: oneDirectory,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runCreate(cmd, create, initCommand, prerequisites, flags, args[0])
@@ -93,6 +94,159 @@ func (f *createFlags) register(cmd *cobra.Command) {
 		"URL of the git remote to add as "+domain.RemoteName+" (optional)")
 	cmd.Flags().BoolVar(&f.push, "push", false,
 		"push to the remote once init has finished (needs a remote)")
+}
+
+// The flags of init's that say which remote the project uses, or that only make sense for a project
+// with one. Create names them because what the machine needs depends on the answer, and create checks
+// the machine, and refuses flags that contradict each other, before it makes the directory init runs
+// in.
+const (
+	remoteHostFlag    = "remote-host"
+	trackerFlag       = "tracker"
+	issuesRepoFlag    = "issues-repo"
+	issuesProjectFlag = "issues-project"
+	reviewPostFlag    = "review-post-to-pr"
+)
+
+// flagValue is the value of a flag create took from init, and empty when init has no such flag.
+func flagValue(cmd *cobra.Command, name string) string {
+	flag := cmd.Flags().Lookup(name)
+	if flag == nil {
+		return ""
+	}
+
+	return flag.Value.String()
+}
+
+// knownRemoteHost is which remote the project uses, when the command line settles it, and None when
+// a person has to be asked. --remote-host settles it. So does a flag that needs a remote, because the
+// only other answer is that there is none. A run with nobody to ask means GitHub, which was the only
+// remote there was before the flag existed.
+//
+// Flags that contradict each other are refused here, before the machine is checked and before
+// anything is made.
+func knownRemoteHost(cmd *cobra.Command, flags *createFlags) (mo.Option[string], error) {
+	remote := strings.TrimSpace(flags.remote)
+
+	// The two flags read alike, and git would take either word as the path of a repository.
+	if slices.Contains(settings.RemoteHosts(), remote) {
+		return mo.None[string](), fmt.Errorf(
+			"the --remote flag takes the URL of a git remote; to say which remote the project uses, pass --%s %s",
+			remoteHostFlag, remote)
+	}
+
+	if given := flagValue(cmd, remoteHostFlag); given != "" {
+		host, err := settings.ParseRemoteHost(given)
+		if err != nil {
+			return mo.None[string](), err
+		}
+
+		if host == settings.RemoteHostNone {
+			if flag, contradicts := needsRemote(cmd, flags).Get(); contradicts {
+				return mo.None[string](), fmt.Errorf(
+					"the %s flag needs a remote, and --%s %s says the project has none; pass --%s %s, or leave %s out",
+					flag, remoteHostFlag, host, remoteHostFlag, settings.RemoteHostGitHub, flag)
+			}
+		}
+
+		return mo.Some(host), nil
+	}
+
+	if needsRemote(cmd, flags).IsPresent() || !stdinIsTerminal() {
+		return mo.Some(settings.RemoteHostGitHub), nil
+	}
+
+	return mo.None[string](), nil
+}
+
+// needsRemote is the first flag given that only makes sense for a project with a remote, as it is
+// typed, and None when none was. Init holds the same rule for the flags that are its own.
+func needsRemote(cmd *cobra.Command, flags *createFlags) mo.Option[string] {
+	switch {
+	case flagValue(cmd, trackerFlag) == settings.TrackerGitHub:
+		return mo.Some("--" + trackerFlag + " " + settings.TrackerGitHub)
+	case flagValue(cmd, issuesRepoFlag) != "":
+		return mo.Some("--" + issuesRepoFlag)
+	case cmd.Flags().Changed(issuesProjectFlag):
+		return mo.Some("--" + issuesProjectFlag)
+	case flagValue(cmd, reviewPostFlag) == "true":
+		return mo.Some("--" + reviewPostFlag)
+	case strings.TrimSpace(flags.remote) != "":
+		return mo.Some("--remote")
+	case flags.push:
+		return mo.Some("--push")
+	default:
+		return mo.None[string]()
+	}
+}
+
+// settleRemoteHost finds out which remote the project uses, checks the machine for what that remote
+// needs, and gives init the answer, so init does not ask again. git and bd are needed either way,
+// and gh only for a GitHub remote.
+//
+// An answer the command line settles is checked with every other tool at once, so the person clears
+// all of them in one pass. Otherwise git and bd are checked, the person is asked, and gh is checked
+// when the answer is GitHub.
+func settleRemoteHost(
+	cmd *cobra.Command, flags *createFlags, ready func(ctx context.Context, gitHub bool) error,
+) (string, error) {
+	known, err := knownRemoteHost(cmd, flags)
+	if err != nil {
+		return "", err
+	}
+
+	host, answered := known.Get()
+
+	if err := ready(cmd.Context(), host == settings.RemoteHostGitHub); err != nil {
+		return "", err
+	}
+
+	if err := requireTestDir(cmd); err != nil {
+		return "", err
+	}
+
+	if !answered {
+		if host, err = askRemoteHost(cmd.Context()); err != nil {
+			return "", err
+		}
+
+		if host == settings.RemoteHostGitHub {
+			if err := ready(cmd.Context(), true); err != nil {
+				return "", err
+			}
+		}
+	}
+
+	// The flag is init's own, so setting it here is how init learns the answer.
+	if err := cmd.Flags().Set(remoteHostFlag, host); err != nil {
+		return "", fmt.Errorf("create: %w", err)
+	}
+
+	return host, nil
+}
+
+// askRemoteHost asks which remote the project uses, in a form of its own, because the answer decides
+// whether the run may go on. It is a variable so the tests can answer without a terminal; nothing
+// else reassigns it.
+var askRemoteHost = func(ctx context.Context) (string, error) {
+	host := settings.RemoteHostGitHub
+
+	err := runForm(ctx, huh.NewGroup(remoteHostField(&host)))
+
+	return host, err
+}
+
+// remoteHostField is init's question about the remote, in the words the settings module holds for
+// both. Create asks it before the directory exists, and init does not ask it again.
+func remoteHostField(host *string) huh.Field {
+	return huh.NewSelect[string]().
+		Title(settings.RemoteHostQuestion).
+		Description(settings.RemoteHostExplanation).
+		Options(
+			huh.NewOption(settings.RemoteHostGitHubLabel, settings.RemoteHostGitHub),
+			huh.NewOption(settings.RemoteHostNoneLabel, settings.RemoteHostNone),
+		).
+		Value(host)
 }
 
 // adoptFlags adds init's flags to create. The flag values are shared rather than copied: init reads
@@ -141,8 +295,8 @@ func requireTestDir(cmd *cobra.Command) error {
 		testDirFlag, testDirFlag, flag.NoOptDefVal, testDirFlag)
 }
 
-// runCreate is the command's body: check the prerequisites, collect the answers, scaffold, run init,
-// offer the push.
+// runCreate is the command's body: settle the remote and check the prerequisites, collect the
+// answers, scaffold, run init, offer the push.
 func runCreate(
 	cmd *cobra.Command, create CreateUseCase, initCommand *cobra.Command, prerequisites Prerequisites,
 	flags *createFlags, target string,
@@ -154,18 +308,17 @@ func runCreate(
 
 	out := ui.NewWriter(cmd.OutOrStdout())
 
-	// Create needs git, init needs bd, and the verbs after it need a gh that is logged in. A machine
-	// missing any of them is told here, with every fix at once, before a question is asked or the
-	// directory is made.
-	if err := checkPrerequisites(cmd.Context(), prerequisites, out); err != nil {
+	// Create needs git, init needs bd, and the verbs after it need a gh that is logged in when the
+	// project has a GitHub remote. A machine missing any of them is told here, before the directory
+	// is made.
+	host, err := settleRemoteHost(cmd, flags, func(ctx context.Context, gitHub bool) error {
+		return checkPrerequisites(ctx, prerequisites, out, gitHub)
+	})
+	if err != nil {
 		return err
 	}
 
-	if err := requireTestDir(cmd); err != nil {
-		return err
-	}
-
-	request, err := buildRequest(cmd, flags, dir)
+	request, err := buildRequest(cmd, flags, dir, host)
 	if err != nil {
 		return err
 	}
@@ -195,8 +348,10 @@ func runCreate(
 // checkPrerequisites runs the prerequisite check and says a refusal in create's terms. The check has
 // already written each failing check and its remedy, so the error is the count with the command's
 // name in front of it.
-func checkPrerequisites(ctx context.Context, prerequisites Prerequisites, out io.Writer) error {
-	err := prerequisites(ctx, out)
+func checkPrerequisites(
+	ctx context.Context, prerequisites Prerequisites, out io.Writer, gitHub bool,
+) error {
+	err := prerequisites(ctx, out, gitHub)
 
 	switch {
 	case err == nil:
@@ -210,8 +365,10 @@ func checkPrerequisites(ctx context.Context, prerequisites Prerequisites, out io
 
 // buildRequest turns the flags into the use case's contract, asking for whatever they left out when
 // there is someone to ask. Both answers are optional, so a script that gave neither flag gets
-// neither rather than an error.
-func buildRequest(cmd *cobra.Command, flags *createFlags, dir string) (application.Request, error) {
+// neither rather than an error. A project that uses no remote is not asked for its URL.
+func buildRequest(
+	cmd *cobra.Command, flags *createFlags, dir, host string,
+) (application.Request, error) {
 	description, remote := flags.description, flags.remote
 
 	if stdinIsTerminal() {
@@ -221,7 +378,7 @@ func buildRequest(cmd *cobra.Command, flags *createFlags, dir string) (applicati
 			fields = append(fields, descriptionField(&description))
 		}
 
-		if !cmd.Flags().Changed("remote") {
+		if !cmd.Flags().Changed("remote") && host != settings.RemoteHostNone {
 			fields = append(fields, remoteField(&remote))
 		}
 

@@ -8,6 +8,11 @@
   "properties": {
     "$schema": { "type": "string" },
     "version": { "type": "integer", "const": 1 },
+    "remoteHost": {
+      "description": "Which remote the project uses: github, or none for a project without a remote. Absent means github. codefall needs gh when it is github, and not when it is none. The github tracker needs github.",
+      "type": "string",
+      "enum": ["github", "none"]
+    },
     "tracker": {
       "description": "Where specs and bug reports are copied as issues. Beads holds the tasks in every project; github mirrors the documents to GitHub Issues, and beads mirrors them nowhere.",
       "type": "string",
@@ -149,7 +154,7 @@
   },
   "oneOf": [
     { "properties": { "tracker": { "const": "beads" }, "github": false }, "required": ["tracker", "beads"] },
-    { "properties": { "tracker": { "const": "github" }, "beads": false }, "required": ["tracker", "github"] }
+    { "properties": { "tracker": { "const": "github" }, "beads": false, "remoteHost": { "const": "github" } }, "required": ["tracker", "github"] }
   ],
   "additionalProperties": true,
   "$defs": {

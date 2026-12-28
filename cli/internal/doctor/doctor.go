@@ -49,14 +49,14 @@ func Command(injector do.Injector) *cobra.Command {
 }
 
 // Prerequisites returns the check `codefall project init` and `codefall project create` run before
-// their first step: doctor's checks on git, bd, and gh, and none of the checks that describe an
-// install. The composition root passes it to those commands, which is how they reach it without
-// importing this package.
+// their first step: doctor's checks on git and bd, on gh as well when gitHub is true, and none of the
+// checks that describe an install. gitHub is whether the project has a GitHub remote. The composition
+// root passes the check to those commands, which is how they reach it without importing this package.
 //
 // The check writes nothing and returns nil when every check passes. When one fails it writes each
 // failing category to w as `codefall doctor` prints it and returns an error counting the failures. A
 // run stopped with Ctrl-C returns context.Canceled. What crosses the facade is a function over
 // standard types, so ADR-001 has no entity to keep in.
-func Prerequisites(injector do.Injector) func(ctx context.Context, w io.Writer) error {
+func Prerequisites(injector do.Injector) func(ctx context.Context, w io.Writer, gitHub bool) error {
 	return presentation.NewPrerequisiteCheck(do.MustInvoke[presentation.DiagnoseUseCase](injector))
 }

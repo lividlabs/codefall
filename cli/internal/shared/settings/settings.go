@@ -8,7 +8,8 @@
 // pure-shared-modules rule in .golangci.yml.
 //
 // What belongs here is the format. How a component builds a settings value from a survey's answers,
-// or reports on one it read, belongs to that component.
+// or reports on one it read, belongs to that component. The one exception is the wording of the
+// question about the remote, which two components ask and neither may import from the other.
 package settings
 
 import (
@@ -40,7 +41,13 @@ const (
 	// FieldSchema is the key a settings file names its schema under. It is optional: the schema is
 	// for an editor, and validation does not read it.
 	FieldSchema = "$schema"
-	BlockReview = "review"
+	// FieldRemoteHost is which remote the project uses: GitHub, or none. codefall needs gh for the
+	// first and not for the second. It is optional, and absent means GitHub, which is what every
+	// project set up before the field existed uses.
+	FieldRemoteHost  = "remoteHost"
+	RemoteHostGitHub = "github"
+	RemoteHostNone   = "none"
+	BlockReview      = "review"
 	// FieldPostToPullRequest is whether codefall-review may post its findings to a pull request.
 	// Optional, and absent means false: posting is visible to everyone on the pull request, so it is
 	// on only when the project said so.
@@ -78,6 +85,15 @@ const (
 	// directories happen to exist — several harnesses share one, and codefall writes those
 	// directories itself.
 	FieldHarnesses = "harnesses"
+)
+
+// The words of the question whose answer is FieldRemoteHost. `codefall project create` asks it before
+// it makes the directory, and `codefall project init` asks it everywhere else.
+const (
+	RemoteHostQuestion    = "Which remote does this project use?"
+	RemoteHostExplanation = "Codefall opens pull requests on GitHub with gh. With no remote it does not need gh."
+	RemoteHostGitHubLabel = "GitHub"
+	RemoteHostNoneLabel   = "None"
 )
 
 // FormerSchemaIDs are the schema URLs earlier releases wrote into settings files, none of which
@@ -243,6 +259,7 @@ type fieldSpec struct {
 var topLevelFields = []fieldSpec{
 	{FieldSchema, false, isString},
 	{"version", true, isVersion},
+	{FieldRemoteHost, false, isRemoteHost},
 	{"tracker", true, isTracker},
 	{FieldHarnesses, true, isHarnesses},
 	{FieldAgents, false, isAgents},
@@ -324,6 +341,18 @@ func Trackers() []string {
 	return slices.Sorted(maps.Keys(trackerFields))
 }
 
+// remoteHosts is every answer to which remote a project uses, as a set, so the validator, the flag,
+// and the schema read one definition.
+var remoteHosts = map[string]bool{
+	RemoteHostGitHub: true,
+	RemoteHostNone:   true,
+}
+
+// RemoteHosts returns the known remote hosts, sorted.
+func RemoteHosts() []string {
+	return slices.Sorted(maps.Keys(remoteHosts))
+}
+
 // RequiredFields returns the top-level fields settings must carry, in definition order.
 func RequiredFields() []string {
 	return requiredNames(topLevelFields)
@@ -333,6 +362,17 @@ func RequiredFields() []string {
 // order. An unknown tracker has none.
 func RequiredTrackerFields(tracker string) []string {
 	return requiredNames(trackerFields[tracker])
+}
+
+// RemoteHost returns which remote a document says the project uses. It is none only when the document
+// says none: a missing field, or a value Validate would refuse, reads as GitHub, which is what every
+// project used before the field existed.
+func RemoteHost(doc Document) string {
+	if host, _ := doc[FieldRemoteHost].(string); host == RemoteHostNone {
+		return RemoteHostNone
+	}
+
+	return RemoteHostGitHub
 }
 
 // PostToPullRequest reports whether codefall-review may post its findings to a pull request. It is
@@ -483,6 +523,17 @@ func ParseTracker(name string) (string, error) {
 	return "", fmt.Errorf("unknown tracker %q (known trackers: %s)", name, strings.Join(Trackers(), ", "))
 }
 
+// ParseRemoteHost returns the remote host when it is one codefall knows, and an error listing the
+// known ones when it is not.
+func ParseRemoteHost(name string) (string, error) {
+	if remoteHosts[name] {
+		return name, nil
+	}
+
+	return "", fmt.Errorf("unknown remote host %q (known remote hosts: %s)",
+		name, strings.Join(RemoteHosts(), ", "))
+}
+
 // ValidateRepo reports whether a repository is written the way GitHub names one.
 //
 // This and ValidateProject are the field-level halves of what Validate checks across a whole
@@ -575,6 +626,14 @@ func Validate(doc Document) []string {
 		if _, present := lookup(doc, block.name); present && !rejected[block.name] {
 			problems = append(problems, validateBlock(doc, block.name, block.fields)...)
 		}
+	}
+
+	// The GitHub tracker files issues on GitHub through gh, so it cannot serve a project that has said
+	// it uses no remote.
+	if selected == TrackerGitHub && RemoteHost(doc) == RemoteHostNone {
+		problems = append(problems,
+			fmt.Sprintf("tracker: %q needs %s %q, not %q",
+				TrackerGitHub, FieldRemoteHost, RemoteHostGitHub, RemoteHostNone))
 	}
 
 	// A missing or unknown tracker selects no block, so there is nothing further to say.
@@ -702,6 +761,19 @@ func isTracker(v any) string {
 	return ""
 }
 
+func isRemoteHost(v any) string {
+	name, ok := v.(string)
+	if !ok {
+		return "must be a string"
+	}
+
+	if !remoteHosts[name] {
+		return unknownValue(name, RemoteHosts())
+	}
+
+	return ""
+}
+
 // isHarnesses accepts the harnesses a project is set up for: at least one, each one codefall can set
 // up. An empty list is refused rather than read as "none", because a project codefall sets up for no
 // harness at all has nowhere to install.
@@ -795,7 +867,7 @@ func isRunners(v any) string {
 	return ""
 }
 
-// unknownValue is how both closed sets of names report a value that is not one of them: the value it
+// unknownValue is how every closed set of names reports a value that is not one of them: the value it
 // read, and the ones that would have been accepted, because that is what the reader needs next.
 func unknownValue(name string, expected []string) string {
 	return fmt.Sprintf("unknown value %q (expected %s)", name, quotedList(expected))

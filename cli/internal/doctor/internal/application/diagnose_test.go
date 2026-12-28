@@ -1403,6 +1403,50 @@ func TestDiagnoseRun(t *testing.T) {
 	}
 }
 
+// Doctor agrees with init and create: a project that uses no remote is not told to install gh, and
+// one that says GitHub, or says nothing, is. The directory without settings is in the table above.
+func TestDiagnoseChecksGHOnlyForAGitHubRemote(t *testing.T) {
+	withoutGH := []string{domain.GHInstalled.ID, domain.GHAuthenticated.ID, domain.GHScopes.ID}
+
+	for _, tc := range []struct {
+		name string
+		host string
+		want []outcome
+	}{
+		{name: "none", host: `"remoteHost": "none",`, want: outcomes(nil, withoutGH...)},
+		{
+			name: "github",
+			host: `"remoteHost": "github",`,
+			want: outcomes(map[string]domain.Status{domain.GHInstalled.ID: domain.StatusFail}, afterGHMissing...),
+		},
+		{
+			name: "absent",
+			want: outcomes(map[string]domain.Status{domain.GHInstalled.ID: domain.StatusFail}, afterGHMissing...),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			files, runner := healthy()
+			files.files[settingsPath] = []byte(`{
+  "version": 1,
+  ` + tc.host + `
+  "tracker": "beads",
+  "harnesses": ["claude"],
+  "beads": {},
+  "local": { "start": "scripts/local.sh start", "update": "scripts/local.sh update" },
+  "test": { "dir": "testing", "runners": ["playwright"] }
+}`)
+			delete(runner.paths, "gh")
+
+			report, err := NewDiagnose(files, runner).Run(t.Context(), workingDir)
+			if err != nil {
+				t.Fatalf("Run: %v", err)
+			}
+
+			assertOutcomes(t, report, tc.want)
+		})
+	}
+}
+
 // withScopes rewrites the fixture's gh auth status output with a different scope string.
 func withScopes(scopes string) func(*fakeFileSystem, *fakeCommandRunner) {
 	return func(_ *fakeFileSystem, r *fakeCommandRunner) {
@@ -1484,9 +1528,9 @@ func TestDiagnoseReturnsAnErrorForACancelledContext(t *testing.T) {
 
 // --- the prerequisite checks -----------------------------------------------------------------------
 
-// The checks init and create run before their first step are the five about the machine. The check
-// that Beads is initialised here is not one of them: a directory with no Beads database is what init
-// is run to fix, and create runs before there is a directory at all.
+// The checks init and create run before their first step on a project with a GitHub remote are the
+// five about the machine. The check that Beads is initialised here is not one of them: a directory with
+// no Beads database is what init is run to fix, and create runs before there is a directory at all.
 func TestPrerequisites(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
@@ -1556,7 +1600,7 @@ func TestPrerequisites(t *testing.T) {
 			files, runner := healthy()
 			tc.mutate(files, runner)
 
-			report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir)
+			report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir, true)
 			if err != nil {
 				t.Fatalf("Prerequisites: %v", err)
 			}
@@ -1573,7 +1617,7 @@ func TestPrerequisitesCarryDoctorsRemedies(t *testing.T) {
 	delete(runner.paths, "bd")
 	delete(runner.paths, "gh")
 
-	report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir)
+	report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir, true)
 	if err != nil {
 		t.Fatalf("Prerequisites: %v", err)
 	}
@@ -1589,7 +1633,7 @@ func TestPrerequisitesAskNothingAboutTheDirectory(t *testing.T) {
 	_, runner := healthy()
 	files := &fakeFileSystem{errs: map[string]error{}}
 
-	report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir)
+	report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir, true)
 	if err != nil {
 		t.Fatalf("Prerequisites: %v", err)
 	}
@@ -1610,13 +1654,34 @@ func TestPrerequisitesAskNothingAboutTheDirectory(t *testing.T) {
 	}
 }
 
+// gh is needed for a GitHub remote and for nothing else, so a project without one is checked for git
+// and bd, and gh is not asked anything on a machine that lacks it.
+func TestPrerequisitesWithoutAGitHubRemoteLeaveGHOut(t *testing.T) {
+	files, runner := healthy()
+	delete(runner.paths, "gh")
+
+	report, err := NewDiagnose(files, runner).Prerequisites(t.Context(), workingDir, false)
+	if err != nil {
+		t.Fatalf("Prerequisites: %v", err)
+	}
+
+	assertOutcomes(t, report, []outcome{
+		{domain.GitInstalled.ID, domain.StatusPass},
+		{domain.BeadsInstalled.ID, domain.StatusPass},
+	})
+
+	if want := []runCall{{workingDir, "git --version"}, {workingDir, "bd version"}}; !slices.Equal(runner.calls, want) {
+		t.Errorf("calls =\n  %v\nwant\n  %v", runner.calls, want)
+	}
+}
+
 func TestPrerequisitesReturnAnErrorForACancelledContext(t *testing.T) {
 	files, runner := healthy()
 
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
-	_, err := NewDiagnose(files, runner).Prerequisites(ctx, workingDir)
+	_, err := NewDiagnose(files, runner).Prerequisites(ctx, workingDir, true)
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("Prerequisites error = %v, want context.Canceled", err)
 	}

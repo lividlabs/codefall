@@ -12,6 +12,7 @@ import (
 
 	"github.com/lividlabs/codefall/cli/internal/doctor/internal/domain"
 	"github.com/lividlabs/codefall/cli/internal/shared/manifest"
+	"github.com/lividlabs/codefall/cli/internal/shared/settings"
 )
 
 // FileSystem is the doctor's view of the working directory (one gateway role).
@@ -82,7 +83,10 @@ func (d *Diagnose) Run(ctx context.Context, dir string) (domain.Report, error) {
 		d.testing,
 		d.git,
 		d.beads,
-		d.github,
+	}
+
+	if d.usesGitHub(dir) {
+		groups = append(groups, d.github)
 	}
 
 	for _, group := range groups {
@@ -96,15 +100,26 @@ func (d *Diagnose) Run(ctx context.Context, dir string) (domain.Report, error) {
 	return domain.NewReport(results...), nil
 }
 
+// usesGitHub reports whether the project's remote is on GitHub, which is what decides whether the
+// checks on gh run: codefall needs gh for a GitHub remote and for nothing else. A directory with no
+// settings, or with settings that cannot be read, is checked as a GitHub project, because init asks
+// for gh there unless it is told otherwise.
+func (d *Diagnose) usesGitHub(dir string) bool {
+	doc, read := d.settingsDocument(dir)
+
+	return !read || settings.RemoteHost(doc) == settings.RemoteHostGitHub
+}
+
 // Prerequisites runs the checks about the machine and none about the directory: that git and bd are
-// on PATH, and that gh is on PATH, logged in to github.com, and holding a token with the scopes
-// codefall needs. They are the checks `codefall project init` and `codefall project create` run
-// before their first step. The other checks describe an install, and fail on a directory init has
-// not set up yet.
+// on PATH, and, when gitHub is true, that gh is on PATH, logged in to github.com, and holding a
+// token with the scopes codefall needs. gitHub is whether the project has a GitHub remote, which the
+// caller knows and the directory may not say yet. They are the checks `codefall project init` and
+// `codefall project create` run before their first step. The other checks describe an install, and
+// fail on a directory init has not set up yet.
 //
 // dir is where the tools are run, and nothing is read from it. The error return is for a cancelled
 // context only, as it is for Run.
-func (d *Diagnose) Prerequisites(ctx context.Context, dir string) (domain.Report, error) {
+func (d *Diagnose) Prerequisites(ctx context.Context, dir string, gitHub bool) (domain.Report, error) {
 	var results []domain.Result
 
 	groups := []func(context.Context, string, []domain.Result) []domain.Result{
@@ -114,7 +129,10 @@ func (d *Diagnose) Prerequisites(ctx context.Context, dir string) (domain.Report
 
 			return results
 		},
-		d.github,
+	}
+
+	if gitHub {
+		groups = append(groups, d.github)
 	}
 
 	for _, group := range groups {
