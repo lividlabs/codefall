@@ -8,6 +8,10 @@ it lies about history rather than changing a setting. Read at step 4.
   "pluginVersion": "0.4.0",
   "scaffoldedAt": "2026-08-18",
   "profiles": ["typescript-react"],
+  "languageRules": {
+    "plugin": { "profile": "typescript-react", "library": "NodeBB 4.x", "adrs": ["ADR-004"] },
+    "odds": { "profile": "typescript-react" }
+  },
   "ownStack": {
     "api": { "stack": "Python 3.13, FastAPI", "adrs": ["ADR-001", "ADR-002", "ADR-003"] }
   },
@@ -28,10 +32,18 @@ it lies about history rather than changing a setting. Read at step 4.
   `.codefall/manifest.json`, which `codefall project init` writes: the `version` under the harness
   this session runs in. Write `unknown` only when that file is missing or holds no version. Do not
   guess it.
-- `profiles` — the supported profiles matched, one per surface that matched one.
+- `profiles` — the supported profiles matched, one per surface that matched one, whole or by its
+  language alone.
+- `languageRules` — one entry per surface that takes a profile's language rules alone, keyed by
+  the surface's name, per `library.md`: one built on a host or a rendering library the profile has
+  no notes for, and one that is itself a library. `profile` names the profile, which `profiles`
+  lists too. `library` is the library the surface is built on, as the person named it, with the
+  version the findings hold for. `adrs` lists the project ADRs that record the library. A surface
+  that is itself a library has neither `library` nor `adrs`. A surface of a kind its profile
+  covers is never listed here, whatever it calls. Omitted when no surface is matched this way.
 - `ownStack` — one entry per surface on the project's own stack, keyed by the surface's name, with
   the stack as the person named it and the project ADRs that record it, per `unsupported.md`.
-  Omitted when every surface matched a profile.
+  Omitted when no surface is on its own stack.
 - `topology` — one entry per React surface, `spa`, `spa-api`, or `nextjs`; omitted where a profile
   has no topologies.
 - `depth` — `docs-only`, `project-files`, or `runnable-skeleton`.
@@ -49,6 +61,14 @@ it lies about history rather than changing a setting. Read at step 4.
 `amended` is true only for an ADR the interview changed, and only this step can record it. `sha256`
 catches an ADR hand-edited after scaffolding. Together they separate *untouched*, *amended during
 the interview*, and *edited since*; only the first is safe for a later tool to update automatically.
+
+A project ADR this version writes, `ADR-NNN`, is listed under `adrs` like any other, with
+`amended` false. No template stands behind one, so `codefall-upgrade` never compares or
+supersedes it. An inherited ADR this version writes carries a prefix, `ADR-BASE-` or a profile's.
+A project scaffolded by 0.2.x holds inherited ADRs under plain numbers, such as
+`ADR-003-dependency-injection.md`, and `codefall-upgrade`'s lineage is what tells those from a
+project's own. `languageRules` and `ownStack` say which surface a project ADR records, where one
+of them lists it.
 
 **Never invent a hash.** Compute it with `shasum -a 256 <file>` after the file is written.
 

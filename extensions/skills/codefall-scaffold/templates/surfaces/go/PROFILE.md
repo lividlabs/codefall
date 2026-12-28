@@ -147,7 +147,88 @@ in their own sets.
 
 Shared ADR-BASE-01 through ADR-BASE-03 come from `templates/adrs/` and apply to every profile.
 ADR-BASE-03 is dropped only for a surface that could never be split into services at all — a CLI,
-a desktop or mobile app, a library — not for one that merely has no current plan to split.
+a desktop or mobile app, a library, a plugin — not for one that merely has no current plan to
+split.
+
+## The language's rules, and the libraries'
+
+This profile holds rules for one language, Go, and notes for the libraries it names: `chi`, for a
+surface that serves HTTP, and `sqlc` on `pgx` with goose, for one with a relational database.
+
+**A surface of a kind this profile covers takes it whole, as before**: a service, an API, a
+worker, a daemon, and a command-line tool. Its own `main` starts it, and nothing is looked up for
+a library it calls. ADR-GO-04 and ADR-GO-05 each follow what the surface does, as *ADRs this
+profile supplies* says: an API with a PostgreSQL database takes both, and a command-line tool with
+neither takes neither. Nothing in this section changes what such a surface gets.
+
+Two kinds of surface take the language's rules alone, per the skill's `reference/library.md`: one
+that a host program loads, when this profile has no notes for the host, such as a plugin; and a
+surface that is itself a library. Either still takes ADR-GO-04 or ADR-GO-05 when it does what that
+ADR is for.
+
+| Part | The language's | A library's |
+| --- | --- | --- |
+| ADRs | ADR-GO-01, ADR-GO-02, ADR-GO-03 | ADR-GO-04, which is `chi`'s, and ADR-GO-05, which is `sqlc`'s and `pgx`'s |
+| This file | Visibility model, Layout, and the depth notes | In the depth notes, *On a surface that serves HTTP* and *On a surface with a database*, and the proofs for each |
+| The skeleton | Every section but two | `## HTTP` and `## Data` |
+| The interview | — | The database override |
+
+**A surface that is itself a library has no `cmd/<app>/main.go`.** Its components sit at the module
+root, as *Layout* says, each with its nested `internal/`.
+
+**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
+a library or a plugin is wired with `samber/do` like the rest of the project, as ADR-GO-01 says.
+A project with no app, which a plugin's is too, starts with factories written by hand:
+
+- **The factory.** Each component has one exported constructor function in its root package,
+  which is its facade. ADR-GO-01 names that package as the place that imports both
+  `application/` and `infrastructure/`. The function builds the component's values and passes
+  each what it needs through its constructor, and it is the only place that names a concrete
+  type.
+- **The facade.** It exports that function and the types its callers name. A module with more
+  than one component adds one function, in a package at the module root, that calls each
+  component's and passes one's result to another that needs it.
+- **Tests** pass hand-written fakes to the same constructors, as ADR-GO-01 has every Go surface
+  do.
+- **At the start** the project has ADR-GO-01 in `docs/adrs/` and no `samber/do` in `go.mod`.
+
+When such a project starts using `samber/do`, the container ADR-GO-01 names, it is built inside
+and kept behind the facade.
+
+**In the skeleton**, a surface that is itself a library changes these lines:
+
+| Section | Line | What happens to it |
+| --- | --- | --- |
+| Structure | Components "under `internal/<component>/`" | Rewritten: components are directories at the module root |
+| Structure | "One composition root per app at `cmd/<app>/main.go`" | Deleted |
+| Layer rules | "Handlers and commands are thin" | Deleted: it has neither |
+| DI | In a project with no app, the bullets that name `samber/do`, the injector, `do.Provide`, and `do.Invoke` | Replaced by the three bullets below. The bullets on interfaces, naming, and tests stay |
+| Extraction readiness | The whole section, and the ADR-BASE-03 link | Deleted, as for a plugin: neither can ever be split into services |
+| Gotchas | In a project with no app, the `do.Provide` warning | Deleted until the project starts using `samber/do` |
+
+```markdown
+- A type never creates its collaborators. It receives them through its constructor, typed as
+  interfaces. It may create a plain value itself: a time, an amount, an error.
+- Each component is wired by one exported constructor function in its root package. Nothing else
+  names a concrete type, and callers get that function, never a concrete type.
+- No injector yet. The project may start using `samber/do`, the container ADR-GO-01 names, when
+  its wiring grows past what one function holds comfortably. It is then built inside and kept
+  behind the facade, and everything in the project follows.
+```
+
+None of this was run in Go. It is written from ADR-GO-01 and *Layout*.
+
+**ADR-GO-02 loses nothing.** `.golangci.yml` is generated with all five rules, and on a surface
+that is itself a library its paths name the components at the module root.
+
+**ADR-GO-03 stays**, because absence is a question about the language. It brings `samber/mo` in
+with the first optional value. When the person has said the module takes no third-party
+dependency at all, say that this ADR adds one, drop it on their word, and put absence in the
+decision log's `Open`.
+
+Not run: no Go surface has been scaffolded by its language rules alone. The `depguard` rules the
+depth notes describe name `internal/shared/domain/`, and nobody has generated them for a module
+whose components sit at the module root.
 
 ## Depth notes
 
@@ -158,6 +239,12 @@ The **project files** tier owes: `go.mod`, `.golangci.yml` carrying the `depguar
 **Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
 stack in particular. Append `bin/`, or wherever the build target puts the binary, and
 `coverage.out`.
+
+**The project files tier holds no package, and each of its commands must still pass.** On a module
+that holds only `go.mod`, `go vet ./...` and `go test ./...` exit 1 with no package to read, and
+`golangci-lint run` exits 5 with `no go files to analyze`. Write one file at the module root,
+`doc.go`, that holds the package clause and nothing else. With it all three exit 0, and so does
+`go build ./...`. Seen on 2026-12-27 with Go 1.26 and golangci-lint 2.16.
 
 **`.golangci.yml` is generated, not copied.** Its rules name each component by its full import
 path, so the file cannot exist until the module path and component names are known. Emit the five

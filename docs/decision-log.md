@@ -2724,6 +2724,101 @@ Decided at scaffold, 2026-08-16.
   tests, and the built binary by hand with `gh` off the PATH, where None finished and GitHub was
   refused before the directory existed. Not tested: a real `gh` login, and any skill in a project with
   no remote.
+- **Scaffold uses a language's rules on any library, and writes a project for a stack with no
+  profile, 2026-12-27 (#304).** A *stack* is a language plus what the project is built on: a
+  framework, a host, or a library. A profile was matched as one thing, so a TypeScript plugin for
+  NodeBB either got React's rules or got none, and a surface with no profile stayed docs only
+  whatever depth the rest took. The person on such a stack answered the most questions and left
+  with no manifest and no linter. Decided by the project's owner: `scaffold` always uses a
+  language's rules when it has them, looks the library up when there is one, and writes a project.
+  A stack with a profile gets the same ADRs and the same questions as before. A language codefall
+  knows on a library it has no notes for takes the language's rules, and the run reads the
+  library's own documentation, shows the person how the library fits, and writes once they
+  confirm. A library of the project's own takes the language's rules less the parts with nothing
+  to act on. A language it does not know keeps the interview, and then gets the project written
+  from the person's answers, with only the tools they named. Every case takes the depth default
+  from #302 and is checked the same way. ADR-017.2 supersedes ADR-017, which made such a surface
+  docs only. Decided while building: the catalog names each profile's language and the libraries
+  it has notes for, and each `PROFILE.md` says which of its parts are which. No profile is
+  renamed. For `typescript-react` the language's ADRs are ADR-TS-01 and ADR-TS-03, and for `go`
+  they are ADR-GO-01 to ADR-GO-03. Dart without Flutter keeps ADR-DART-03 and most of ADR-DART-01,
+  and nothing of the toolchain, which the run looks up. What decides the case is who starts the
+  program. A program its own entry point starts is a service, a worker, or a command-line tool: it
+  takes its profile whole, and nothing is looked up for a library it calls, Express and an ORM
+  included. A plugin is loaded by its host and a front end is rendered by its library, so that is
+  what is matched. A surface on two libraries keeps the notes of each one the catalog names: a
+  Remix app is still a React front end, and only Remix is looked up. An answer of "None of these"
+  leads to the language and a second match, and only a language no profile has reaches the
+  interview. The lookup covers what a profile would have held and stops there: what the library
+  is, its required files, how it loads them, how code on it is tested, and what it constrains.
+  When the documentation cannot be reached the run asks the person and does not fill the gap in. A
+  library's required files are the outer ring, which ADR-BASE-01 already places: the file the
+  library loads is the project's entry and holds no logic, a function it calls is delivery, and
+  what the code calls in it is a gateway. Boundary enforcement loses nothing on a surface that is
+  itself a library. Wiring took four drafts. Two dropped the dependency-injection ADR for a
+  library that reaches no outside system, a third brought the container in with the first class
+  that needed it, and a fourth gave separate rules for a library that is a project and a library
+  inside a project that has an app. The project's owner rejected the first two, because dependency
+  injection is not only for binding outside systems: it keeps layers, components, and classes less
+  dependent on each other and lets a test inject what it needs. The owner rejected the fourth
+  because the two kinds of library are neighbours, and a fixed rule for one breaks when the
+  project around it does something else. Decided by the project's owner, as one rule for the
+  project: how classes are written is the same everywhere, a class receives its collaborators
+  through its constructor as interfaces and creates only plain values itself. Wiring is decided
+  once for the whole project, and everything in the project follows it. A project with an app
+  wires with the container, as its profile's ADR says, and nothing an app gets changes. A project
+  with no app starts with factories written by hand, behind the facade, and may move to the
+  container when its wiring grows past what one function holds comfortably, kept behind the
+  facade. A project has an app when it holds a program that starts by its own entry point or a
+  front end that a browser or a device renders. A plugin is a library: its host loads it, so a
+  project that is a plugin has no app, starts with factories, and has the file its host loads call
+  them. It follows that a library or a plugin in a project with an app does what its project does,
+  and that a library that is the whole project is a project with one member. The profile's
+  dependency-injection ADR is emitted either way. The owner's reasons: a container in a library
+  that other projects import is a dependency of each of them, forces its wiring on them, and makes
+  simple use harder; keeping it behind the facade removes the last two; and a small project's
+  wiring fits one function. The owner called it "the pragmatic approach". Decided while building:
+  in TypeScript a factory sits in the component's `infrastructure/`, because ADR-TS-03's `root`
+  type cannot construct from inside a component; in Go it is an exported constructor function in
+  the component's facade package; in Dart it is a function under `src/infrastructure/` that the
+  facade exports. The profile ADRs are not edited here; #319, which follows, revises them to state
+  the rule. `.codefall/scaffold.json` records a surface matched by its language alone under
+  `languageRules`. `scaffold` writes nothing under `declined`. A plugin and a library get no test
+  harness, because equip's table lists neither, except a Go library, which takes `go test`. A
+  surface in a language with no profile gets a harness only when the person named its runner.
+  `upgrade` reads `languageRules` for which ADRs apply and writes it when a project adopts the
+  stance, and does not look a library up. The rule that nothing comes from what the run knows
+  covers a decision an ADR records and a fact about a language or a library. A tool a profile owes
+  and does not name, such as the TypeScript formatter and test runner, is still the run's to pick
+  and report, and no default was named for one. Seen and not taken: a `typescript` profile beside
+  `typescript-react`, which would be a rename for `upgrade`'s lineage; looking up a library a
+  program calls; and a request on codefall's tracker for notes on a library. A first draft sent a
+  Go API with PostgreSQL and a Node service on Express away from their profiles, and a review
+  caught it before it merged. Tried by hand, in TypeScript: a library with no dependencies at the
+  project files tier, with npm. Install, lint, the format check, the type-check, and the tests
+  each passed, and ADR-TS-03's configuration reported a deliberate import for each of the five
+  rules. Three commands failed first on a project with no source, with or without React: `tsc`
+  found no input, the test runner found no test, and the formatter's check reported the ADRs,
+  `scaffold.json`, and `AGENTS.md`. The profile's depth notes now say what makes each pass, for a
+  React project too. The linter also reported nothing for an import whose path did not resolve, so
+  a violation has to name a file that exists. Tried in Go: on a module holding only `go.mod`, `go
+  vet` and `go test` exited 1 and `golangci-lint run` exited 5, and one file holding a package
+  clause made all three exit 0. Tried again in TypeScript, on a project that is one library: one
+  use case that depends on an interface, wired by a hand-written factory with no container, passed
+  its four commands, and the boundary rules reported a deliberate import for each of the five
+  rules. The project then started using Inversify 8 inside the same factory. The facade, the
+  package's entry, and both tests did not change, the four commands passed, and a consumer script
+  that calls the factory imported nothing of Inversify. Not shown by that: a library with more
+  than one component, and a packed build installed in another project. Go and Dart were not run.
+  Tried as far as the confirmation: a NodeBB plugin. NodeBB's documentation site was refused by
+  the session's network and its documentation repository was read in its place. The pages did not
+  say which module format NodeBB loads, whether TypeScript needs a build, or how a plugin is
+  tested without a running forum, and the confirmation lists each as a question. Tested: the
+  skill-health and workflow-sync scripts and the Go tests. Not tested: a run of `scaffold` in a
+  harness on any of the four cases; a library with no notes past the confirmation; the runnable
+  skeleton on a library; the unknown-language path at a code tier; any Go or Dart surface on its
+  language rules alone; the project files tier of the Dart profile on a package with no source;
+  and `upgrade` on a project with `languageRules`.
 
 ## Open
 

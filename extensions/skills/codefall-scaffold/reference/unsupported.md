@@ -1,8 +1,10 @@
-# A surface with no supported profile
+# A surface in a language with no supported profile
 
-What scaffold does when a surface's stack has no supported profile: it asks codefall for the
-profile, then offers to scaffold the surface on the project's own stack. Read at step 1, when a
-surface does not match. ADR-017 in codefall's repository records the decision.
+What scaffold does when no supported profile has a surface's language: it asks codefall for the
+profile, then offers to scaffold the surface on the project's own stack. Read at step 1, when the
+catalog's fourth case applies. A language that a profile has, on a library that profile has no
+notes for, is not this case: the catalog sends it elsewhere. ADR-017.2 in codefall's repository
+records the decision.
 
 ## Contents
 
@@ -10,6 +12,7 @@ surface does not match. ADR-017 in codefall's repository records the decision.
 - [The request](#the-request)
 - [The project's own stack](#the-projects-own-stack)
 - [What gets written](#what-gets-written)
+- [Verify, and what is owed](#verify-and-what-is-owed)
 
 ## Say so
 
@@ -77,7 +80,8 @@ Requesting a `<stack>` surface profile.
 Offer it once the request is settled:
 
 > We can still scaffold this surface on the stance. Your stack's architecture is recorded as this
-> project's own ADRs instead of a codefall profile, and codefall checks none of it.
+> project's own ADRs instead of a codefall profile, and I write the project from your answers,
+> with the tools you name.
 
 On no, scaffold follows its step 1: it stops, or emits the stack-agnostic core when the person asks
 for it. Upgrade keeps the surface at the stack-agnostic core and names it as undecided.
@@ -94,7 +98,9 @@ covering what every profile settles, and take an answer in prose:
 | Client state | Server state, shared client state, and local state, for a surface with a UI |
 | Practices | The idioms and conventions every agent working on this surface should follow |
 
-"Not decided" is an answer. It goes to the decision log's `Open`.
+"Not decided" is an answer. It goes to the decision log's `Open`. An answer names each tool it
+relies on: the package manager, the linter that enforces the boundaries, the formatter, and the
+test runner. Scaffold installs the tools the person named and no other.
 
 **Offer a search in the same question:** *I can look up how `<stack>` projects apply Clean
 Architecture and what they use for each of these.* On yes, search with WebSearch and read with
@@ -125,9 +131,38 @@ comes up.
 - **Provenance** in `.codefall/scaffold.json`: the surface under `ownStack`, keyed by its name, with
   `stack` as the person named it and `adrs` listing its ADR identifiers. Its ADRs also go under
   `adrs`, as every emitted ADR does.
-- **Docs only for this surface**, whatever depth the other surfaces take. The code tiers follow a
-  profile's depth notes, and this surface has none. The report names boundary enforcement as the
-  first task the person owes the project, with the tool the ADR chose.
+- **The depth step 3 settled**, by the same default as any other surface: project files where the
+  target holds no project, docs only where it does, and a runnable skeleton on request. At a code
+  tier, write the manifest, and install each tool the person named with the stack's own package
+  manager, never with a version written from memory. Write a tool's configuration from the
+  person's answer or from the tool's own documentation, read in this run and linked in the ADR.
+  A file whose tool nobody named is not written. When a named tool's documentation cannot be
+  reached, say so, name what you tried, and ask the person for the configuration or for the
+  pages. Do not write the configuration from memory: the file stays unwritten and the report
+  names it as owed.
+- **The local scripts**, as at any code tier, drafted from what this run wrote. The test harness
+  is set up only when the person named its runner as a tool, which is the rule
+  `codefall-equip`'s followers reference gives for this kind of surface. Otherwise the report
+  says the surface has no harness, and names `/codefall-equip test` as what adds one.
 
-The report names each surface on its own stack, its ADRs, and the request: the issue it reacted to
-or commented on, or the issue text it handed over.
+When the language's own toolchain is not on this machine, nothing can be installed or run. Write
+docs only for the surface, and say which tool was missing.
+
+`codefall-upgrade` follows this file for the documents alone. It writes no project files and
+installs nothing, because it does not touch a project's code.
+
+## Verify, and what is owed
+
+Check the result as step 6 checks a supported stack: install, lint, and tests each run, and each
+of the five boundary rules is reported on a deliberate violation, with the tool the person named.
+A check that fails is fixed or reported. It is never passed over.
+
+The report names as owed:
+
+- **Each concern answered "Not decided"**, and the file it left unwritten.
+- **Each boundary rule the chosen tool cannot enforce**, with what the tool reported on the
+  deliberate violation. Boundary enforcement stays the first task the person owes the project
+  until every rule is reported.
+
+The report also names each surface on its own stack, its ADRs, the tools installed, and the
+request: the issue it reacted to or commented on, or the issue text it handed over.

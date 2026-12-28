@@ -53,12 +53,13 @@ writing and changing a skill; the extension-wide rules, ADR immutability, prose,
 - **A verb files on the project's own tracker and nowhere else.** A bug it finds in codefall, or in
   any other repository, is handed to the person as issue text, never filed and never offered. The
   one exception is a request for a surface profile, which `codefall-scaffold` and
-  `codefall-upgrade` may react to and comment on when it already exists (ADR-017). The rule is
+  `codefall-upgrade` may react to and comment on when it already exists (ADR-017.2). The rule is
   stated once, under *Who is authoritative for what* in [`docs/workflow.md`](../../docs/workflow.md);
   a skill that touches the tracker points at the installed copy and never restates it.
 - **Refuse only what you cannot do.** A missing tool and an unsupported tracker are exits. A
-  missing surface profile is a path: the person describes their own stack, per
-  `codefall-scaffold`'s `reference/unsupported.md`. Disagreeing about size, altitude, or fit is not: say what you think and
+  missing surface profile is a path: a language codefall has rules for keeps them on any library,
+  per `codefall-scaffold`'s `reference/library.md`, and for any other language the person
+  describes their own stack, per its `reference/unsupported.md`. Disagreeing about size, altitude, or fit is not: say what you think and
   why, then do what the user asks. `codefall-envision`'s floor and `codefall-specify`'s cohesion check are both
   this shape.
 - **A report ends with what the user does next** — merge the pull request, run the next verb,

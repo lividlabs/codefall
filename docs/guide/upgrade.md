@@ -153,8 +153,11 @@ Answering "not now" records nothing.
 Yes. In a project that was never scaffolded, every template is missing, and the same report-and-take
 process installs Codefall's set of architecture decisions, which Codefall calls *the stance*. The skill
 detects the project's languages from files such as `package.json` and `go.mod`, and asks you to
-confirm them. If a language has no supported profile, it says so and stops, as
-`/codefall-scaffold` does.
+confirm them. A project in a language a profile has, when it is a library of its own or is built
+on a host or a rendering library that profile has no notes for, takes the ADRs that hold for the
+language. The skill records that in `scaffold.json`, and it does not look the library up. If a
+language has no supported profile, the skill says so and offers what `/codefall-scaffold` offers:
+your own stack, described by you.
 
 Adoption installs documents that describe an architecture your code may not follow yet. The skill
 does not check the code against them, and its report says so. Bringing the code in line is a

@@ -33,8 +33,9 @@ a fresh `flutter create` ships every platform directory with code in it.
 
 ## Does not fit
 
-Non-Flutter Dart. A Dart server, a Dart CLI, or a package with no Flutter dependency is a different
-surface with a different presentation ring, and no profile covers it yet.
+Non-Flutter Dart, as a whole. A Dart server, a Dart CLI, or a package with no Flutter dependency is
+a different surface with a different presentation ring. It takes this profile's language rules
+alone, and *The language's rules, and the libraries'* below says how little that is.
 
 Platform code that holds domain logic, as above.
 
@@ -110,6 +111,91 @@ it; nothing inward does.
 Shared ADR-BASE-01 and ADR-BASE-02 come from `templates/adrs/` and apply here. **ADR-BASE-03 is
 dropped**: a Flutter app is a surface that could never be split into services, which is the one
 case that gate names. The skeleton carries no link to it and no extraction-readiness section.
+
+## The language's rules, and the libraries'
+
+This profile holds rules for one language, Dart, and notes for one library, Flutter. Most of it
+is Flutter's.
+
+**A Flutter app takes this profile whole, as before.** Nothing in this section changes what it
+gets.
+
+A Dart surface with no Flutter dependency takes the language's rules alone, per the skill's
+`reference/library.md`: a server or a command-line tool, which no part of this profile covers, a
+surface a host loads, and a surface that is itself a library, which Dart calls a package. The
+language's rules are few:
+
+| Part | The language's | Flutter's |
+| --- | --- | --- |
+| ADRs | ADR-DART-03, and ADR-DART-01 less its locator boundary | ADR-DART-02, and ADR-DART-01's locator boundary, which names a Riverpod bridge and `runApp` |
+| This file | Visibility model | Platform code, the Layout as an app's, the `flutter` commands in the depth notes, `flutter_lints`, `riverpod_lint`, and `flutter_test` |
+| The skeleton | Structure, Layer rules, DI less its bridge provider, Enforcement, Workflow | State, Network and models, and each `flutter` command |
+| The interview | — | The state-management override |
+
+**The depth notes give no toolchain for Dart without Flutter.** The commands that fetch packages,
+analyze, and test are `flutter` commands, and the lint sets and the test runner are Flutter's.
+`dart run build_runner` and `dart run import_lint` are the two that are not. Do not turn a
+`flutter` command into a `dart` one from memory. Look up the manifest, the lint set, the test
+runner, and the commands for a package with no Flutter dependency in Dart's own documentation, as
+a library's facts are looked up, and confirm them with the person.
+
+**ADR-DART-03 keeps its five rules.** Rule 5 takes one `inner_rings_not_<package>` rule for each
+forbidden package the project depends on, so the rules for `package:flutter`, `flutter_riverpod`,
+`riverpod_annotation`, and `go_router` are left out with nothing to forbid.
+
+**A surface that is itself a library has no `lib/main.dart` and no `lib/app/`.** Its entry is the
+library file under `lib/` that exports from the component facades.
+
+**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
+a library or a plugin is wired with `get_it` and `injectable` like the rest of the project, as
+ADR-DART-01 says. A project with no app, which a plugin's is too, starts with factories written
+by hand:
+
+- **The factory.** Each component has one top-level factory function under its
+  `src/infrastructure/`, where ADR-BASE-01 lists DI wiring. ADR-DART-03's rules let
+  `infrastructure/` import `application/` and `domain/`, and no rule lets `application/` import
+  `infrastructure/`. The function builds the component's objects and passes each what it needs
+  through its constructor, and it is the only place that names a concrete class.
+- **The facade.** The component's facade file exports the factory and the types its callers
+  name, with `show`, and no concrete class.
+- **Tests** pass hand-written fakes to the same constructors, as ADR-DART-01's test seam has it.
+- **At the start** the project has ADR-DART-01 in `docs/adrs/`, and no `get_it`, no `injectable`,
+  and no generated registration.
+
+When such a project starts using `get_it` with `injectable`, the container ADR-DART-01 names, it
+is built inside and kept behind the facade.
+
+**In the skeleton**, a surface with no Flutter dependency changes these lines:
+
+| Section | Line | What happens to it |
+| --- | --- | --- |
+| Applicable ADRs | The ADR-DART-02 link | Deleted |
+| Structure | "App wiring under `lib/app/`", naming `injection.dart`, `router.dart`, and `lib/main.dart` | Deleted on a surface that is itself a library, and replaced by its entry file. Rewritten without `router.dart` otherwise |
+| Layer rules | The packages `domain/` and `application/` may not import | Rewritten to name only the forbidden packages the project depends on |
+| Layer rules | "Widgets and notifiers are thin" | Deleted |
+| DI | The bridge provider, and the line about notifier and widget tests | Deleted: both are Flutter's |
+| DI | In a project with no app, the bullets that name `get_it`, `injectable`, and `GetIt.I` | Replaced by the three bullets below. The bullets on constructor injection, naming, and tests with fakes stay |
+| State; Network and models | Both sections | Deleted |
+| Enforcement; Workflow | Each `flutter` command | Rewritten with the command that was looked up |
+| Gotchas | In a project with no app, the note on a class nobody annotated | Deleted until the project starts using `get_it` |
+
+```markdown
+- A class never creates its collaborators. It receives them through its constructor, typed as
+  interfaces. It may create a plain value itself: a date, an amount, an error.
+- Each component is wired by one hand-written factory function under its `src/infrastructure/`,
+  exported by its facade. Nothing else names a concrete class.
+- No container yet. The project may start using `get_it` with `injectable`, the container
+  ADR-DART-01 names, when its wiring grows past what one function holds comfortably. It is then
+  built inside and kept behind the facade, and everything in the project follows.
+```
+
+None of this was run in Dart. It is written from ADR-DART-01 and ADR-DART-03.
+
+Not run: no Dart surface has been scaffolded without Flutter. `import_lint` was run with the
+Flutter SDK only, and whether it runs under the Dart SDK alone is not known. Whether the project
+files tier passes its commands on a package with no source has not been run either, with Flutter
+or without. `flutter test` is the command to check first: a test runner that finds no test is
+what failed in TypeScript and in Go.
 
 ## Depth notes
 

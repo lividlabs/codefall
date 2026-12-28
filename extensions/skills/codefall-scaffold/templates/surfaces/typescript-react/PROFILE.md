@@ -113,7 +113,12 @@ else.
 
 ## Does not fit
 
-Non-Node backends and non-React frontends.
+A backend in another language.
+
+A TypeScript surface that a host loads or a library renders, when this profile has no notes for
+it, takes the language's rules alone: a front end that is not React, or a plugin for a host
+program. So does a TypeScript surface that is itself a library. *The language's rules, and the
+libraries'* below says which rules those are.
 
 A shell or native module that carries **real domain logic** — heavy compute, native integrations with
 their own rules, security-sensitive work kept out of the JS thread — is a second surface, not wiring.
@@ -153,14 +158,104 @@ example: the compiler covers the facade rules outright, and only the layer rule 
 
 Shared ADR-BASE-01 through ADR-BASE-03 come from `templates/adrs/` and apply to every profile.
 ADR-BASE-03 is dropped only for a surface that could never be split into services at all — a CLI,
-a desktop or mobile app, a browser app with no server, a library — not for one that merely has no
-current plan to split.
+a desktop or mobile app, a browser app with no server, a library, a plugin — not for one that
+merely has no current plan to split.
+
+## The language's rules, and the libraries'
+
+This profile holds rules for one language, TypeScript, and notes for the libraries it names: React
+on the DOM and on React Native, Next.js, and a Tauri or Electron shell that is only wiring.
+
+**A surface of a kind this profile covers takes it whole, as before**: a backend, a service, a
+worker, or a command-line tool on Node, whatever it calls, and a React front end, whatever serves
+it. Nothing in this section changes what such a surface gets. A React front end on a framework
+this profile does not name, such as Remix, is still a React front end and keeps ADR-TS-02; only
+that framework is looked up.
+
+Two kinds of surface take the language's rules alone, per the skill's `reference/library.md`: one
+that a host loads or a library renders, when this profile has no notes for it, such as a plugin
+for a host program or a front end that is not React; and a surface that is itself a library.
+
+| Part | The language's | A library's |
+| --- | --- | --- |
+| ADRs | ADR-TS-01, ADR-TS-03 | ADR-TS-02, which is React's |
+| This file | Visibility model, and the depth notes | Render targets, App topologies, the Next.js per-request trap, and Thin-shell desktop and mobile apps; in the depth notes, `.next/` and the Next.js topology |
+| The skeleton | Structure, Layer rules, the first bullet of DI, Enforcement, Workflow | The `<frontend only>` blocks |
+| The interview | — | The topology question, and the rendering signal step 1 notes |
+
+ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a section on the
+frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
+a backend.
+
+**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app, a
+library or a plugin is wired with Inversify like the rest of the project, as ADR-TS-01 says. A
+project with no app, which a plugin's is too, starts with factories written by hand:
+
+- **The factory.** Each component has one factory function in its `infrastructure/`, where
+  ADR-BASE-01 lists DI wiring. It builds the component's objects and passes each what it needs
+  through its constructor, and it is the only place that names a concrete class. ADR-TS-03's
+  configuration passes it there and in the component's own folder. It reports it in
+  `application/`, and in a file directly in `src/`, whose `root` type may import a component's
+  `index.ts` and nothing deeper.
+- **The facade.** The component's `index.ts` exports the factory and the types its callers name,
+  and no concrete class. `src/index.ts` is the package's entry and exports from the component
+  facades. With more than one component, the entry holds the function that calls each
+  component's factory and passes one's result to another that needs it. In a plugin the entry is
+  the file its host loads.
+- **Tests.** A use case's test builds it with a fake through its constructor.
+- **At the start** the project has ADR-TS-01 in `docs/adrs/` and none of what that ADR installs:
+  no Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no
+  `application/types.ts`, and no container smoke test.
+
+When such a project starts using Inversify, the container ADR-TS-01 names, it is built inside and
+kept behind the facade.
+
+**In the skeleton**, in a project with no app, the DI section is rewritten to read:
+
+```markdown
+## DI
+
+- A class never creates its collaborators. It receives them through its constructor, typed as
+  interfaces, with `Thing` / `<Qualifier>Thing` naming. It may create a plain value itself: a
+  date, an amount, an error. A test builds the class with fakes.
+- Each component is wired by one hand-written factory in its `infrastructure/`, exported through
+  `index.ts`. Nothing else names a concrete class, and callers get the factory, never a class.
+- No container yet. The project may start using Inversify, the container ADR-TS-01 names, when
+  its wiring grows past what one function holds comfortably. It is then built inside and kept
+  behind the facade, and everything in the project follows.
+```
+
+A surface that is itself a library also deletes the Layer rules line about controllers and
+handlers, which it has none of. It drops ADR-BASE-03 and the Extraction readiness section, as a
+plugin does: neither can ever be split into services.
+
+**ADR-TS-03 loses nothing.** Its `eslint.config.mjs` is taken as written on every TypeScript
+surface, with all five rules. `innerPackages` keeps its starting entries: it is the project's own
+list, and a name on it installs nothing.
+
+**A fact these notes do not give is looked up or asked, never written from memory**: what a host
+requires, or how a runtime other than Node runs the code. A tool they owe and do not name is the
+run's to pick, as *Depth notes* says.
+
+Run on 2026-12-28, with npm, on a project that is one library, in two stages. First, one use case
+that depends on an interface, wired by a hand-written factory, with no container installed. Then
+the project started using Inversify 8 inside the same factory, with the facade, the entry, and
+both tests unchanged, and a consumer script that calls the factory and imports nothing of
+Inversify. Lint, the format check, the type-check, and the tests passed at both stages, and the
+boundary rules reported a deliberate import for each of the five rules. Not run: a project with
+no app and more than one component or library, a packed and installed build of the library, a
+surface on a library with no notes past the confirmation, and the runnable skeleton.
 
 ## Depth notes
 
 Beyond docs, this profile's **project files** tier owes: `package.json`, a `tsconfig` with
 `experimentalDecorators`, ESLint including the `eslint-plugin-boundaries` rules, formatter, test
 runner, and CI running all of it.
+
+**This profile owes a formatter, a test runner, and the rest of the `tsconfig`, and names none of
+them.** The run picks each, as it always has. It says in its report which it picked and why, and
+the person can change any of them: a reversible choice with a reason is applied and reported, not
+asked. No ADR records the pick, and it is not a house default.
 
 **Add this stack's entries to `.gitignore`.** `codefall project create` writes that file for no
 stack in particular, so it does not keep the installed packages out of a commit. Append
@@ -177,6 +272,27 @@ two deliberate imports that `eslint` must report: `react` from a `domain/` file,
 `checkAllOrigins`, and the second without the resolver. Put each component's DI tokens in its
 `application/types.ts`: a layer cannot import a `types.ts` from its component's folder or from
 `src/`.
+
+**The project files tier holds no source, and each of its commands must still pass.** On a project
+with nothing under `src/`, three of them fail until the tier does these:
+
+- `tsc --noEmit` stops with `TS18003`, because `include` matches no file. Write one file directly
+  in `src/` that holds `export {};`: the package's entry on a surface that is itself a library,
+  the file the composition root will be otherwise.
+- The test runner exits non-zero when it finds no test file. Give the test script the runner's
+  flag for that, such as Vitest's `--passWithNoTests`.
+- The formatter's check reports files codefall wrote: the ADRs under `docs/`, which are copied as
+  their templates have them, `.codefall/scaffold.json`, and `AGENTS.md`. Keep the formatter off
+  what codefall writes, in its ignore file: `docs/`, `.codefall/`, the harness directories `init`
+  installed, `.beads/`, the Markdown files under the testing root that `test.dir` names in
+  `.codefall/project.json`, `AGENTS.md`, and `CLAUDE.md`. Do not reformat any of them. A
+  reformatted ADR no longer matches its template, and `init` owns its sections of `AGENTS.md` and
+  what it wrote under the testing root.
+
+**Prove the boundary rules on a throwaway component**, since this tier writes none: two component
+folders with their layers and a shared module, each import pointing at a file that exists. The
+plugin reports nothing for an import whose path does not resolve, so a violation aimed at a
+missing file passes. Delete the throwaway files once each rule has been reported.
 
 **Add every dependency with the package manager** — `npm install -D <name>`, `pnpm add -D <name>`,
 `yarn add -D <name>` — never by writing a version into `package.json` by hand. The package manager
@@ -219,8 +335,9 @@ pnpm's and Yarn's frozen installs need no guard: each does nothing when nothing 
 Copy this file's shape. A profile is complete when it states: an **ADR prefix**, what it fits, what it
 explicitly does not, its **visibility model** (which determines how much its boundary-enforcement ADR
 has to do), its toolchain choices, the ADRs it supplies, an `AGENTS.md.skeleton`, and its depth notes.
-Until all of that exists, the surface stays `planned` in the catalog and `codefall-scaffold` refuses projects
-that need it.
+It also states which of its rules are the language's and which are a library's, and the catalog
+names the language and those libraries. Until all of that exists, the surface stays `planned` in
+the catalog, and a surface in that language follows `reference/unsupported.md`.
 
 **A profile's sample lint config is run before it ships.** Codefall's
 `extensions/scripts/profile-lint.sh` takes the config out of the boundary-enforcement ADR, writes it
