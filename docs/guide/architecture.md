@@ -250,8 +250,9 @@ and where that file sits under the architecture. You confirm or correct it, and 
 before you do. The confirmed findings become an ADR of the project's own, with the sources linked.
 
 A library's required files do not change the architecture. The file the library loads is the
-composition root, a function the library calls is a thin handler in `presentation/`, and what your
-code calls in the library is a gateway. The project's logic stays in components.
+project's entry and holds no logic, a function the library calls is a thin handler in
+`presentation/`, and what your code calls in the library is a gateway. The project's logic stays
+in components.
 
 Scaffold writes none of this from what it knows about the library. When the documentation does not
 answer a point, or scaffold cannot reach it, it tells you and asks.
@@ -265,12 +266,17 @@ How its classes are written is the same as everywhere: a class receives its coll
 its constructor, as interfaces, and does not create them, so a test can build it with fakes.
 
 How it is wired follows the project, because wiring is decided once for the whole project. A
-project with an app wires with the container its profile's ADR names, such as Inversify, and a
-library in that project does the same. A project with no app, such as one that is a single
-library, starts with factories written by hand behind the facade: a function builds the objects
-and hands each what it needs. Such a project may move to the container when its wiring grows past
-what one function holds comfortably. The container then stays behind the facade, and everything
-in the project follows.
+project has an app when it holds a program that starts by its own entry point, such as a service
+or a command-line tool, or a front end that a browser or a device renders. A plugin is not an
+app: its host loads it, so it is a library.
+
+A project with an app wires with the container its profile's ADR names, such as Inversify, and a
+library or a plugin in that project does the same. A project with no app, such as one that is a
+single library or a single plugin, starts with factories written by hand behind the facade: a
+function builds the objects and hands each what it needs. In a plugin, the file its host loads
+calls those factories. Such a project may move to the container when its wiring grows past what
+one function holds comfortably. The container then stays behind the facade, and everything in
+the project follows.
 
 A service or a command-line tool is not this case: it keeps its profile whole.
 

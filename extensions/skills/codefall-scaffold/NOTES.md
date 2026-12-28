@@ -156,8 +156,8 @@ need an ADR, and that is the owner's to decide.
 
 A library's required files do not bend the stance. A host that dictates an entry file is the same
 shape as a Tauri shell that only wraps operating-system calls, which the section above already
-covers: the file the host loads is the composition root, a function the host calls is delivery in
-`presentation/`, and what the code calls in the host is a gateway. ADR-BASE-01 places each of
+covers: the file the host loads is the project's entry and holds no logic, a function the host
+calls is delivery in `presentation/`, and what the code calls in the host is a gateway. ADR-BASE-01 places each of
 those without an amendment. The one gap is a required file outside the tree the boundary linter
 reads, which the linter cannot check, so such a file holds one re-export and the report names it.
 
@@ -186,6 +186,12 @@ project with no app starts with factories written by hand, behind the facade, an
 container when its wiring grows past what one function holds comfortably, kept behind the facade.
 A library in a project with an app is not a case of its own: it does what its project does. A
 library that is the whole project is a project with one member.
+
+A plugin is a library. A draft of the definition counted it as an app, because a host starts it,
+and the owner corrected that. A project has an app when it holds a program that starts by its own
+entry point or a front end that a browser or a device renders. A project whose code a host loads
+has none, so a plugin starts with factories written by hand, and the file its host loads calls
+them. An app on a framework that owns the entry point, such as Next.js or Remix, is still an app.
 
 The owner's reasons: a container in a library that other projects import becomes a dependency of
 each of them, forces its wiring on them, and makes simple use harder. Keeping it behind the
