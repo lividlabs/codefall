@@ -201,9 +201,17 @@ factories "the pragmatic approach". No number says when the wiring has outgrown 
 purpose: a number would be applied as a gate.
 
 Scaffold writes no `declined` entry, which the first drafts had it do for the dropped ADR, and
-`declined` is `codefall-upgrade`'s alone again. The profile ADRs, ADR-TS-01, ADR-GO-01, and
-ADR-DART-01, were not edited here. Each states one decision, the container. #319, which follows
-this change, revises them to state the rule above.
+`declined` is `codefall-upgrade`'s alone again.
+
+The profile ADRs, ADR-TS-01, ADR-GO-01, and ADR-DART-01, each stated one decision, the container,
+as if it held for every project. So a project with no app held a decision record that disagreed
+with its own `AGENTS.md`. Since 2026-12-28 (#319) each ADR opens its Decision with the rule
+above, in the same four lines, and the sentence that put the container "across all TypeScript
+packages", or gave "one injector per app", now says it holds in a project with an app. Nothing
+else in them changed, because everything they say about an app is still true. The templates were
+edited in place, as every template revision here is: a template is not a ratified ADR. A project
+that already holds the old text keeps it, and `codefall-upgrade` offers the new text as a
+superseding edition, `ADR-TS-01.2` in that project, when the project's copy is untouched.
 
 The mechanics came from a trial in TypeScript, on a project that is one library. A factory that
 constructs classes from inside a component cannot sit in `src/index.ts`: ADR-TS-03 gives that

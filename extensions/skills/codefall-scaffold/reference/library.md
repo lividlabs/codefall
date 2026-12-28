@@ -171,9 +171,9 @@ loads has no app: a plugin, an extension, a theme, or a module for that host is 
   everything in the project follows. A library that is the whole project is this case with one
   member, and so is a plugin: the file its host loads calls the project's factories.
 
-The profile's dependency-injection ADR is emitted either way. Each `PROFILE.md` says where a
-factory sits so that the boundary configuration passes, what the facade exports, and how the
-`AGENTS.md` section reads in a project with no app.
+The profile's dependency-injection ADR is emitted either way, and states this rule. Each
+`PROFILE.md` says where a factory sits so that the boundary configuration passes, what the facade
+exports, and how the `AGENTS.md` section reads in a project with no app.
 
 ## What gets written
 

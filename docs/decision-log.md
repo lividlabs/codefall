@@ -2819,6 +2819,36 @@ Decided at scaffold, 2026-08-16.
   skeleton on a library; the unknown-language path at a code tier; any Go or Dart surface on its
   language rules alone; the project files tier of the Dart profile on a package with no source;
   and `upgrade` on a project with `languageRules`.
+- **The profile dependency-injection ADRs state the wiring rule, 2026-12-28 (#319).** ADR-TS-01,
+  ADR-GO-01, and ADR-DART-01 each stated one decision, the container, as if it held for every
+  project. #304 put the wiring rule in the `scaffold` skill and the profiles and left the ADRs
+  alone, so a project with no app held a decision record that disagreed with its own `AGENTS.md`.
+  Decided by the project's owner: each ADR states the rule itself. How classes are written is the
+  same everywhere: a class receives its collaborators through its constructor, typed as
+  interfaces, and does not create them, a plain value excepted. Wiring is decided once for the
+  whole project, and everything in the project follows it. A project with an app wires with the
+  container the ADR names, as before. A project with no app starts with factories written by hand,
+  behind the facade, and may move to the container when its wiring grows past what one function
+  holds comfortably, kept behind the facade. A plugin is a library, so a project that is a plugin
+  has no app. Nothing an app gets changes. Decided while building: each ADR gets the same passage
+  at the head of its Decision, and one sentence in each is scoped to a project with an app:
+  Inversify "across all TypeScript packages", `samber/do` with "one injector per app", and
+  `get_it` with "one container per app". ADR-TS-01's sentence on rebinding a token in tests is
+  scoped the same way. No other sentence changed, and the sentences on a component's registration
+  function and on `GetIt.I` are as they were. The templates are edited in place, as #279, #281,
+  and #298 edited theirs: a template is not a ratified ADR, and `lineage.md` gets no row because
+  nothing was renamed, moved, or retired. A new project receives the revised text under the same
+  identifier. A project that holds the old text keeps it: `codefall-upgrade` reports the template
+  as revised, offers it as a superseding edition, `ADR-TS-01.2` in that project, when the
+  project's copy is untouched, shows the difference and leaves the file alone when the copy was
+  amended or edited, and offers a debt issue for each edition taken. Codefall's own
+  `docs/adrs/ADR-GO-01` is such a copy, amended on 2026-08-19, and is not touched here; codefall
+  is an app, so nothing in it changes. The skill, the profiles, the notes, and ADR-017.2 now point
+  at the ADR for the rule and keep only what the ADR leaves to them: where a factory sits so that
+  the boundary configuration passes. Seen and not taken: a second template file per ADR named
+  `.2`, because the edition suffix is counted in the project that takes it. Tested: the
+  skill-health and workflow-sync scripts and the Go tests. Not tested: `codefall-upgrade` on a
+  project that holds the old text.
 
 ## Open
 

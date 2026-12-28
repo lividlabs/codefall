@@ -146,10 +146,8 @@ forbidden package the project depends on, so the rules for `package:flutter`, `f
 **A surface that is itself a library has no `lib/main.dart` and no `lib/app/`.** Its entry is the
 library file under `lib/` that exports from the component facades.
 
-**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app,
-a library or a plugin is wired with `get_it` and `injectable` like the rest of the project, as
-ADR-DART-01 says. A project with no app, which a plugin's is too, starts with factories written
-by hand:
+**Wiring follows the project, as ADR-DART-01 says.** A project with no app, which a plugin's is
+too, starts with factories written by hand. The ADR leaves where they sit to this profile:
 
 - **The factory.** Each component has one top-level factory function under its
   `src/infrastructure/`, where ADR-BASE-01 lists DI wiring. ADR-DART-03's rules let
@@ -161,9 +159,6 @@ by hand:
 - **Tests** pass hand-written fakes to the same constructors, as ADR-DART-01's test seam has it.
 - **At the start** the project has ADR-DART-01 in `docs/adrs/`, and no `get_it`, no `injectable`,
   and no generated registration.
-
-When such a project starts using `get_it` with `injectable`, the container ADR-DART-01 names, it
-is built inside and kept behind the facade.
 
 **In the skeleton**, a surface with no Flutter dependency changes these lines:
 

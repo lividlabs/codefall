@@ -31,12 +31,28 @@ a global reached from inside the code it wires.
 
 ## Decision
 
+### Wiring follows the project
+
+- **How classes are written is the same everywhere.** A class receives its collaborators through
+  its constructor, typed as interfaces, and does not create them. A plain value, such as a date,
+  an amount, or an error, is the exception.
+- **Wiring is decided once for the whole project, and everything in the project follows it.** A
+  project has an app when it holds a program that starts by its own entry point, such as a
+  service, an API, a worker, a daemon, or a command-line tool, or a front end that a browser or a
+  device renders. An app on a framework that owns the entry point is still an app. A project
+  whose code a host program loads has no app: a plugin, an extension, a theme, or a module for
+  that host is a library.
+- **A project with an app wires with `get_it` and `injectable`**, as the rest of this ADR says.
+- **A project with no app starts with factories written by hand, behind the facade.** It may
+  move to `get_it` and `injectable` when its wiring grows past what one function holds
+  comfortably, kept behind the facade.
+
 ### Container
 
-- **`get_it`, registered by `injectable`**, one container per app, built in the composition root.
-  The root is `lib/main.dart` (and one `lib/main_<env>.dart` per extra environment), which calls
-  the generated `configureDependencies(environment:)` from `lib/app/injection.dart` before
-  `runApp`.
+- In a project with an app, **`get_it`, registered by `injectable`**, one container per app, built
+  in the composition root. The root is `lib/main.dart` (and one `lib/main_<env>.dart` per extra
+  environment), which calls the generated `configureDependencies(environment:)` from
+  `lib/app/injection.dart` before `runApp`.
 - **Bindings are declared where the implementation lives.** An implementation in a component's
   `infrastructure/` carries `@LazySingleton(as: OrderRepository)`; a use case in `application/`
   carries `@injectable`. The generator scans the package, so a component needs no registration

@@ -187,9 +187,8 @@ ADR-TS-01 and ADR-TS-03 each hold a few lines about Next.js, and ADR-TS-01 a sec
 frontend boundary. They have nothing to act on without React, and the ADR is emitted whole, as on
 a backend.
 
-**Wiring follows the project**, per the skill's `reference/library.md`. In a project with an app, a
-library or a plugin is wired with Inversify like the rest of the project, as ADR-TS-01 says. A
-project with no app, which a plugin's is too, starts with factories written by hand:
+**Wiring follows the project, as ADR-TS-01 says.** A project with no app, which a plugin's is too,
+starts with factories written by hand. The ADR leaves where they sit to this profile:
 
 - **The factory.** Each component has one factory function in its `infrastructure/`, where
   ADR-BASE-01 lists DI wiring. It builds the component's objects and passes each what it needs
@@ -203,12 +202,9 @@ project with no app, which a plugin's is too, starts with factories written by h
   component's factory and passes one's result to another that needs it. In a plugin the entry is
   the file its host loads.
 - **Tests.** A use case's test builds it with a fake through its constructor.
-- **At the start** the project has ADR-TS-01 in `docs/adrs/` and none of what that ADR installs:
+- **At the start** the project has ADR-TS-01 in `docs/adrs/` and none of what Inversify needs:
   no Inversify, no `reflect-metadata`, no `experimentalDecorators` in the `tsconfig`, no
   `application/types.ts`, and no container smoke test.
-
-When such a project starts using Inversify, the container ADR-TS-01 names, it is built inside and
-kept behind the facade.
 
 **In the skeleton**, in a project with no app, the DI section is rewritten to read:
 
